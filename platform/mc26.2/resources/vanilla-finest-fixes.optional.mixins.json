@@ -12,6 +12,7 @@
     "headbrowser.HeadBrowserConfigMixin",
     "immersivestorms.SandstormParticlesMixin",
     "weather.OptionsWeatherRadiusMixin",
+    "iris.ShaderParticlesMixin",
     "weather.SodiumWeatherRangeMixin",
     "betterclouds.VoxyCloudDepthRangeMixin",
     "betterclouds.VoxyCloudProjectionMixin",

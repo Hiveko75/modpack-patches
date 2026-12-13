@@ -2,6 +2,12 @@
 
 ## 1.0.1
 
+- **Shader particles module (26.1.2 to 26.4, needs Iris):** while an Iris shader pack is in use, the Nether air
+  haze of the Vanilla Finest Atmosphere pack (`vf_atmosphere:nether_haze`) is not spawned. With a shader pack it is
+  hardly visible but still costs frame rate, and a resource pack cannot tell that a shader pack is in use. The
+  particle is dropped in the game's own `ClientLevel.doAddParticle`, so Polytone is not touched; the haze returns
+  when the shader pack is switched off. The list of particles is a setting (`shaders.hidden_particles`), the module
+  goes off with `shaders.hide_particles=false`.
 - **LambDynamicLights module (all versions, needs LambDynamicLights, Iris and Fabric API):** while an Iris shader
   pack is in use, LambDynamicLights' First-Person light source is switched off, and switched back on when the shader
   pack is switched off (shader packs light up what you hold by themselves). Only what the module switched off is

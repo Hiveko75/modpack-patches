@@ -10,6 +10,7 @@
     "headbrowser.HeadBrowserConfigMixin",
     "immersivestorms.SandstormParticlesMixin",
     "weather.OptionsWeatherRadiusMixin",
+    "iris.ShaderParticlesMixin",
     "weather.SodiumWeatherRangeMixin",
     "skinshuffle.PictureInPictureRendererMixin",
     "skinshuffle.EmfHeadAnglesMixin",

@@ -13,6 +13,7 @@
     "window.WindowResizeRefreshTickMixin",
     "eso.TooltipRenderHelperMixin",
     "weather.OptionsWeatherRadiusMixin",
+    "iris.ShaderParticlesMixin",
     "immersivestorms.SandstormParticlesMixin",
     "flashback.FlashbackIconBarMixin",
     "skinshuffle.PictureInPictureRendererMixin",
