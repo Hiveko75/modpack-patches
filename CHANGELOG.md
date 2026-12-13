@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Elytra Contrails module on 26.4: also Elytra Contrails 1.6.11.** The 26.4 jar only accepted 1.6.10, so with
+  1.6.11 (the version in the 26.4 pack) the module stayed off. Checked against the 1.6.11-26.4 jar: every hooked
+  call is still in the same method with the same signature (`gatherEntityTrailsInIterable` has one more argument,
+  which the module doesn't touch), and the work the module skips is still done the same way.
+
 ## 1.0.1
 
 - **Skyboxify module: still Skyboxify 3.4 only.** Skyboxify 3.6 asks the game for the compiled pipeline itself when

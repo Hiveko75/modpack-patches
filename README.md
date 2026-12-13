@@ -96,7 +96,7 @@ Trail" off, for example "Enable Other's Trails"): switched-off trails are only h
 - Entities with a trail that is on, like arrows with the built-in Arrow Trails pack, are sampled
   exactly as before.
 
-Made for the Elytra Contrails versions in the packs: 1.6.10 (26.3), 1.6.9 (26.2), 1.5.1 (26.1.2),
+Made for the Elytra Contrails versions in the packs: 1.6.10 and 1.6.11 (26.3, 26.4), 1.6.9 (26.2), 1.5.1 (26.1.2),
 1.4.9 (1.21.11) and 1.4.7.5 (1.21.1, which only has player trails).
 
 ## Touch'n Motion module (needs Touch'n Motion)
