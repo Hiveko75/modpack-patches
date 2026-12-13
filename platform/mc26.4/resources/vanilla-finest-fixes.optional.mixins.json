@@ -23,7 +23,8 @@
     "skinshuffle.SkinPreviewWidgetMixin",
     "skinshuffle.SkinPresetManagerMixin",
     "skinshuffle.SkinCustomizationTabMixin",
-    "cullleaves.CullLeavesClientMixin"
+    "cullleaves.CullLeavesClientMixin",
+    "esm.MufflerScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

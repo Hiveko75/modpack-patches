@@ -28,7 +28,8 @@
     "cullleaves.CullLeavesClientMixin",
     "iris.PipPrepareMixin",
     "iris.IrisPipDepthMixin",
-    "polytone.PolytoneLogOutMixin"
+    "polytone.PolytoneLogOutMixin",
+    "esm.MufflerScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

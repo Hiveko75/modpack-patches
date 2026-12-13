@@ -124,6 +124,10 @@ public class VanillaFinestFixes implements ClientModInitializer {
             LOGGER.info("Cull Leaves module active (inner-leaf check without temporary objects)");
         }
 
+        if (check("Extreme Sound Muffler", "extremesoundmuffler")) {
+            LOGGER.info("Extreme Sound Muffler module active (resource pack sounds in the All list)");
+        }
+
         if (check("Skyboxify", "skyboxify")) {
             LOGGER.info("Skyboxify module active (its sky layers are drawn by the shader pack when one is on)");
         }

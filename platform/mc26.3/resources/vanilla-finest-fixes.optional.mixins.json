@@ -24,7 +24,8 @@
     "skinshuffle.SkinPresetManagerMixin",
     "skinshuffle.SkinCustomizationTabMixin",
     "cullleaves.CullLeavesClientMixin",
-    "skyboxify.SkyFeatureRendererMixin"
+    "skyboxify.SkyFeatureRendererMixin",
+    "esm.MufflerScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

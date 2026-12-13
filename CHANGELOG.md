@@ -2,6 +2,12 @@
 
 ## 1.0.1
 
+- **Extreme Sound Muffler module (26.1.2 to 26.4):** sounds that only a resource pack defines, such as the two wind
+  sounds of the Vanilla Finest Atmosphere pack (`vf_atmosphere:sandstorm.soft_wind`, `…strong_wind`), are in
+  ESM's All list. ESM fills that list from the game's sound registry, which a resource pack cannot add to, so they
+  only appeared under Recent after they had played. Muffling them already worked. The list is checked again when
+  resource packs are switched or reloaded. Made for ESM 4.04 (26.1.2), 4.05 (26.2), 4.06 (26.3) and 4.07 (26.4);
+  reached by name, nothing compiled against it.
 - **Shader particles module (26.1.2 to 26.4, needs Iris):** while an Iris shader pack is in use, the Nether and End
   haze of the Vanilla Finest Atmosphere pack (`vf_atmosphere:nether_haze`, `vf_atmosphere:end_haze`) is not spawned. With a shader pack it is
   hardly visible but still costs frame rate, and a resource pack cannot tell that a shader pack is in use. The
