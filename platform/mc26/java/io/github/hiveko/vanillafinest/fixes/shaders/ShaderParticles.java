@@ -16,8 +16,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Particles that are not spawned while an Iris shader pack is in use (Minecraft 26.x).
  *
- * <p>Made for the air haze of the Vanilla Finest Atmosphere resource pack ({@value #DEFAULT_IDS}, drawn through
- * Polytone). With a shader pack it is hardly visible, because the shader pack draws its own fog over it, but it
+ * <p>Made for the Nether and End haze of the Vanilla Finest Atmosphere resource pack ({@value #DEFAULT_IDS}, drawn
+ * through Polytone). With a shader pack it is hardly visible, because the shader pack draws its own fog over it, but it
  * still costs frame rate. A resource pack cannot tell that a shader pack is in use, so this module does it: the
  * listed particles are dropped where the game adds a particle to the world (ClientLevel.doAddParticle, which
  * every way of spawning a particle on the client ends in). Polytone itself is not touched.
@@ -37,7 +37,7 @@ public final class ShaderParticles {
     public static final String ENABLED_KEY = "shaders.hide_particles";
     /** Hand-editable: the particle ids to leave out while a shader pack is in use, separated by commas. */
     public static final String IDS_KEY = "shaders.hidden_particles";
-    public static final String DEFAULT_IDS = "vf_atmosphere:nether_haze";
+    public static final String DEFAULT_IDS = "vf_atmosphere:nether_haze,vf_atmosphere:end_haze";
     private static final long CHECK_NANOS = 500_000_000L;
     private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
 

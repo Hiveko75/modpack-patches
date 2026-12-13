@@ -173,8 +173,9 @@ if the option or Iris' shader pack state cannot be reached the module turns itse
 
 ## Shader particles module (needs Iris; 26.1.2 to 26.4)
 
-While an Iris shader pack is in use, the particles listed in the settings are not spawned. By default that is the
-Nether air haze of the Vanilla Finest Atmosphere resource pack (`vf_atmosphere:nether_haze`, drawn through Polytone):
+While an Iris shader pack is in use, the particles listed in the settings are not spawned. By default those are the
+Nether and End haze of the Vanilla Finest Atmosphere resource pack (`vf_atmosphere:nether_haze` and
+`vf_atmosphere:end_haze`, drawn through Polytone):
 with a shader pack it is hardly visible, because the shader pack draws its own fog over it, but it still costs frame
 rate. A resource pack cannot tell that a shader pack is in use, so this module does it.
 
@@ -185,7 +186,8 @@ rate. A resource pack cannot tell that a shader pack is in use, so this module d
 - What stays: Polytone still works out where haze would appear. The drawing and ticking of the particles is what
   goes away.
 - `shaders.hide_particles=false` in `config/vanilla-finest-fixes.properties` switches the module off;
-  `shaders.hidden_particles=` takes the particle ids, separated by commas (default `vf_atmosphere:nether_haze`).
+  `shaders.hidden_particles=` takes the particle ids, separated by commas (default
+  `vf_atmosphere:nether_haze,vf_atmosphere:end_haze`).
   The file is read again when it changes.
 
 Iris' shader pack state is read by name twice a second (`IrisApi.isShaderPackInUse()`); nothing is compiled against
