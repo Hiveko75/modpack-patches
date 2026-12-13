@@ -2,6 +2,9 @@
 
 ## 1.0.1
 
+- **Skyboxify module: still Skyboxify 3.4 only.** Skyboxify 3.6 asks the game for the compiled pipeline itself when
+  it draws (`SkyboxRenderer.endFrame`), which is what the module did for 3.4, and the method the module hooked no
+  longer makes that call. With 3.6 the module stays off and the log says so.
 - **Extreme Sound Muffler module (26.1.2 to 26.4):** sounds that only a resource pack defines, such as the two wind
   sounds of the Vanilla Finest Atmosphere pack (`vf_atmosphere:sandstorm.soft_wind`, `…strong_wind`), are in
   ESM's All list. ESM fills that list from the game's sound registry, which a resource pack cannot add to, so they
