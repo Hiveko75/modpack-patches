@@ -2,6 +2,12 @@
 
 ## 1.0.1
 
+- **LambDynamicLights module (all versions, needs LambDynamicLights, Iris and Fabric API):** while an Iris shader
+  pack is in use, LambDynamicLights' First-Person light source is switched off, and switched back on when the shader
+  pack is switched off (shader packs light up what you hold by themselves). Only what the module switched off is
+  switched back on; an option that was off before stays off, also across a restart. Off with
+  `lambdynlights.first_person_follows_shaders=false` in the settings file. Made for LambDynamicLights 4.8 to 4.14 as
+  the packs ship it; reached by name, nothing compiled against it.
 - **26.3: newer mod versions accepted** (checked against the new jars): Elytra Contrails 1.6.11 (the trail hooks are
   in the same methods; 1.6.11 moves entity trails into `gatherEntityTrailsInIterable`, which the module already
   covers), Atmospherics 2.6.9 (its air haze still has no Improved Transparency pipelines, so the fallback stays

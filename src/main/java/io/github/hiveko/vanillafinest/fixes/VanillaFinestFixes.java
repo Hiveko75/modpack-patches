@@ -3,6 +3,7 @@ package io.github.hiveko.vanillafinest.fixes;
 import io.github.hiveko.vanillafinest.fixes.clouds.CloudsToggle;
 import io.github.hiveko.vanillafinest.fixes.gui.ButtonFocus;
 import io.github.hiveko.vanillafinest.fixes.imageio.ImageIOCache;
+import io.github.hiveko.vanillafinest.fixes.lights.ShaderHandLight;
 import io.github.hiveko.vanillafinest.fixes.music.NextTrackKey;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -36,6 +37,8 @@ import org.slf4j.LoggerFactory;
  *       background music track. Off when Simple Music Control is installed.</li>
  *   <li><b>Voxy</b> (voxy/, 26.2 and 26.3): lets the game stay on Vulkan with Voxy installed and
  *       switches Voxy off for that session. Mixins only.</li>
+ *   <li><b>LambDynamicLights</b> (lights/, needs Iris and Fabric API): its first-person light is switched
+ *       off while a shader pack is in use and back on afterwards.</li>
  * </ul>
  * Everything about translations (texts made translatable, the Hungarian packs) is in Vanilla Finest Translations.
  */
@@ -82,6 +85,15 @@ public class VanillaFinestFixes implements ClientModInitializer {
                 LOGGER.info("Better Clouds module active");
             } else {
                 LOGGER.warn("Better Clouds is installed but Fabric API is not; the Better Clouds module is off");
+            }
+        }
+
+        if (check("LambDynamicLights", "lambdynlights") && loader.isModLoaded("iris")) {
+            if (loader.isModLoaded("fabric-api")) {
+                ShaderHandLight.init();
+                LOGGER.info("LambDynamicLights module active (its first-person light is off while a shader pack is in use)");
+            } else {
+                LOGGER.warn("LambDynamicLights and Iris are installed but Fabric API is not; the LambDynamicLights module is off");
             }
         }
 

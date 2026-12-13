@@ -152,6 +152,25 @@ screen is open (pause menu, title screen).
 The idea comes from Simple Music Control by pajic (MIT); the module is written here on its own. It stays
 off when Simple Music Control is installed, which has its own key for this.
 
+## LambDynamicLights module (needs LambDynamicLights, Iris and Fabric API)
+
+While an Iris shader pack is in use, LambDynamicLights' **First-Person** light source is switched off, and it is
+switched back on when the shader pack is switched off. Shader packs light up what you hold by themselves, so with
+both on a held torch lights the surroundings twice; LambDynamicLights' own tooltip recommends switching the option
+off with such shaders. The module does that by itself, so no key or visit to the settings is needed.
+
+- Only the first-person light changes. Dropped items, other players and entities keep their dynamic light.
+- The module only switches back on what it switched off itself. If you had First-Person off before, it stays off.
+  This also holds across a restart (it notes its own switch in `config/vanilla-finest-fixes.properties`).
+- While a shader pack is in use the option is kept off, also when it is switched on by hand.
+- `lambdynlights.first_person_follows_shaders=false` in `config/vanilla-finest-fixes.properties` switches the module
+  off; the file is read again when it changes.
+
+It is the option on LambDynamicLights' own settings screen, changed through its own setter, so LambDynamicLights
+saves it and drops the player's light at once. Checked twice a second. Made for LambDynamicLights 4.14 (26.4),
+4.13 (26.3), 4.12 (26.2), 4.11 (26.1.2), 4.9 (1.21.11) and 4.8 (1.21.1); nothing is compiled against it or Iris, and
+if the option or Iris' shader pack state cannot be reached the module turns itself off with a line in the log.
+
 ## Voxy module (needs Voxy; 26.2 and 26.3)
 
 Voxy only renders with OpenGL and forces Minecraft onto OpenGL even when Vulkan is selected. With
@@ -350,12 +369,12 @@ the delayed fullscreen of Cubes Without Borders).
 
 | File | Minecraft | Modules |
 |---|---|---|
-| `vanilla-finest-fixes-*+mc26.4.jar` | 26.4 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, ImageIO, Button focus, Next music track, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Weather (the 26.3 modules without Atmospherics and Skyboxify) |
-| `vanilla-finest-fixes-*+mc26.3.jar` | 26.3 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Atmospherics, ImageIO, Button focus, Next music track, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Skyboxify, Weather |
-| `vanilla-finest-fixes-*+mc26.2.jar` | 26.2 | Iris, Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, ImageIO, Button focus, Next music track, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Weather |
-| `vanilla-finest-fixes-*+mc26.1.2.jar` | 26.1.2 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, ImageIO, Button focus, Next music track, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Weather |
-| `vanilla-finest-fixes-*+mc1.21.11.jar` | 1.21.11 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, ImageIO, Button focus, Next music track, Enchanted's Sodium Options, Head Browser, Skin Shuffle, Weather |
-| `vanilla-finest-fixes-*+mc1.21.1.jar` | 1.21, 1.21.1 | Iris, Better Clouds, Elytra Contrails (player trails), Touch'n Motion, ImageIO, Button focus, Next music track |
+| `vanilla-finest-fixes-*+mc26.4.jar` | 26.4 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, ImageIO, Button focus, Next music track, LambDynamicLights, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Weather (the 26.3 modules without Atmospherics and Skyboxify) |
+| `vanilla-finest-fixes-*+mc26.3.jar` | 26.3 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Atmospherics, ImageIO, Button focus, Next music track, LambDynamicLights, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Skyboxify, Weather |
+| `vanilla-finest-fixes-*+mc26.2.jar` | 26.2 | Iris, Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, ImageIO, Button focus, Next music track, LambDynamicLights, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Weather |
+| `vanilla-finest-fixes-*+mc26.1.2.jar` | 26.1.2 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, ImageIO, Button focus, Next music track, LambDynamicLights, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Weather |
+| `vanilla-finest-fixes-*+mc1.21.11.jar` | 1.21.11 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, ImageIO, Button focus, Next music track, LambDynamicLights, Enchanted's Sodium Options, Head Browser, Skin Shuffle, Weather |
+| `vanilla-finest-fixes-*+mc1.21.1.jar` | 1.21, 1.21.1 | Iris, Better Clouds, Elytra Contrails (player trails), Touch'n Motion, ImageIO, Button focus, Next music track, LambDynamicLights |
 
 The mod declares that it provides `better-clouds-toggle`, `iris-glint-fix`,
 `voxy-disabler-on-vulkan` and `particle-transparency-fix` (as far as that version contains them), so Fabric refuses to load it
