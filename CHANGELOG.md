@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - **Elytra Contrails module on 26.4: also Elytra Contrails 1.6.11.** The 26.4 jar only accepted 1.6.10, so with
   1.6.11 (the version in the 26.4 pack) the module stayed off. Checked against the 1.6.11-26.4 jar: every hooked
