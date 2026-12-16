@@ -28,7 +28,7 @@
     "esm.MufflerScreenMixin",
     "polytone.GpuParticlesMixin",
     "polytone.LevelRendererGpuParticlesMixin",
-    "polytone.PlayerEmittersFirstPersonMixin"
+    "polytone.PlayerEmittersWorldFrameMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -14,14 +14,15 @@
   pass the hand's projection can still be set). This was tried for the missing dust ahead of a flying player and
   was not the cause (see the player emitters entry); kept because the level's projection is the right one to draw
   with.
-- **Polytone player emitters in first person (26.3).** Polytone takes an entity emitter's spawn frame from the
-  entity's model while it is drawn, so an emitter's x/y/z turn with the body. In first person it uses a plain world
-  frame for the player instead, but only when no model frame was recorded in that tick, and with an Iris shader pack
-  the player's model is drawn in the shadow pass every frame. So with shaders the Atmosphere dust that starts upwind
-  and ahead of a moving player started in a direction turned with the body: too little dust ahead when flying, too
-  much on one side when standing. The module skips the model frame for the local player while the camera is in
-  first person; third person stays as Polytone does it. Cause found in Polytone's code (EntityModifiersManager.onTick
-  and onEntityRender); not yet seen in game.
+- **Polytone player emitters (26.3).** Polytone places an entity emitter in two ways: while the entity's model is
+  drawn, the emitter's x/y/z are taken in the model's space (turned with the body and flipped like the model), even
+  when the emitter names no bone; when the model is not drawn (the local player in first person), they are world
+  directions from the entity. The local player's model is drawn in third person, in an Iris shader pack's shadow
+  pass and in the inventory, so the Atmosphere dust that starts upwind and ahead of a moving player went the wrong
+  way with shaders or in third person (seen in game in third person without shaders, 16 Dec). For the local player,
+  emitters without a bone now always get the world frame Polytone uses without a model. Emitters on a bone and all
+  other entities stay as Polytone does them. Cause found in Polytone's code (EntityModifier.gatherParticleSpawns,
+  EntityModifiersManager.onTick).
 - **Shader particles module: rules for one shader pack.** With Eclipse, which draws its own rain ripples on water and
   on wet ground, the game's rain splashes and the Atmosphere pack's rain rings are no longer spawned (26.x builds).
   The rule is matched against the shader pack's name; `shaders.hidden_particles_by_pack` in
