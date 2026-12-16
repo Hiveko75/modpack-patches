@@ -29,6 +29,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@value #ENABLED_KEY}=false switches the module off; {@value #IDS_KEY} is the list of particle ids, separated
  * by commas (default: {@value #DEFAULT_IDS}).
  *
+ * <p>Particles can also be left out for one shader pack only ({@value #BY_PACK_KEY}): by default the game's rain
+ * splashes ({@code minecraft:rain}) and the Atmosphere pack's rain rings with Eclipse, which draws its own ripples
+ * on water and on wet ground. A rule applies when the shader pack's name (as Iris shows it, file name included)
+ * contains the text before the "=", in any letter case. Format: {@code Eclipse=minecraft:rain,vf_atmosphere:rain_ring;
+ * OtherPack=...}. An empty value switches the per-pack rules off.
+ *
  * <p>Nothing is compiled against Iris: its state is read by name ({@code IrisApi.getInstance().isShaderPackInUse()})
  * twice a second. If that cannot be reached, the module turns itself off.
  */
@@ -38,6 +44,9 @@ public final class ShaderParticles {
     /** Hand-editable: the particle ids to leave out while a shader pack is in use, separated by commas. */
     public static final String IDS_KEY = "shaders.hidden_particles";
     public static final String DEFAULT_IDS = "vf_atmosphere:nether_haze,vf_atmosphere:end_haze";
+    /** Hand-editable: particles left out only with a shader pack whose name contains the given text. */
+    public static final String BY_PACK_KEY = "shaders.hidden_particles_by_pack";
+    public static final String DEFAULT_BY_PACK = "Eclipse=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain";
     private static final long CHECK_NANOS = 500_000_000L;
     private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
 
@@ -54,6 +63,9 @@ public final class ShaderParticles {
 
     private static Object irisApi;
     private static Method packInUse;
+    /** {@code Iris.getCurrentPackName()}; null when this Iris has none (then only the general list is used). */
+    private static Method packName;
+    private static boolean packNameLooked;
 
     private ShaderParticles() {}
 
@@ -86,14 +98,16 @@ public final class ShaderParticles {
                 id = id.trim();
                 if (!id.isEmpty()) wanted.add(id.indexOf(':') < 0 ? "minecraft:" + id : id);
             }
-            ids = wanted;
-            KNOWN.clear();
             if (packInUse == null) {
                 Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi", true, ShaderParticles.class.getClassLoader());
                 irisApi = api.getMethod("getInstance").invoke(null);
                 packInUse = api.getMethod("isShaderPackInUse");
             }
-            hiding = enabled && !wanted.isEmpty() && Boolean.TRUE.equals(packInUse.invoke(irisApi));
+            boolean inUse = Boolean.TRUE.equals(packInUse.invoke(irisApi));
+            if (inUse) wanted.addAll(forPack(currentPackName()));
+            ids = wanted;
+            KNOWN.clear();
+            hiding = enabled && !wanted.isEmpty() && inUse;
             if (!loggedActive) {
                 loggedActive = true;
                 LOGGER.info("Shader particles module active ({} left out while a shader pack is in use)", wanted);
@@ -105,5 +119,46 @@ public final class ShaderParticles {
         }
         checkedAt = now;
         checkedOnce = true;
+    }
+
+    /** The particle ids of the per-pack rules that match this shader pack name. */
+    private static Set<String> forPack(String name) {
+        Set<String> out = new HashSet<>();
+        if (name == null || name.isEmpty()) return out;
+        String lower = name.toLowerCase(java.util.Locale.ROOT);
+        for (String rule : FixesSettings.get(BY_PACK_KEY, DEFAULT_BY_PACK).split(";")) {
+            int eq = rule.indexOf('=');
+            if (eq <= 0) continue;
+            String pack = rule.substring(0, eq).trim().toLowerCase(java.util.Locale.ROOT);
+            if (pack.isEmpty() || !lower.contains(pack)) continue;
+            for (String id : rule.substring(eq + 1).split(",")) {
+                id = id.trim();
+                if (!id.isEmpty()) out.add(id.indexOf(':') < 0 ? "minecraft:" + id : id);
+            }
+        }
+        if (!out.isEmpty() && !loggedPack.equals(name)) {
+            loggedPack = name;
+            LOGGER.info("Shader particles module: {} also left out with shader pack {}", out, name);
+        }
+        return out;
+    }
+
+    private static String loggedPack = "";
+
+    /** The shader pack's name as Iris shows it, or null when it cannot be read. */
+    private static String currentPackName() {
+        try {
+            if (!packNameLooked) {
+                packNameLooked = true;
+                Class<?> iris = Class.forName("net.irisshaders.iris.Iris", true, ShaderParticles.class.getClassLoader());
+                packName = iris.getMethod("getCurrentPackName");
+            }
+            if (packName == null) return null;
+            Object name = packName.invoke(null);
+            return name == null ? null : name.toString();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            packName = null;
+            return null; // per-pack rules stay off; the general list still works
+        }
     }
 }
