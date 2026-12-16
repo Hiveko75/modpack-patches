@@ -10,6 +10,9 @@
   look as they do without shaders. Any Polytone 26.3 build; `shaders.polytone_gpu_particles_after_final=false` in
   config/vanilla-finest-fixes.properties switches it off. Seen working in game with Complementary Reimagined (16 Dec,
   AsyncParticles fully on, Polytone's own async particles off).
+  The drawing uses the level's own projection, kept from where Polytone would have added its pass: after Iris' final
+  pass the hand's projection (another field of view and depth range) is still set, and with it far particles, such as
+  the air grains that start ahead of a flying player, went missing (test, 16 Dec).
 - **Shader particles module: rules for one shader pack.** With Eclipse, which draws its own rain ripples on water and
   on wet ground, the game's rain splashes and the Atmosphere pack's rain rings are no longer spawned (26.x builds).
   The rule is matched against the shader pack's name; `shaders.hidden_particles_by_pack` in
