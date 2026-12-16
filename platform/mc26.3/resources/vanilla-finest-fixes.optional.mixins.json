@@ -27,7 +27,8 @@
     "skyboxify.SkyFeatureRendererMixin",
     "esm.MufflerScreenMixin",
     "polytone.GpuParticlesMixin",
-    "polytone.LevelRendererGpuParticlesMixin"
+    "polytone.LevelRendererGpuParticlesMixin",
+    "polytone.PlayerEmittersFirstPersonMixin"
   ],
   "injectors": {
     "defaultRequire": 1

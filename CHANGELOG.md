@@ -10,9 +10,18 @@
   look as they do without shaders. Any Polytone 26.3 build; `shaders.polytone_gpu_particles_after_final=false` in
   config/vanilla-finest-fixes.properties switches it off. Seen working in game with Complementary Reimagined (16 Dec,
   AsyncParticles fully on, Polytone's own async particles off).
-  The drawing uses the level's own projection, kept from where Polytone would have added its pass: after Iris' final
-  pass the hand's projection (another field of view and depth range) is still set, and with it far particles, such as
-  the air grains that start ahead of a flying player, went missing (test, 16 Dec).
+  The drawing uses the level's own projection, kept from where Polytone would have added its pass (after Iris' final
+  pass the hand's projection can still be set). This was tried for the missing dust ahead of a flying player and
+  was not the cause (see the player emitters entry); kept because the level's projection is the right one to draw
+  with.
+- **Polytone player emitters in first person (26.3).** Polytone takes an entity emitter's spawn frame from the
+  entity's model while it is drawn, so an emitter's x/y/z turn with the body. In first person it uses a plain world
+  frame for the player instead, but only when no model frame was recorded in that tick, and with an Iris shader pack
+  the player's model is drawn in the shadow pass every frame. So with shaders the Atmosphere dust that starts upwind
+  and ahead of a moving player started in a direction turned with the body: too little dust ahead when flying, too
+  much on one side when standing. The module skips the model frame for the local player while the camera is in
+  first person; third person stays as Polytone does it. Cause found in Polytone's code (EntityModifiersManager.onTick
+  and onEntityRender); not yet seen in game.
 - **Shader particles module: rules for one shader pack.** With Eclipse, which draws its own rain ripples on water and
   on wet ground, the game's rain splashes and the Atmosphere pack's rain rings are no longer spawned (26.x builds).
   The rule is matched against the shader pack's name; `shaders.hidden_particles_by_pack` in
