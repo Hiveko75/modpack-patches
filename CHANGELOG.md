@@ -23,6 +23,11 @@
   emitters without a bone now always get the world frame Polytone uses without a model. Emitters on a bone and all
   other entities stay as Polytone does them. Cause found in Polytone's code (EntityModifier.gatherParticleSpawns,
   EntityModifiersManager.onTick).
+- **Shader particles module: default list by version.** In 26.3, where the Polytone GPU particles module draws them
+  after the shader pack, only the Nether haze is left out with a shader pack; the End haze, the Overworld haze and
+  the mist stay (seen in game with Complementary Reimagined in the End, 16 Dec). Elsewhere all four GPU hazes are left
+  out (`vf_atmosphere:overworld_haze` and `vf_atmosphere:overworld_mist` are new in the list), because there they are
+  not seen with a shader pack and only cost frame rate. A list set in the settings file still wins.
 - **Shader particles module: rules for one shader pack.** With Eclipse, which draws its own rain ripples on water and
   on wet ground, the game's rain splashes and the Atmosphere pack's rain rings are no longer spawned (26.x builds).
   The rule is matched against the shader pack's name; `shaders.hidden_particles_by_pack` in

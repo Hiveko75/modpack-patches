@@ -1,6 +1,7 @@
 package io.github.hiveko.vanillafinest.fixes.shaders;
 
 import io.github.hiveko.vanillafinest.fixes.FixesSettings;
+import io.github.hiveko.vanillafinest.fixes.ModuleCheck;
 
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,8 +17,11 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Particles that are not spawned while an Iris shader pack is in use (Minecraft 26.x).
  *
- * <p>Made for the Nether and End haze of the Vanilla Finest Atmosphere resource pack ({@value #DEFAULT_IDS}, drawn
- * through Polytone). With a shader pack it is hardly visible, because the shader pack draws its own fog over it, but it
+ * <p>Made for the haze of the Vanilla Finest Atmosphere resource pack (Polytone GPU particles). Without the Polytone
+ * GPU particles module (every version but 26.3, or another Polytone version) GPU particles are not seen with a shader
+ * pack at all, so all of the haze is left out ({@value #DEFAULT_IDS}). Where that module draws them after the shader
+ * pack, only the Nether haze is left out ({@value #DEFAULT_IDS_WITH_GPU_FIX}); the End haze, the Overworld haze and
+ * the mist stay. The Nether haze with a shader pack is hardly visible, because the shader pack draws its own fog over it, but it
  * still costs frame rate. A resource pack cannot tell that a shader pack is in use, so this module does it: the
  * listed particles are dropped where the game adds a particle to the world (ClientLevel.doAddParticle, which
  * every way of spawning a particle on the client ends in). Polytone itself is not touched.
@@ -27,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>Settings in config/vanilla-finest-fixes.properties, read again when the file changes:
  * {@value #ENABLED_KEY}=false switches the module off; {@value #IDS_KEY} is the list of particle ids, separated
- * by commas (default: {@value #DEFAULT_IDS}).
+ * by commas (default: see above).
  *
  * <p>Particles can also be left out for one shader pack only ({@value #BY_PACK_KEY}): by default the game's rain
  * splashes ({@code minecraft:rain}) and the Atmosphere pack's rain rings with Eclipse, which draws its own ripples
@@ -45,7 +49,14 @@ public final class ShaderParticles {
     public static final String ENABLED_KEY = "shaders.hide_particles";
     /** Hand-editable: the particle ids to leave out while a shader pack is in use, separated by commas. */
     public static final String IDS_KEY = "shaders.hidden_particles";
-    public static final String DEFAULT_IDS = "vf_atmosphere:nether_haze,vf_atmosphere:end_haze";
+    public static final String DEFAULT_IDS = "vf_atmosphere:nether_haze,vf_atmosphere:end_haze,"
+            + "vf_atmosphere:overworld_haze,vf_atmosphere:overworld_mist";
+    public static final String DEFAULT_IDS_WITH_GPU_FIX = "vf_atmosphere:nether_haze";
+
+    /** The default list: shorter where the Polytone GPU particles module draws them after the shader pack. */
+    static String defaultIds() {
+        return ModuleCheck.matches("polytone.gpu") ? DEFAULT_IDS_WITH_GPU_FIX : DEFAULT_IDS;
+    }
     /** Hand-editable: particles left out only with a shader pack whose name contains the given text. */
     public static final String BY_PACK_KEY = "shaders.hidden_particles_by_pack";
     public static final String DEFAULT_BY_PACK = "Eclipse=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain;"
@@ -98,7 +109,7 @@ public final class ShaderParticles {
         try {
             boolean enabled = "true".equalsIgnoreCase(FixesSettings.get(ENABLED_KEY, "true").trim());
             Set<String> wanted = new HashSet<>();
-            for (String id : FixesSettings.get(IDS_KEY, DEFAULT_IDS).split(",")) {
+            for (String id : FixesSettings.get(IDS_KEY, defaultIds()).split(",")) {
                 id = id.trim();
                 if (!id.isEmpty()) wanted.add(id.indexOf(':') < 0 ? "minecraft:" + id : id);
             }

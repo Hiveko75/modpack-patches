@@ -174,11 +174,14 @@ if the option or Iris' shader pack state cannot be reached the module turns itse
 
 ## Shader particles module (needs Iris; 26.1.2 to 26.4)
 
-While an Iris shader pack is in use, the particles listed in the settings are not spawned. By default those are the
-Nether and End haze of the Vanilla Finest Atmosphere resource pack (`vf_atmosphere:nether_haze` and
-`vf_atmosphere:end_haze`, drawn through Polytone):
-with a shader pack it is hardly visible, because the shader pack draws its own fog over it, but it still costs frame
-rate. A resource pack cannot tell that a shader pack is in use, so this module does it.
+While an Iris shader pack is in use, the particles listed in the settings are not spawned. By default that is the
+haze of the Vanilla Finest Atmosphere resource pack, drawn through Polytone as GPU particles. In 26.3, where the
+Polytone GPU particles module draws them after the shader pack, only the Nether haze is left out
+(`vf_atmosphere:nether_haze`; with a shader pack it is hardly visible, because the shader pack draws its own fog over
+it, but it still costs frame rate); the End haze, the Overworld haze and the mist stay. In the other versions, or
+with a Polytone version that module was not made for, GPU particles are not seen with a shader pack at all, so all
+four are left out (`vf_atmosphere:nether_haze`, `vf_atmosphere:end_haze`, `vf_atmosphere:overworld_haze`,
+`vf_atmosphere:overworld_mist`). A resource pack cannot tell that a shader pack is in use, so this module does it.
 
 - The particles are dropped where the game adds a particle to the world (`ClientLevel.doAddParticle`, which every
   way of spawning a particle on the client ends in). Polytone itself is not touched, and nothing is reloaded.
@@ -187,8 +190,7 @@ rate. A resource pack cannot tell that a shader pack is in use, so this module d
 - What stays: Polytone still works out where haze would appear. The drawing and ticking of the particles is what
   goes away.
 - `shaders.hide_particles=false` in `config/vanilla-finest-fixes.properties` switches the module off;
-  `shaders.hidden_particles=` takes the particle ids, separated by commas (default
-  `vf_atmosphere:nether_haze,vf_atmosphere:end_haze`).
+  `shaders.hidden_particles=` takes the particle ids, separated by commas (default as above).
   The file is read again when it changes.
 
 Iris' shader pack state is read by name twice a second (`IrisApi.isShaderPackInUse()`); nothing is compiled against
