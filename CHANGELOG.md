@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Polytone GPU particles with a shader pack (26.3, test).** Polytone draws its GPU particles (in the pack: the
+  Atmosphere air grains and rain rings) into the main picture right after the game's main pass. With an Iris shader
+  pack, Iris' final pass later writes the finished picture over it, so the particles never show. While a shader pack
+  is in use, the new module keeps Polytone from adding that pass and runs Polytone's own drawing after Iris' final
+  pass instead, with the scene's depth, so blocks still hide the particles. The shader pack does not light them; they
+  look as they do without shaders. Any Polytone 26.3 build; `shaders.polytone_gpu_particles_after_final=false` in
+  config/vanilla-finest-fixes.properties switches it off. Not yet seen in game.
+
 ## 1.1.0
 
 - **Elytra Contrails module on 26.4: also Elytra Contrails 1.6.11.** The 26.4 jar only accepted 1.6.10, so with

@@ -25,7 +25,9 @@
     "skinshuffle.SkinCustomizationTabMixin",
     "cullleaves.CullLeavesClientMixin",
     "skyboxify.SkyFeatureRendererMixin",
-    "esm.MufflerScreenMixin"
+    "esm.MufflerScreenMixin",
+    "polytone.GpuParticlesMixin",
+    "polytone.LevelRendererGpuParticlesMixin"
   ],
   "injectors": {
     "defaultRequire": 1
