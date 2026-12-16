@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
-- **Polytone GPU particles with a shader pack (26.3, test).** Polytone draws its GPU particles (in the pack: the
+- **Polytone GPU particles with a shader pack (26.3).** Polytone draws its GPU particles (in the pack: the
   Atmosphere air grains and rain rings) into the main picture right after the game's main pass. With an Iris shader
   pack, Iris' final pass later writes the finished picture over it, so the particles never show. While a shader pack
   is in use, the new module keeps Polytone from adding that pass and runs Polytone's own drawing after Iris' final
@@ -34,9 +34,6 @@
   config/vanilla-finest-fixes.properties changes it (format `Eclipse=minecraft:rain,vf_atmosphere:rain_ring`,
   several packs separated by `;`, empty = off). Also with Bliss and with Complementary Unbound without Euphoria
   Patches (rule `Unbound&!Euphoria`: texts joined by `&` must all be in the name, a `!` text must not be).
-
-## 1.1.0
-
 - **Elytra Contrails module on 26.4: also Elytra Contrails 1.6.11.** The 26.4 jar only accepted 1.6.10, so with
   1.6.11 (the version in the 26.4 pack) the module stayed off. Checked against the 1.6.11-26.4 jar: every hooked
   call is still in the same method with the same signature (`gatherEntityTrailsInIterable` has one more argument,
