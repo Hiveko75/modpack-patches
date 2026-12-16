@@ -8,12 +8,14 @@
   is in use, the new module keeps Polytone from adding that pass and runs Polytone's own drawing after Iris' final
   pass instead, with the scene's depth, so blocks still hide the particles. The shader pack does not light them; they
   look as they do without shaders. Any Polytone 26.3 build; `shaders.polytone_gpu_particles_after_final=false` in
-  config/vanilla-finest-fixes.properties switches it off. Not yet seen in game.
+  config/vanilla-finest-fixes.properties switches it off. Seen working in game with Complementary Reimagined (16 Dec,
+  AsyncParticles fully on, Polytone's own async particles off).
 - **Shader particles module: rules for one shader pack.** With Eclipse, which draws its own rain ripples on water and
   on wet ground, the game's rain splashes and the Atmosphere pack's rain rings are no longer spawned (26.x builds).
   The rule is matched against the shader pack's name; `shaders.hidden_particles_by_pack` in
   config/vanilla-finest-fixes.properties changes it (format `Eclipse=minecraft:rain,vf_atmosphere:rain_ring`,
-  several packs separated by `;`, empty = off). Not yet seen in game.
+  several packs separated by `;`, empty = off). Also with Bliss and with Complementary Unbound without Euphoria
+  Patches (rule `Unbound&!Euphoria`: texts joined by `&` must all be in the name, a `!` text must not be).
 
 ## 1.1.0
 

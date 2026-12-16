@@ -32,7 +32,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>Particles can also be left out for one shader pack only ({@value #BY_PACK_KEY}): by default the game's rain
  * splashes ({@code minecraft:rain}) and the Atmosphere pack's rain rings with Eclipse, which draws its own ripples
  * on water and on wet ground. A rule applies when the shader pack's name (as Iris shows it, file name included)
- * contains the text before the "=", in any letter case. Format: {@code Eclipse=minecraft:rain,vf_atmosphere:rain_ring;
+ * contains the text before the "=", in any letter case; several texts joined by "&" must all be in the name, and a
+ * text starting with "!" must not be (so {@code Unbound&!Euphoria} is Complementary Unbound without Euphoria
+ * Patches). Default: Eclipse, Bliss and plain Unbound. Format: {@code Eclipse=minecraft:rain,vf_atmosphere:rain_ring;
  * OtherPack=...}. An empty value switches the per-pack rules off.
  *
  * <p>Nothing is compiled against Iris: its state is read by name ({@code IrisApi.getInstance().isShaderPackInUse()})
@@ -46,7 +48,9 @@ public final class ShaderParticles {
     public static final String DEFAULT_IDS = "vf_atmosphere:nether_haze,vf_atmosphere:end_haze";
     /** Hand-editable: particles left out only with a shader pack whose name contains the given text. */
     public static final String BY_PACK_KEY = "shaders.hidden_particles_by_pack";
-    public static final String DEFAULT_BY_PACK = "Eclipse=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain";
+    public static final String DEFAULT_BY_PACK = "Eclipse=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain;"
+            + "Bliss=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain;"
+            + "Unbound&!Euphoria=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain";
     private static final long CHECK_NANOS = 500_000_000L;
     private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
 
@@ -129,8 +133,7 @@ public final class ShaderParticles {
         for (String rule : FixesSettings.get(BY_PACK_KEY, DEFAULT_BY_PACK).split(";")) {
             int eq = rule.indexOf('=');
             if (eq <= 0) continue;
-            String pack = rule.substring(0, eq).trim().toLowerCase(java.util.Locale.ROOT);
-            if (pack.isEmpty() || !lower.contains(pack)) continue;
+            if (!packMatches(rule.substring(0, eq), lower)) continue;
             for (String id : rule.substring(eq + 1).split(",")) {
                 id = id.trim();
                 if (!id.isEmpty()) out.add(id.indexOf(':') < 0 ? "minecraft:" + id : id);
@@ -144,6 +147,20 @@ public final class ShaderParticles {
     }
 
     private static String loggedPack = "";
+
+    /** "Unbound&!Euphoria": every plain text must be in the name, every "!" text must not be. */
+    private static boolean packMatches(String pattern, String lowerName) {
+        boolean any = false;
+        for (String part : pattern.split("&")) {
+            String t = part.trim().toLowerCase(java.util.Locale.ROOT);
+            boolean not = t.startsWith("!");
+            if (not) t = t.substring(1).trim();
+            if (t.isEmpty()) continue;
+            if (lowerName.contains(t) == not) return false;
+            if (!not) any = true;
+        }
+        return any;
+    }
 
     /** The shader pack's name as Iris shows it, or null when it cannot be read. */
     private static String currentPackName() {
