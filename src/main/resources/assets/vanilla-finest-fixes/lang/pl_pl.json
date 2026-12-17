@@ -1,0 +1,12 @@
+{
+  "key.better-clouds-toggle.toggle": "Przełącz Better Clouds",
+  "key.category.better-clouds-toggle.keys": "Better Clouds",
+  "better-clouds-toggle.message": "Better Clouds: %s",
+  "better-clouds-toggle.message.on": "Wł.",
+  "better-clouds-toggle.message.off": "Wył.",
+  "better-clouds-toggle.message.failed": "Nie udało się przełączyć Better Clouds (zobacz dziennik)",
+  "subtitles.entity.baby_chicken.hurt": "Pisklę cierpi",
+  "vf-fixes.skinshuffle.keybind_id.info": "Klawisz szybkiej zmiany zależy od miejsca skórki na liście: pierwsze dziewięć skórek dostaje klawisze od 1 do 9.",
+  "key.vanilla-finest-fixes.next_music_track": "Następny utwór",
+  "key.category.vanilla-finest-fixes.music": "Muzyka"
+}

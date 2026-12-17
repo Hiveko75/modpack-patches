@@ -1,0 +1,12 @@
+{
+  "key.better-clouds-toggle.toggle": "Better Cloudsの切り替え",
+  "key.category.better-clouds-toggle.keys": "Better Clouds",
+  "better-clouds-toggle.message": "Better Clouds: %s",
+  "better-clouds-toggle.message.on": "オン",
+  "better-clouds-toggle.message.off": "オフ",
+  "better-clouds-toggle.message.failed": "Better Cloudsを切り替えられませんでした（ログを確認してください）",
+  "subtitles.entity.baby_chicken.hurt": "ヒヨコがダメージを受ける",
+  "vf-fixes.skinshuffle.keybind_id.info": "クイック切り替えキーはスキンのリスト内の位置に従います。最初の9つのスキンに1〜9のキーが割り当てられます。",
+  "key.vanilla-finest-fixes.next_music_track": "次の曲",
+  "key.category.vanilla-finest-fixes.music": "BGM"
+}

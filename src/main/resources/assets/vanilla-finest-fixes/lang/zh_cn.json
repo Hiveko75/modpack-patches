@@ -1,0 +1,12 @@
+{
+  "key.better-clouds-toggle.toggle": "开关Better Clouds",
+  "key.category.better-clouds-toggle.keys": "Better Clouds",
+  "better-clouds-toggle.message": "Better Clouds：%s",
+  "better-clouds-toggle.message.on": "开",
+  "better-clouds-toggle.message.off": "关",
+  "better-clouds-toggle.message.failed": "无法切换Better Clouds（请查看日志）",
+  "subtitles.entity.baby_chicken.hurt": "小鸡：受伤",
+  "vf-fixes.skinshuffle.keybind_id.info": "快速切换键跟随皮肤在列表中的位置：前九个皮肤对应1到9键。",
+  "key.vanilla-finest-fixes.next_music_track": "下一首音乐",
+  "key.category.vanilla-finest-fixes.music": "音乐"
+}

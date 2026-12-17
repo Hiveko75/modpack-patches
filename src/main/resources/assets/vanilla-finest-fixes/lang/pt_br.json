@@ -1,0 +1,12 @@
+{
+  "key.better-clouds-toggle.toggle": "Ligar/desligar Better Clouds",
+  "key.category.better-clouds-toggle.keys": "Better Clouds",
+  "better-clouds-toggle.message": "Better Clouds: %s",
+  "better-clouds-toggle.message.on": "Sim",
+  "better-clouds-toggle.message.off": "Não",
+  "better-clouds-toggle.message.failed": "Não foi possível alternar o Better Clouds (veja o log)",
+  "subtitles.entity.baby_chicken.hurt": "Pintinho ferido",
+  "vf-fixes.skinshuffle.keybind_id.info": "A tecla de troca rápida segue a posição da skin na lista: as nove primeiras skins recebem as teclas de 1 a 9.",
+  "key.vanilla-finest-fixes.next_music_track": "Próxima faixa de música",
+  "key.category.vanilla-finest-fixes.music": "Música"
+}

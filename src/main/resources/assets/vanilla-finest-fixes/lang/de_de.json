@@ -1,0 +1,12 @@
+{
+  "key.better-clouds-toggle.toggle": "Better Clouds an/aus",
+  "key.category.better-clouds-toggle.keys": "Better Clouds",
+  "better-clouds-toggle.message": "Better Clouds: %s",
+  "better-clouds-toggle.message.on": "An",
+  "better-clouds-toggle.message.off": "Aus",
+  "better-clouds-toggle.message.failed": "Better Clouds konnte nicht umgeschaltet werden (siehe Protokoll)",
+  "subtitles.entity.baby_chicken.hurt": "Küken erleidet Schaden",
+  "vf-fixes.skinshuffle.keybind_id.info": "Die Schnellwechseltaste folgt dem Platz des Skins in der Liste: die ersten neun Skins bekommen die Tasten 1 bis 9.",
+  "key.vanilla-finest-fixes.next_music_track": "Nächster Musiktitel",
+  "key.category.vanilla-finest-fixes.music": "Musik"
+}

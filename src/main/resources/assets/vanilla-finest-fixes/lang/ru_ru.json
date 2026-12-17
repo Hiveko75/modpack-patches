@@ -1,0 +1,12 @@
+{
+  "key.better-clouds-toggle.toggle": "Вкл/выкл Better Clouds",
+  "key.category.better-clouds-toggle.keys": "Better Clouds",
+  "better-clouds-toggle.message": "Better Clouds: %s",
+  "better-clouds-toggle.message.on": "Вкл",
+  "better-clouds-toggle.message.off": "Выкл",
+  "better-clouds-toggle.message.failed": "Не удалось переключить Better Clouds (см. журнал)",
+  "subtitles.entity.baby_chicken.hurt": "Цыплёнок ранен",
+  "vf-fixes.skinshuffle.keybind_id.info": "Клавиша быстрой смены зависит от места внешнего вида в списке: первые девять вариантов внешнего вида получают клавиши от 1 до 9.",
+  "key.vanilla-finest-fixes.next_music_track": "Следующий музыкальный трек",
+  "key.category.vanilla-finest-fixes.music": "Музыка"
+}

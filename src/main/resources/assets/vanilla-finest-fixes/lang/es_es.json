@@ -1,0 +1,12 @@
+{
+  "key.better-clouds-toggle.toggle": "Activar/desactivar Better Clouds",
+  "key.category.better-clouds-toggle.keys": "Better Clouds",
+  "better-clouds-toggle.message": "Better Clouds: %s",
+  "better-clouds-toggle.message.on": "SÍ",
+  "better-clouds-toggle.message.off": "NO",
+  "better-clouds-toggle.message.failed": "No se pudo cambiar Better Clouds (consulta el registro)",
+  "subtitles.entity.baby_chicken.hurt": "Pollito herido",
+  "vf-fixes.skinshuffle.keybind_id.info": "La tecla de cambio rápido sigue la posición del aspecto en la lista: los nueve primeros aspectos reciben las teclas del 1 al 9.",
+  "key.vanilla-finest-fixes.next_music_track": "Siguiente pista de música",
+  "key.category.vanilla-finest-fixes.music": "Música"
+}

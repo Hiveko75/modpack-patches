@@ -1,0 +1,12 @@
+{
+  "key.better-clouds-toggle.toggle": "Better Clouds 켜기/끄기",
+  "key.category.better-clouds-toggle.keys": "Better Clouds",
+  "better-clouds-toggle.message": "Better Clouds: %s",
+  "better-clouds-toggle.message.on": "켜짐",
+  "better-clouds-toggle.message.off": "꺼짐",
+  "better-clouds-toggle.message.failed": "Better Clouds를 전환하지 못했습니다(로그 참고)",
+  "subtitles.entity.baby_chicken.hurt": "병아리가 상처를 입음",
+  "vf-fixes.skinshuffle.keybind_id.info": "빠른 변경 키는 목록에서 스킨의 위치를 따릅니다. 처음 아홉 개의 스킨에 1~9 키가 배정됩니다.",
+  "key.vanilla-finest-fixes.next_music_track": "다음 음악 트랙",
+  "key.category.vanilla-finest-fixes.music": "음악"
+}
