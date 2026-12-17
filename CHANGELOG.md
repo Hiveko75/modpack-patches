@@ -1,13 +1,9 @@
 # Changelog
 
-## Unreleased
-
-- **Skin Shuffle preset keys (26.x):** keys without a default used key code -1, which on 26.3 and later is not the
-  game's "no key" (0 there). After "Reset" in the controls the game would crash when going back from a menu into
-  the game. They now use the game's own "no key".
-
 ## 1.1.0
 
+- **Skin Shuffle preset keys (26.x):** keys without a default use the game's own "no key" (0 on 26.3 and later; -1,
+  used before, made the game crash after "Reset" in the controls). (Added on 17 Dec; the 1.1.0 files were replaced.)
 - **Extreme Sound Muffler 4.08 (26.4):** the module that adds resource pack sounds to ESM's All list also runs with
   4.08. Against 4.07 only ESM's inventory button code changed, nothing the module uses. (Added on 17 Dec; the
   1.1.0 files were replaced.)
