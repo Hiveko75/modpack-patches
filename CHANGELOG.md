@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.1
 
 - **Extreme Sound Muffler 4.08 (26.4):** the module that adds resource pack sounds to ESM's All list also runs with
   4.08. Against 4.07 only ESM's inventory button code changed, nothing the module uses.
