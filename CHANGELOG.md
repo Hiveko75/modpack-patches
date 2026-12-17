@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Extreme Sound Muffler 4.08 (26.4):** the module that adds resource pack sounds to ESM's All list also runs with
+  4.08. Against 4.07 only ESM's inventory button code changed, nothing the module uses.
+
 ## 1.1.0
 
 - **Polytone GPU particles with a shader pack (26.3).** Polytone draws its GPU particles (in the pack: the

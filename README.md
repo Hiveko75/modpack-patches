@@ -281,7 +281,7 @@ away by itself; this does not depend on it. The same leaves are hidden as before
 that the face test now gets the neighbour's own position (Cull Leaves passed the leaf's), which matters
 only for blocks whose shape depends on where they stand.
 
-## Extreme Sound Muffler module (ESM 4.04 on 26.1.2, 4.05 on 26.2, 4.06 on 26.3, 4.07 on 26.4)
+## Extreme Sound Muffler module (ESM 4.04 on 26.1.2, 4.05 on 26.2, 4.06 on 26.3, 4.07 and 4.08 on 26.4)
 
 Extreme Sound Muffler builds its All list once, from the game's sound registry. Sounds that only a resource pack
 defines in its `sounds.json` (the Vanilla Finest Atmosphere pack's sandstorm winds, for example) are not in that
