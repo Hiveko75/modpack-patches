@@ -31,7 +31,8 @@ public final class PresetKeys {
     private static final String MANAGER = "dev.imb11.skinshuffle.client.config.SkinPresetManager";
     private static final String PRESET = "dev.imb11.skinshuffle.client.preset.SkinPreset";
     private static final int KEYS = 9;
-    private static final int NONE = -1;
+    /** No key: the game's own "unknown" key (0 on 26.3 and later, where -1 makes KeyMapping.setAll crash). */
+    private static final int NONE = InputConstants.UNKNOWN.getValue();
 
     private static boolean ready;
     private static boolean failed;
