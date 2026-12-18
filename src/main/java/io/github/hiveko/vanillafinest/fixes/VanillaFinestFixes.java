@@ -116,6 +116,10 @@ public class VanillaFinestFixes implements ClientModInitializer {
             LOGGER.info("Atmospherics module active (its mist particle list is locked, so AsyncParticles cannot crash the air haze)");
         }
 
+        if (check("AsyncParticles", "asyncparticles")) {
+            LOGGER.info("AsyncParticles module active (GPU acceleration held off while an Iris shader pack is in use)");
+        }
+
         if (check("Voxy", "voxy")) {
             LOGGER.info("Voxy module active");
         }
