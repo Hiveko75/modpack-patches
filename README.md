@@ -417,23 +417,6 @@ radius of 15 without any other change; options.txt accepts values up to 15. Sodi
 slider range from Minecraft's option; Sodium 0.9.1 (26.2, 26.1.2) and 0.8.12 (1.21.11) have their own
 range, which is raised too (only those versions, `sodium.weather`). 1.21.1 has no such option.
 
-## Window module (26.3, always on)
-
-**Window resize refresh:** on the test system (RTX 5090, driver 621.47, 3840x2160, shader pack on) a world that is
-loaded while the game is in a window runs at about 61 to 66 fps once fullscreen is entered, where a game started in
-fullscreen reaches 88. Pressing F11 again does not change that. Resizing the window by hand after the world has
-loaded does, and fullscreen is then as fast as after a fullscreen start; resizing it before the world loads does
-not help. The cause is not known. So 40 ticks after a world is on screen, while the game is in a plain window, the
-real window is made one pixel row lower and stays that way; fullscreen has to be entered from the changed size
-(setting the old size back at once did not help). The next world load takes the row back, so the window does not
-shrink.
-
-`windowResizeRefresh` in `config/vanilla-finest-fixes.properties`: `on` (default) or `off`;
-`windowResizeRefreshDelayTicks` (40) and `windowResizeRefreshPixels` (1) change the numbers. Nothing is done in
-fullscreen or in a borderless, maximized or minimized window. The log says "Window resize refresh: …" each time.
-It does not help when the world is loaded in fullscreen in a game that was started in a window (for example with
-the delayed fullscreen of Cubes Without Borders).
-
 ## Files
 
 | File | Minecraft | Modules |

@@ -10,7 +10,6 @@
     "voxy.WindowInvoker",
     "voxy.MinecraftInvoker",
     "voxy.ResizeRefreshTickMixin",
-    "window.WindowResizeRefreshTickMixin",
     "eso.TooltipRenderHelperMixin",
     "weather.OptionsWeatherRadiusMixin",
     "iris.ShaderParticlesMixin",

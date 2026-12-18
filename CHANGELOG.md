@@ -2,6 +2,11 @@
 
 ## 1.1.0
 
+- **Window resize refresh removed (26.3, 26.4).** It worked around the game running slower after a world was loaded
+  in a window and fullscreen was entered later. Cubes Without Borders 5.0.1 changes how the window goes to
+  borderless fullscreen on Windows, and with it that slowdown no longer happens (tested by Hiveko on 26.3), so the
+  packs update it and the module is gone. The `windowResizeRefresh` settings are no longer read. (18 Dec; the
+  released files still have it.)
 - **AsyncParticles crash with shader packs (26.4).** Iris 1.12.5 gives particles a longer vertex format while a
   shader pack is in use, and AsyncParticles' GPU drawing stops the game when it sees it ("Invalid vertex format"). The
   new module lets AsyncParticles build its GPU pipelines from the normal particle format, as with Iris 1.12.4, so GPU
