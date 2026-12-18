@@ -122,7 +122,8 @@ with Iris 1.12.4, and GPU acceleration stays on with shaders. The GPU pipeline's
 extends. Iris gives a shader input that the vertex data doesn't have (`mc_Entity` here) a fixed zero, which is also
 what Iris writes for a particle without an id, so shader packs see GPU-drawn particles as they did with Iris 1.12.4:
 without Iris 1.12.5's per-particle id. Without Iris, or with an Iris that has no such switch, nothing changes. Read
-from the AsyncParticles 26.4.2.0 source and the Iris 1.12.5 jar; not tested in game yet.
+from the AsyncParticles 26.4.2.0 source and the Iris 1.12.5 jar; tested in game on 18 Dec (26.4.1, Mellow, GPU
+acceleration on: no crash).
 
 ## Atmospherics mist lock (needs Atmospherics 2.6.9; 26.4)
 
