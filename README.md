@@ -114,11 +114,15 @@ an `mc_Entity` attribute (`IrisVertexFormats.PARTICLE`; Iris 1.12.4 and older ha
 from `RenderPipeline.getVertexFormatBinding` during world rendering. AsyncParticles' GPU drawing
 (`GpuParticlePipelines.of`) accepts only Minecraft's own particle format and throws "Invalid vertex format", so with
 GPU acceleration on, the game crashed as soon as a GPU-drawn particle was on screen with any shader pack (18 Dec,
-26.4.1, Mellow in the End). While a shader pack is in use, the module answers AsyncParticles' own question
-`ConfigHelper.isGpuParticles()` with false, so particles are drawn the normal way, which Iris handles; without a
-shader pack GPU acceleration stays as set. AsyncParticles reads the setting only through that method during play,
-and its settings screen changes the setting without a restart. Iris' state is read by name every quarter second at
-most. Not tested in game. The log says when it holds GPU acceleration off and when it lets it run again.
+26.4.1, Mellow in the End; AsyncParticles issue #288).
+
+The module runs `GpuParticlePipelines.of` with Iris' own switch for this, `ImmediateState.skipExtension`, turned on,
+and sets it back afterwards. AsyncParticles then sees the pipeline's own format and builds its GPU pipeline as it did
+with Iris 1.12.4, and GPU acceleration stays on with shaders. The GPU pipeline's vertex format is not one Iris
+extends. Iris gives a shader input that the vertex data doesn't have (`mc_Entity` here) a fixed zero, which is also
+what Iris writes for a particle without an id, so shader packs see GPU-drawn particles as they did with Iris 1.12.4:
+without Iris 1.12.5's per-particle id. Without Iris, or with an Iris that has no such switch, nothing changes. Read
+from the AsyncParticles 26.4.2.0 source and the Iris 1.12.5 jar; not tested in game yet.
 
 ## Atmospherics mist lock (needs Atmospherics 2.6.9; 26.4)
 

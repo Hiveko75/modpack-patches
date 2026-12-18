@@ -26,7 +26,7 @@
     "cullleaves.CullLeavesClientMixin",
     "esm.MufflerScreenMixin",
     "atmospherics.MistListLockMixin",
-    "asyncparticles.GpuParticlesConfigMixin"
+    "asyncparticles.GpuParticlePipelinesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

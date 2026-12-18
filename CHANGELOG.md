@@ -4,8 +4,9 @@
 
 - **AsyncParticles crash with shader packs (26.4).** Iris 1.12.5 gives particles a longer vertex format while a
   shader pack is in use, and AsyncParticles' GPU drawing stops the game when it sees it ("Invalid vertex format"). The
-  new module holds AsyncParticles' GPU acceleration off while a shader pack is in use; without one it works as set.
-  Only with AsyncParticles 26.4.2.0. (Added on 18 Dec; not in the released files yet.)
+  new module lets AsyncParticles build its GPU pipelines from the normal particle format, as with Iris 1.12.4, so GPU
+  acceleration keeps working with shaders. Shader packs don't get Iris 1.12.5's new particle ids for GPU-drawn
+  particles. Only with AsyncParticles 26.4.2.0. (Added on 18 Dec; not in the released files yet.)
 
 - **Atmospherics air haze crash with AsyncParticles (26.4).** Atmospherics 2.6.9 for 26.4 keeps its mist particles in
   a plain list that the air haze drawing walks every frame. AsyncParticles makes the particles on its own thread, so

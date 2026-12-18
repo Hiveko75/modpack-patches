@@ -117,7 +117,7 @@ public class VanillaFinestFixes implements ClientModInitializer {
         }
 
         if (check("AsyncParticles", "asyncparticles")) {
-            LOGGER.info("AsyncParticles module active (GPU acceleration held off while an Iris shader pack is in use)");
+            LOGGER.info("AsyncParticles module active (GPU-drawn particles work with Iris 1.12.5 shader packs)");
         }
 
         if (check("Voxy", "voxy")) {
