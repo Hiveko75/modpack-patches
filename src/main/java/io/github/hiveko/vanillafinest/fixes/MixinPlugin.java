@@ -47,6 +47,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".mixin.elytratrails.")) return "elytratrails";
         if (mixinClassName.contains(".mixin.touchnmotion.")) return "touch_n_motion";
         if (mixinClassName.contains(".mixin.voxy.")) return "voxy";
+        if (mixinClassName.endsWith(".mixin.atmospherics.MistListLockMixin")) return "atmospherics.mistlock";
         if (mixinClassName.contains(".mixin.atmospherics.")) return "atmospherics";
         if (mixinClassName.contains(".mixin.eso.")) return "enchanteds_sodium_options";
         if (mixinClassName.contains(".mixin.headbrowser.")) return "headbrowser";

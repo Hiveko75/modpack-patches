@@ -112,6 +112,10 @@ public class VanillaFinestFixes implements ClientModInitializer {
             LOGGER.info("Atmospherics module active (Improved Transparency pipelines for its AirHaze particles)");
         }
 
+        if (check("Atmospherics", "atmospherics.mistlock")) {
+            LOGGER.info("Atmospherics module active (its mist particle list is locked, so AsyncParticles cannot crash the air haze)");
+        }
+
         if (check("Voxy", "voxy")) {
             LOGGER.info("Voxy module active");
         }

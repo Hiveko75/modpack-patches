@@ -107,6 +107,17 @@ player freely, so the rider looked in the wrong direction, and it looked wrong w
 too. The head now follows the player's own facing again, as in 1.0.4, with every camera mod (Shoulder
 Surfing included). Made for Touch'n Motion 1.0.5, which has the same code on every Minecraft version.
 
+## Atmospherics mist lock (needs Atmospherics 2.6.9; 26.4)
+
+Atmospherics 2.6.9 for 26.4 keeps its live mist particles in a plain list (`AmbientMistParticle.ACTIVE`). A new mist
+particle adds itself to it, and the air haze drawing walks it every frame (`extractAirHaze`, which also drops dead
+entries), as does `hasNearbyActive`. With AsyncParticles the particles are made on AsyncParticles' own thread, so the
+drawing could walk the list while it grew, and the game crashed with a ConcurrentModificationException (18 Dec, 26.4.1,
+in `extractAirHaze`). The module puts one lock around the three places that touch the list: the lookup and add in the
+constructor, and the whole of `extractAirHaze` and `hasNearbyActive`. Read from the 2.6.9 jar; not tested in game. The
+26.3 build of 2.6.9 has no air haze drawing and does not need it. The log says "Atmospherics module active (its mist
+particle list is locked ...)".
+
 ## Atmospherics module (needs Atmospherics 2.6.8; 26.3)
 
 With Improved Transparency on, Minecraft 26.3 draws translucent particles with order-independent
@@ -409,7 +420,7 @@ the delayed fullscreen of Cubes Without Borders).
 
 | File | Minecraft | Modules |
 |---|---|---|
-| `vanilla-finest-fixes-*+mc26.4.jar` | 26.4 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather (the 26.3 modules without Atmospherics and Skyboxify) |
+| `vanilla-finest-fixes-*+mc26.4.jar` | 26.4 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather, Atmospherics mist lock (the 26.3 modules without Atmospherics' transparency pipelines and Skyboxify) |
 | `vanilla-finest-fixes-*+mc26.3.jar` | 26.3 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Atmospherics, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Skyboxify, Extreme Sound Muffler, Weather |
 | `vanilla-finest-fixes-*+mc26.2.jar` | 26.2 | Iris, Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather |
 | `vanilla-finest-fixes-*+mc26.1.2.jar` | 26.1.2 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather |
