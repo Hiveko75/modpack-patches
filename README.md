@@ -205,9 +205,10 @@ if the option or Iris' shader pack state cannot be reached the module turns itse
 
 While an Iris shader pack is in use, the particles listed in the settings are not spawned. By default that is the
 haze of the Vanilla Finest Atmosphere resource pack, drawn through Polytone as GPU particles. In 26.3, where the
-Polytone GPU particles module draws them after the shader pack, only the Nether haze is left out
-(`vf_atmosphere:nether_haze`; with a shader pack it is hardly visible, because the shader pack draws its own fog over
-it, but it still costs frame rate); the End haze, the Overworld haze and the mist stay. In the other versions, or
+Polytone GPU particles module draws them after the shader pack, it depends on the shader pack: the Nether haze
+(`vf_atmosphere:nether_haze`) is spawned only with Mellow, which has no Nether haze of its own, and the End haze
+(`vf_atmosphere:end_haze`) with every shader pack but Eclipse and Bliss, which have their own. The Overworld haze
+and the mist stay with all of them. In the other versions, or
 with a Polytone version that module was not made for, GPU particles are not seen with a shader pack at all, so all
 four are left out (`vf_atmosphere:nether_haze`, `vf_atmosphere:end_haze`, `vf_atmosphere:overworld_haze`,
 `vf_atmosphere:overworld_mist`). A resource pack cannot tell that a shader pack is in use, so this module does it.
@@ -220,6 +221,9 @@ four are left out (`vf_atmosphere:nether_haze`, `vf_atmosphere:end_haze`, `vf_at
   goes away.
 - `shaders.hide_particles=false` in `config/vanilla-finest-fixes.properties` switches the module off;
   `shaders.hidden_particles=` takes the particle ids, separated by commas (default as above).
+  `shaders.hidden_particles_by_pack=` holds the rules for single shader packs, for example
+  `!Mellow=vf_atmosphere:nether_haze;Eclipse=vf_atmosphere:end_haze`: the text before the `=` is looked for in the
+  shader pack's name, `&` joins several texts that must all be there, and `!` means the text must not be there.
   The file is read again when it changes.
 
 Iris' shader pack state is read by name twice a second (`IrisApi.isShaderPackInUse()`); nothing is compiled against

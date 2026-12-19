@@ -2,6 +2,10 @@
 
 ## 1.1.0
 
+- **Haze by shader pack (26.3).** The Nether haze of the Vanilla Finest Atmosphere pack is now shown with Mellow
+  and left out with every other shader pack; the End haze is shown with Mellow and Complementary and left out with
+  Eclipse and Bliss, which draw their own. Before, the Nether haze was left out with every shader pack and the End
+  haze with none. A per-pack rule can now be a plain "not" (`!Mellow=...`). (19 Dec; not built yet.)
 - **Window resize refresh removed (26.3, 26.4).** It worked around the game running slower after a world was loaded
   in a window and fullscreen was entered later. Cubes Without Borders 5.0.1 changes how the window goes to
   borderless fullscreen on Windows, and with it that slowdown no longer happens (tested by Hiveko on 26.3), so the

@@ -20,9 +20,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>Made for the haze of the Vanilla Finest Atmosphere resource pack (Polytone GPU particles). Without the Polytone
  * GPU particles module (every version but 26.3, or another Polytone version) GPU particles are not seen with a shader
  * pack at all, so all of the haze is left out ({@value #DEFAULT_IDS}). Where that module draws them after the shader
- * pack, only the Nether haze is left out ({@value #DEFAULT_IDS_WITH_GPU_FIX}); the End haze, the Overworld haze and
- * the mist stay. The Nether haze with a shader pack is hardly visible, because the shader pack draws its own fog over it, but it
- * still costs frame rate. A resource pack cannot tell that a shader pack is in use, so this module does it: the
+ * pack, the general list is empty and the per-pack rules decide ({@value #DEFAULT_BY_PACK_WITH_GPU_FIX}): the Nether
+ * haze is spawned only with Mellow, which has no Nether haze of its own, and the End haze with every shader pack but
+ * Eclipse and Bliss, which have their own; the Overworld haze and the mist stay with all of them.
+ * A resource pack cannot tell that a shader pack is in use, so this module does it: the
  * listed particles are dropped where the game adds a particle to the world (ClientLevel.doAddParticle, which
  * every way of spawning a particle on the client ends in). Polytone itself is not touched.
  *
@@ -38,7 +39,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * on water and on wet ground. A rule applies when the shader pack's name (as Iris shows it, file name included)
  * contains the text before the "=", in any letter case; several texts joined by "&" must all be in the name, and a
  * text starting with "!" must not be (so {@code Unbound&!Euphoria} is Complementary Unbound without Euphoria
- * Patches). Default: Eclipse, Bliss and plain Unbound. Format: {@code Eclipse=minecraft:rain,vf_atmosphere:rain_ring;
+ * Patches, and {@code !Mellow} is every shader pack but Mellow). Default: Eclipse, Bliss and plain Unbound. Format: {@code Eclipse=minecraft:rain,vf_atmosphere:rain_ring;
  * OtherPack=...}. An empty value switches the per-pack rules off.
  *
  * <p>Nothing is compiled against Iris: its state is read by name ({@code IrisApi.getInstance().isShaderPackInUse()})
@@ -51,7 +52,7 @@ public final class ShaderParticles {
     public static final String IDS_KEY = "shaders.hidden_particles";
     public static final String DEFAULT_IDS = "vf_atmosphere:nether_haze,vf_atmosphere:end_haze,"
             + "vf_atmosphere:overworld_haze,vf_atmosphere:overworld_mist";
-    public static final String DEFAULT_IDS_WITH_GPU_FIX = "vf_atmosphere:nether_haze";
+    public static final String DEFAULT_IDS_WITH_GPU_FIX = "";
 
     /** The default list: shorter where the Polytone GPU particles module draws them after the shader pack. */
     static String defaultIds() {
@@ -62,6 +63,16 @@ public final class ShaderParticles {
     public static final String DEFAULT_BY_PACK = "Eclipse=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain;"
             + "Bliss=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain;"
             + "Unbound&!Euphoria=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain";
+    /** The per-pack rules where the Polytone GPU particles module draws the haze after the shader pack. */
+    public static final String DEFAULT_BY_PACK_WITH_GPU_FIX = "!Mellow=vf_atmosphere:nether_haze;"
+            + "Eclipse=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain,vf_atmosphere:end_haze;"
+            + "Bliss=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain,vf_atmosphere:end_haze;"
+            + "Unbound&!Euphoria=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain";
+
+    /** The default per-pack rules: with the haze rules where the Polytone GPU particles module is active. */
+    static String defaultByPack() {
+        return ModuleCheck.matches("polytone.gpu") ? DEFAULT_BY_PACK_WITH_GPU_FIX : DEFAULT_BY_PACK;
+    }
     private static final long CHECK_NANOS = 500_000_000L;
     private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
 
@@ -141,7 +152,7 @@ public final class ShaderParticles {
         Set<String> out = new HashSet<>();
         if (name == null || name.isEmpty()) return out;
         String lower = name.toLowerCase(java.util.Locale.ROOT);
-        for (String rule : FixesSettings.get(BY_PACK_KEY, DEFAULT_BY_PACK).split(";")) {
+        for (String rule : FixesSettings.get(BY_PACK_KEY, defaultByPack()).split(";")) {
             int eq = rule.indexOf('=');
             if (eq <= 0) continue;
             if (!packMatches(rule.substring(0, eq), lower)) continue;
@@ -168,7 +179,7 @@ public final class ShaderParticles {
             if (not) t = t.substring(1).trim();
             if (t.isEmpty()) continue;
             if (lowerName.contains(t) == not) return false;
-            if (!not) any = true;
+            any = true;
         }
         return any;
     }
