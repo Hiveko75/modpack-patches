@@ -6,7 +6,7 @@
   draws, the mod asked its freezing animation whether it applies, and the answer is a walk over the blocks inside
   the player's box. While gliding, the mod's own elytra animation always wins (priority 3000 against 400, every
   body part), so the question is now answered "no" at once in that pose. Nothing that is drawn changes. Made for
-  Not Enough Animations 1.12.8. (20 Dec; not built yet, not tested in game.)
+  Not Enough Animations 1.12.8. (20 Dec; not tested in game.)
 - **Elytra Contrails: fewer wing queries in first person (26.4, 26.3, 26.2, 26.1.2, 1.21.11).** Elytra Contrails
   builds the flying player's model once more on every frame to find the wing tips, but only "Max Samples Per
   Second" of those results become trail points; the others only move the newest end of the trail to the wing tip.
