@@ -94,8 +94,9 @@ public final class FirstPersonSnap {
      * Called after the mod's own wing query ran for a player.
      *
      * @param emitters what it found, or null when the mod records nothing from this result
+     * @param keep     true where a skipped frame needs these emitters again ({@link #lastEmitters()})
      */
-    public static void queried(Entity player, boolean recording, long now, List<?> emitters) {
+    public static void queried(Entity player, boolean recording, long now, List<?> emitters, boolean keep) {
         if (!recording) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || player.getId() != minecraft.player.getId()) return;
@@ -111,7 +112,7 @@ public final class FirstPersonSnap {
             System.arraycopy(RECORDED, 0, RECORDED, 1, REACH - 1);
             RECORDED[0] = now;
         }
-        lastEmitters = List.copyOf(emitters);
+        lastEmitters = keep ? List.copyOf(emitters) : null;
     }
 
     /**

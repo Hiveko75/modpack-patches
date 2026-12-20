@@ -25,7 +25,10 @@ import java.util.List;
  * <p>In this version the query answers with a plain list, and an empty list stops the trail. So a
  * skipped frame gets the list of the last recording frame: with it the mod stops nothing, records
  * nothing (it is not a recording frame) and goes on. Its player model search for EMF trail
- * spawners still runs as before on these frames.
+ * spawners still runs as before on these frames. That search adds what it finds to the sampler's
+ * list for the frame, behind the wing emitters, so the hook files the wing emitters there first,
+ * as the query itself does. Without them the list would hold the model's emitters only, and the
+ * renderer would read past its end.
  *
  * <p>require = 0 on both hooks: with another build of the mod only this saving is lost. Without
  * the first hook every frame counts as a recording frame, so nothing is skipped.
@@ -50,10 +53,16 @@ public abstract class FirstPersonSnapMixin {
         long now = TimeUtil.currentMillis();
         if (FirstPersonSnap.skip(player, recording, now)) {
             List<Emitter> last = (List<Emitter>) FirstPersonSnap.lastEmitters();
-            if (last != null && !last.isEmpty()) return last;
+            if (last != null && !last.isEmpty()) {
+                // The query also files its answer in the sampler's list for this frame, and the player
+                // model search that follows adds the model's EMF emitters behind it. The renderer reads
+                // that list by each trail's number, so the wing emitters must be in it, in front.
+                sampler.gatheredTrailsThisFrame.put(player.getId(), last);
+                return last;
+            }
         }
         List<Emitter> result = original.call(sampler, player, partialTick, config);
-        FirstPersonSnap.queried(player, recording, now, result);
+        FirstPersonSnap.queried(player, recording, now, result, true);
         return result;
     }
 }

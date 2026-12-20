@@ -6,6 +6,7 @@ import dbrighthd.elytratrails.rendering.TrailManager;
 import dbrighthd.elytratrails.rendering.WingTipSampler;
 import dbrighthd.elytratrails.util.ElytraTimeUtil;
 import io.github.hiveko.vanillafinest.fixes.elytratrails.FirstPersonSnap;
+import io.github.hiveko.vanillafinest.fixes.elytratrails.NotThisFrame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Avatar;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,8 +14,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.List;
 
 /**
  * Elytra Contrails 1.6.x (26.2, 26.3, 26.4): in first person, the wing query is left out on the
@@ -46,10 +45,10 @@ public abstract class FirstPersonSnapMixin {
         boolean recording = vanillaFinest$recording;
         long now = ElytraTimeUtil.currentMillis();
         if (FirstPersonSnap.skip(player, recording, now)) {
-            return new WingTipSampler.PlayerEmitters(false, List.of());
+            return NotThisFrame.ANSWER;
         }
         WingTipSampler.PlayerEmitters result = original.call(sampler, player, partialTick);
-        FirstPersonSnap.queried(player, recording, now, result != null && result.valid() ? result.emitters() : null);
+        FirstPersonSnap.queried(player, recording, now, result != null && result.valid() ? result.emitters() : null, false);
         return result;
     }
 }

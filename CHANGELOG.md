@@ -11,14 +11,14 @@
   end because its emitters changed ends at most one sample later. It is skipped only while the three newest
   recorded points are younger than the fade time, so nothing is skipped with a fade time too short for the sample
   rate. `elytratrails.first_person_snap_skip=false` in `config/vanilla-finest-fixes.properties` switches it off, to
-  compare. Not on 1.21.1, where Elytra Contrails works in another way. (20 Dec; not built yet, not tested in game.)
+  compare. Not on 1.21.1, where Elytra Contrails works in another way. (20 Dec; not tested in game.)
 - **Iris and Better Clouds modules work on 26.4 again.** The 26.4 pack has Iris 1.12.5 and Better Clouds
   1.16.0-beta.6, and the modules only accepted Iris 1.11 and Better Clouds 1.15, so on 26.4 they were off: Improved
   Transparency did not come back after shaders were switched off, the shader particle rules did not run (haze and
   rain left out with certain shader packs), and the Better Clouds toggle key and the automatic Mellow cloud preset
   were missing. Both versions are accepted now. Read from the 26.4 jars: Iris 1.12.5 switches Improved Transparency
   off in the same two places, and every setting and method the modules read by name is there. The glint crash fix
-  stays for Iris 1.11.7 only. (20 Dec; not built yet, not tested in game.)
+  stays for Iris 1.11.7 only. (20 Dec; not tested in game.)
 - **Atmospherics mist lock cannot freeze the game (26.4).** The lock is taken when a method starts and let go when it
   returns, so a method that ended with an error kept it, and every other thread would have waited for it for ever.
   A thread now waits at most two seconds; after that the module turns itself off for the session with a warning in
@@ -29,11 +29,11 @@
   out with a shader pack used the shorter "haze is drawn after the shader pack" defaults whenever the installed
   Polytone was the one that module is made for. If the module was switched off in the settings or had turned itself
   off after a failure, the haze was still spawned and never seen. The defaults now fall back to leaving the haze
-  out in that case. (20 Dec; not built yet.)
+  out in that case. (20 Dec.)
 - **Haze by shader pack (26.3).** The Nether haze of the Vanilla Finest Atmosphere pack is now shown with Mellow
   and left out with every other shader pack; the End haze is shown with Mellow and Complementary and left out with
   Eclipse and Bliss, which draw their own. Before, the Nether haze was left out with every shader pack and the End
-  haze with none. A per-pack rule can now be a plain "not" (`!Mellow=...`). (19 Dec; not built yet.)
+  haze with none. A per-pack rule can now be a plain "not" (`!Mellow=...`). (19 Dec.)
 - **Window resize refresh removed (26.3, 26.4).** It worked around the game running slower after a world was loaded
   in a window and fullscreen was entered later. Cubes Without Borders 5.0.1 changes how the window goes to
   borderless fullscreen on Windows, and with it that slowdown no longer happens (tested by Hiveko on 26.3), so the
