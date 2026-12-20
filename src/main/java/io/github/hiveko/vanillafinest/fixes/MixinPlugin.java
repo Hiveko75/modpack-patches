@@ -16,6 +16,8 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  * Head Browser, mixin.flashback.* Flashback (not with Flashback Settings), mixin.skinshuffle.* Skin Shuffle,
  * mixin.cullleaves.* Cull Leaves, mixin.skyboxify.* Skyboxify, mixin.esm.* Extreme Sound Muffler and mixin.betterclouds.*
  * Better Clouds (26.2: Better Clouds 1.14). Otherwise they are skipped, so nothing fails at startup.
+ * mixin.sodium.QuadGetterNamesMixin (26.3) also needs a Sodium that still has the old getter names
+ * ({@code SodiumQuadNames}).
  *
  * <p>The translation modules (hard-coded texts, data pack texts, shader menu texts, Gnetum, Extreme Sound
  * Muffler's names and search, the editors) are in Vanilla Finest Translations.
@@ -35,6 +37,9 @@ public class MixinPlugin implements IMixinConfigPlugin {
         String key = moduleKey(mixinClassName);
         if ("flashback".equals(key) && FabricLoader.getInstance().isModLoaded("flashback-settings")) {
             return false; // Flashback Settings moves the replay button itself
+        }
+        if ("sodium.quadnames".equals(key) && !io.github.hiveko.vanillafinest.fixes.sodium.SodiumQuadNames.oldNamesOnly()) {
+            return false; // this Sodium already has the new getter names (every 0.9.3 build reports "0.9.3")
         }
         return key == null || ModuleCheck.matches(key);
     }
@@ -68,6 +73,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".mixin.polytone.")) return "polytone";
         if (mixinClassName.contains(".mixin.esm.")) return "extremesoundmuffler";
         if (mixinClassName.endsWith(".mixin.weather.SodiumWeatherRangeMixin")) return "sodium.weather";
+        if (mixinClassName.endsWith(".mixin.sodium.QuadGetterNamesMixin")) return "sodium.quadnames";
         return null;
     }
 

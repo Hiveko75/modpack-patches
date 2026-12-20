@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "notenoughanimations.FreezingInFlightMixin",
+    "sodium.QuadGetterNamesMixin",
     "elytratrails.FirstPersonSnapMixin",
     "voxy.IrisShaderPatchMixin",
     "voxy.IrisVoxyRenderPipelineDataMixin",

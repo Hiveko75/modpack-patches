@@ -112,6 +112,11 @@ public class VanillaFinestFixes implements ClientModInitializer {
             LOGGER.info("Not Enough Animations module active (no powder snow search while gliding)");
         }
 
+        if (ModuleCheck.inThisVersion("sodium.quadnames") && ModuleCheck.matches("sodium.quadnames")
+                && io.github.hiveko.vanillafinest.fixes.sodium.SodiumQuadNames.oldNamesOnly()) {
+            LOGGER.info("Sodium quad getter names module active (new names for Better Block Entities 1.4.1 and newer)");
+        }
+
         if (check("Atmospherics", "atmospherics")) {
             LOGGER.info("Atmospherics module active (Improved Transparency pipelines for its AirHaze particles)");
         }

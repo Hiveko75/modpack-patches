@@ -2,6 +2,13 @@
 
 ## 1.1.0
 
+- **Better Block Entities 1.4.1 and newer can run on Sodium 0.9.3-beta.1 (26.3).** Later builds of Sodium 0.9.3
+  renamed five methods that read a quad's corners (`getX`, `getY`, `getZ`, `getTexU`, `getTexV` became
+  `sodium$getX` and so on), and Better Block Entities calls the new names. The module gives Sodium 0.9.3-beta.1
+  those names; each calls the old method, whose code is the same in 0.9.3-beta.1 and 0.9.4. It stays off when
+  Sodium already has the new names. Read from the jars: nothing else in Better Block Entities 1.5.0 needs a newer
+  Sodium. The pack also has to lift Better Block Entities' own Sodium requirement
+  (`config/fabric_loader_dependencies.json`). (20 Dec; not built yet, not tested in game.)
 - **Not Enough Animations: no powder snow search while gliding (all six versions).** For every player model it
   draws, the mod asked its freezing animation whether it applies, and the answer is a walk over the blocks inside
   the player's box. While gliding, the mod's own elytra animation always wins (priority 3000 against 400, every

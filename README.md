@@ -314,6 +314,20 @@ frame between them; a refresh that waits one tick would then report both sizes b
 resize nothing. The "done" line says how many frames Voxy drew at the other size; if it drew too few within 40
 ticks, the real size is reported anyway and the line is a warning.
 
+## Sodium quad getter names (26.3; Sodium 0.9.3-beta.1 with Better Block Entities 1.4.1 or newer)
+
+The 26.3 pack has to stay on Sodium 0.9.3-beta.1: Iris 1.11.7 stops working with newer builds, and
+Voxy 0.2.20 needs that Iris. Later builds of Sodium 0.9.3 gave five methods that read a quad's corners
+new names (`getX`, `getY`, `getZ`, `getTexU`, `getTexV` became `sodium$getX` and so on; the code inside
+them did not change), and Better Block Entities calls the new names from 1.4.1 on. Nothing else in
+Better Block Entities 1.5.0 needs a newer Sodium.
+
+The module gives Sodium 0.9.3-beta.1 the five new names; each one calls the old method. It looks at
+Sodium's class file first and stays off when the new names are already there, because every build of
+0.9.3 reports the same version number. Better Block Entities also asks for Sodium 0.9.3-beta.3 or newer
+in its own file; the pack lifts that in `config/fabric_loader_dependencies.json`. Both parts are meant
+to go when the pack's Sodium is updated.
+
 ## Enchanted's Sodium Options module (1.4.1 and 1.4.2 on 26.3, 1.3.1 on 26.2, 1.3.2 on 26.1.2, 1.1.8 on 1.21.11)
 
 Enchanted's Sodium Options draws its option tooltips itself, in its own box beside the option list. This
@@ -465,7 +479,7 @@ range, which is raised too (only those versions, `sodium.weather`). 1.21.1 has n
 | File | Minecraft | Modules |
 |---|---|---|
 | `vanilla-finest-fixes-*+mc26.4.jar` | 26.4 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather, Atmospherics mist lock, AsyncParticles with shaders (the 26.3 modules without Atmospherics' transparency pipelines and Skyboxify) |
-| `vanilla-finest-fixes-*+mc26.3.jar` | 26.3 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, Atmospherics, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Skyboxify, Extreme Sound Muffler, Weather |
+| `vanilla-finest-fixes-*+mc26.3.jar` | 26.3 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, Atmospherics, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Skyboxify, Extreme Sound Muffler, Weather, Sodium quad getter names |
 | `vanilla-finest-fixes-*+mc26.2.jar` | 26.2 | Iris, Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather |
 | `vanilla-finest-fixes-*+mc26.1.2.jar` | 26.1.2 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather |
 | `vanilla-finest-fixes-*+mc1.21.11.jar` | 1.21.11 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Enchanted's Sodium Options, Head Browser, Skin Shuffle, Weather |
