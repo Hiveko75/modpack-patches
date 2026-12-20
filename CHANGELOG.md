@@ -2,6 +2,16 @@
 
 ## 1.1.0
 
+- **Elytra Contrails: fewer wing queries in first person (26.4, 26.3, 26.2, 26.1.2, 1.21.11).** Elytra Contrails
+  builds the flying player's model once more on every frame to find the wing tips, but only "Max Samples Per
+  Second" of those results become trail points; the others only move the newest end of the trail to the wing tip.
+  In first person that end is hidden by "Fade First Person Trail", so there the query now runs only on the frames
+  that record a point: with the packs' settings at 120 fps about 20 times a second, not 120. Third person, other
+  players, the sample rate, EMF trail spawners and the checks that end a trail are as before; a trail that has to
+  end because its emitters changed ends at most one sample later. It is skipped only while the three newest
+  recorded points are younger than the fade time, so nothing is skipped with a fade time too short for the sample
+  rate. `elytratrails.first_person_snap_skip=false` in `config/vanilla-finest-fixes.properties` switches it off, to
+  compare. Not on 1.21.1, where Elytra Contrails works in another way. (20 Dec; not built yet, not tested in game.)
 - **Iris and Better Clouds modules work on 26.4 again.** The 26.4 pack has Iris 1.12.5 and Better Clouds
   1.16.0-beta.6, and the modules only accepted Iris 1.11 and Better Clouds 1.15, so on 26.4 they were off: Improved
   Transparency did not come back after shaders were switched off, the shader particle rules did not run (haze and

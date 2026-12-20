@@ -93,6 +93,28 @@ Trail" off, for example "Enable Other's Trails"): switched-off trails are only h
   rendered and animated the whole player model a second time, only to look for EMF trail spawner bones.
   When it finds none for a player, that search is skipped for the next 5 seconds (same empty result),
   then checked again. In a full spark profile this was more than half of Elytra Contrails' cost.
+- **First person** (1.21.11 and 26.x): with "Always Snap Trail" on, the mod builds the flying player's
+  model once more on every frame to find the wing tips, although only "Max Samples Per Second" of those
+  results become trail points. The others only move the newest end of the trail to the wing tip. In
+  first person that end is not drawn: "Fade First Person Trail" hides every part of your own trail
+  younger than "First Person Fade Time". So in first person the wing query now runs only on the frames
+  that record a point (with the packs' settings at 120 fps: about 20 times a second, not 120).
+  - It is skipped only while all of this holds: the frame records nothing; "Always Snap Trail" and "Fade
+    First Person Trail" are on; it is your own trail, the camera is in first person and looks through
+    your player (the same test the mod uses for the fade); and the three newest recorded points are
+    all younger than the fade time minus 10 ms. With a fade time too short for the sample rate (for
+    example 10 samples per second and 0.2 seconds) nothing is skipped.
+  - Unchanged: how often points are recorded, third person, other players and entities, EMF trail
+    spawners (they are read on every recording frame), and the check that ends a trail when you stop
+    flying or get too slow. Switching the camera takes effect on the next frame.
+  - Left to the next recording frame, at most one sample later: ending a trail because the elytra model
+    or its emitters changed.
+  - Read from the mod's code, not seen in game: the width ramp at the start of the trail is measured
+    from up to one sample further back, which can only reach the drawn part at low speed.
+  - `elytratrails.first_person_snap_skip=false` in `config/vanilla-finest-fixes.properties` switches this
+    off, to compare; the file is read again within a second.
+  - Not on 1.21.1: Elytra Contrails 1.4.7.5 has no wing query. In first person it draws the whole player
+    into a throw-away buffer inside the game's level renderer on every frame.
 - Entities with a trail that is on, like arrows with the built-in Arrow Trails pack, are sampled
   exactly as before.
 
@@ -451,9 +473,11 @@ together with the old separate mods.
   class name), each in a listed version). Elytra Contrails and
   Enchanted's Sodium Options are only needed at compile time (`compileOnly`, from Modrinth's Maven);
   Touch'n Motion is targeted by class name.
-- Elytra Contrails: `TrailSkip` (src/) is shared by every version; the full mixin and the player
-  model skip are in `modules/elytratrails-model/` (1.21.11 and 26.x), and 1.21.1 has a smaller
-  mixin in `platform/mc1.21.1/`.
+- Elytra Contrails: `TrailSkip` (src/) is shared by every version; the full mixin, the player
+  model skip and `FirstPersonSnap` are in `modules/elytratrails-model/` (1.21.11 and 26.x), and 1.21.1
+  has a smaller mixin in `platform/mc1.21.1/`. `FirstPersonSnapMixin` (non-required configuration) has
+  three forms, because the wing query's signature differs: `modules/elytratrails-1.6/` (Elytra
+  Contrails 1.6.x: 26.2, 26.3, 26.4), `platform/mc26.1.2/` (1.5.1) and `platform/mc1.21.11/` (1.4.9).
 - Transparency: `OptionInstance.set` is watched for Iris' change (only counted while shaders are
   enabled). At the start of the next renderer reload without shaders (`LevelExtractor` on 26.2+,
   `LevelRenderer` before), the option is set back directly, so there's no second reload, and

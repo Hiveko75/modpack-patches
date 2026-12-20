@@ -4,6 +4,7 @@
   "plugin": "io.github.hiveko.vanillafinest.fixes.MixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "elytratrails.FirstPersonSnapMixin",
     "voxy.IrisShaderPatchMixin",
     "voxy.IrisVoxyRenderPipelineDataMixin",
     "voxy.VoxyRenderSystemMixin",
