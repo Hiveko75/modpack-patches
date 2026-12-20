@@ -54,9 +54,29 @@ public final class ShaderParticles {
             + "vf_atmosphere:overworld_haze,vf_atmosphere:overworld_mist";
     public static final String DEFAULT_IDS_WITH_GPU_FIX = "";
 
+    /** The setting of the Polytone GPU particles module (26.3): "false" switches that module off. */
+    public static final String GPU_FIX_KEY = "shaders.polytone_gpu_particles_after_final";
+    /** Set by the Polytone GPU particles module when it turns itself off after a failure. */
+    private static volatile boolean gpuFixFailed;
+
+    /** Called by the Polytone GPU particles module when it has turned itself off. */
+    public static void gpuFixTurnedOff() {
+        gpuFixFailed = true;
+    }
+
+    /**
+     * True where the Polytone GPU particles module really draws GPU particles after the shader pack: made for the
+     * installed Polytone, not switched off in the settings and not turned off by a failure. Without it the haze
+     * would be spawned and never seen, so the lists fall back to the ones that leave it out.
+     */
+    static boolean gpuFix() {
+        return ModuleCheck.matches("polytone.gpu") && !gpuFixFailed
+                && "true".equalsIgnoreCase(FixesSettings.get(GPU_FIX_KEY, "true").trim());
+    }
+
     /** The default list: shorter where the Polytone GPU particles module draws them after the shader pack. */
     static String defaultIds() {
-        return ModuleCheck.matches("polytone.gpu") ? DEFAULT_IDS_WITH_GPU_FIX : DEFAULT_IDS;
+        return gpuFix() ? DEFAULT_IDS_WITH_GPU_FIX : DEFAULT_IDS;
     }
     /** Hand-editable: particles left out only with a shader pack whose name contains the given text. */
     public static final String BY_PACK_KEY = "shaders.hidden_particles_by_pack";
@@ -71,7 +91,7 @@ public final class ShaderParticles {
 
     /** The default per-pack rules: with the haze rules where the Polytone GPU particles module is active. */
     static String defaultByPack() {
-        return ModuleCheck.matches("polytone.gpu") ? DEFAULT_BY_PACK_WITH_GPU_FIX : DEFAULT_BY_PACK;
+        return gpuFix() ? DEFAULT_BY_PACK_WITH_GPU_FIX : DEFAULT_BY_PACK;
     }
     private static final long CHECK_NANOS = 500_000_000L;
     private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");

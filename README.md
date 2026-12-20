@@ -34,7 +34,7 @@ part of the mod's version (`1.6.10` for `1.6.10-26.3`):
 
 | Minecraft | Iris | glint fix | Better Clouds | Voxy | Elytra Contrails | Touch'n Motion | Atmospherics | Ench. Sodium Options | Head Browser | Cull Leaves |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 26.4 | 1.11.x | 1.11.7 | 1.15.x | 0.2.20 | 1.6.10 | 1.0.5 | – | 1.4.1, 1.4.2 | – | 4.1.2 |
+| 26.4 | 1.11.x, 1.12.x | 1.11.7 | 1.15.x, 1.16.x | 0.2.20 | 1.6.10 | 1.0.5 | – | 1.4.1, 1.4.2 | – | 4.1.2 |
 | 26.3 | 1.11.x | 1.11.7 | 1.15.x | 0.2.20 | 1.6.10 | 1.0.5 | 2.6.8 | 1.4.1, 1.4.2 | – (own port) | 4.1.2 |
 | 26.2 | 1.11.x | – | 1.14.x | 0.2.19 | 1.6.9 | 1.0.5 | – | – | 2.6.4 | 4.1.2 |
 | 26.1.2 | 1.11.x | – | 1.13.x | – | 1.5.1 | 1.0.5 | – | – | 2.6.4 | 4.1.2 |
@@ -133,6 +133,9 @@ entries), as does `hasNearbyActive`. With AsyncParticles the particles are made 
 drawing could walk the list while it grew, and the game crashed with a ConcurrentModificationException (18 Dec, 26.4.1,
 in `extractAirHaze`). The module puts one lock around the three places that touch the list: the lookup and add in the
 constructor, and the whole of `extractAirHaze` and `hasNearbyActive`. Read from the 2.6.9 jar; not tested in game. The
+lock is let go when the method returns, so a method that ends with an error keeps it; a thread therefore waits at most
+two seconds for it, and after that the module turns itself off for the session (a warning in the log) instead of
+freezing the game. The
 26.3 build of 2.6.9 has no air haze drawing and does not need it. The log says "Atmospherics module active (its mist
 particle list is locked ...)".
 
@@ -209,7 +212,8 @@ Polytone GPU particles module draws them after the shader pack, it depends on th
 (`vf_atmosphere:nether_haze`) is spawned only with Mellow, which has no Nether haze of its own, and the End haze
 (`vf_atmosphere:end_haze`) with every shader pack but Eclipse and Bliss, which have their own. The Overworld haze
 and the mist stay with all of them. In the other versions, or
-with a Polytone version that module was not made for, GPU particles are not seen with a shader pack at all, so all
+with a Polytone version that module was not made for, or when that module is switched off or has turned itself off,
+GPU particles are not seen with a shader pack at all, so all
 four are left out (`vf_atmosphere:nether_haze`, `vf_atmosphere:end_haze`, `vf_atmosphere:overworld_haze`,
 `vf_atmosphere:overworld_mist`). A resource pack cannot tell that a shader pack is in use, so this module does it.
 

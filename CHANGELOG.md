@@ -2,6 +2,24 @@
 
 ## 1.1.0
 
+- **Iris and Better Clouds modules work on 26.4 again.** The 26.4 pack has Iris 1.12.5 and Better Clouds
+  1.16.0-beta.6, and the modules only accepted Iris 1.11 and Better Clouds 1.15, so on 26.4 they were off: Improved
+  Transparency did not come back after shaders were switched off, the shader particle rules did not run (haze and
+  rain left out with certain shader packs), and the Better Clouds toggle key and the automatic Mellow cloud preset
+  were missing. Both versions are accepted now. Read from the 26.4 jars: Iris 1.12.5 switches Improved Transparency
+  off in the same two places, and every setting and method the modules read by name is there. The glint crash fix
+  stays for Iris 1.11.7 only. (20 Dec; not built yet, not tested in game.)
+- **Atmospherics mist lock cannot freeze the game (26.4).** The lock is taken when a method starts and let go when it
+  returns, so a method that ended with an error kept it, and every other thread would have waited for it for ever.
+  A thread now waits at most two seconds; after that the module turns itself off for the session with a warning in
+  the log, and the game goes on as it does without the module. No such case was seen. The two methods' parameter is
+  a class of Atmospherics that is not public, so they cannot be wrapped in a try/finally from outside. (20 Dec; not
+  built yet.)
+- **Haze defaults follow whether the Polytone GPU particles module really runs (26.3).** The lists of particles left
+  out with a shader pack used the shorter "haze is drawn after the shader pack" defaults whenever the installed
+  Polytone was the one that module is made for. If the module was switched off in the settings or had turned itself
+  off after a failure, the haze was still spawned and never seen. The defaults now fall back to leaving the haze
+  out in that case. (20 Dec; not built yet.)
 - **Haze by shader pack (26.3).** The Nether haze of the Vanilla Finest Atmosphere pack is now shown with Mellow
   and left out with every other shader pack; the End haze is shown with Mellow and Complementary and left out with
   Eclipse and Bliss, which draw their own. Before, the Nether haze was left out with every shader pack and the End

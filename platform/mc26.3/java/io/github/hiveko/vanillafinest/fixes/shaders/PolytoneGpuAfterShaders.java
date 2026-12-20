@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
  * Polytone draws as before.
  */
 public final class PolytoneGpuAfterShaders {
-    public static final String ENABLED_KEY = "shaders.polytone_gpu_particles_after_final";
+    public static final String ENABLED_KEY = ShaderParticles.GPU_FIX_KEY;
     private static final long CHECK_NANOS = 500_000_000L;
     private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
 
@@ -78,6 +78,7 @@ public final class PolytoneGpuAfterShaders {
         } catch (RuntimeException | LinkageError e) {
             disabled = true;
             active = false;
+            ShaderParticles.gpuFixTurnedOff();
             LOGGER.warn("Polytone GPU particles module turned itself off: drawing after the shader pack failed ({})", e.toString());
         }
     }
@@ -98,6 +99,7 @@ public final class PolytoneGpuAfterShaders {
     public static void turnOff(Throwable why) {
         disabled = true;
         active = false;
+        ShaderParticles.gpuFixTurnedOff();
         LOGGER.warn("Polytone GPU particles module turned itself off: {}", why.toString());
     }
 
@@ -114,6 +116,7 @@ public final class PolytoneGpuAfterShaders {
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             disabled = true;
             active = false;
+            ShaderParticles.gpuFixTurnedOff();
             LOGGER.warn("Polytone GPU particles module turned itself off: Iris' shader pack state could not be reached ({})", e.toString());
         }
         checkedAt = now;
