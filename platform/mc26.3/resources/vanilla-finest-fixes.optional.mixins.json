@@ -4,6 +4,7 @@
   "plugin": "io.github.hiveko.vanillafinest.fixes.MixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "notenoughanimations.FreezingInFlightMixin",
     "elytratrails.FirstPersonSnapMixin",
     "voxy.IrisShaderPatchMixin",
     "voxy.IrisVoxyRenderPipelineDataMixin",

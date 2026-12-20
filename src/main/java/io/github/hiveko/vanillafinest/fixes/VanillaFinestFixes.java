@@ -108,6 +108,10 @@ public class VanillaFinestFixes implements ClientModInitializer {
             LOGGER.info("Touch'n Motion module active");
         }
 
+        if (check("Not Enough Animations", "notenoughanimations")) {
+            LOGGER.info("Not Enough Animations module active (no powder snow search while gliding)");
+        }
+
         if (check("Atmospherics", "atmospherics")) {
             LOGGER.info("Atmospherics module active (Improved Transparency pipelines for its AirHaze particles)");
         }

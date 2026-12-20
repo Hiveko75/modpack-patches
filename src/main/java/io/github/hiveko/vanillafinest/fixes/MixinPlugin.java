@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  * Applies each module's mixins only when the mod it belongs to is installed in a version the module was
  * made for ({@link ModuleCheck}): mixin.iris.* needs Iris (GlintTexturesMixin: the Iris version with the
  * glint bug), mixin.voxy.* Voxy, mixin.elytratrails.* Elytra Contrails, mixin.touchnmotion.* Touch'n
- * Motion, mixin.atmospherics.* Atmospherics, mixin.eso.* Enchanted's Sodium Options, mixin.headbrowser.*
+ * Motion, mixin.notenoughanimations.* Not Enough Animations, mixin.atmospherics.* Atmospherics, mixin.eso.* Enchanted's Sodium Options, mixin.headbrowser.*
  * Head Browser, mixin.flashback.* Flashback (not with Flashback Settings), mixin.skinshuffle.* Skin Shuffle,
  * mixin.cullleaves.* Cull Leaves, mixin.skyboxify.* Skyboxify, mixin.esm.* Extreme Sound Muffler and mixin.betterclouds.*
  * Better Clouds (26.2: Better Clouds 1.14). Otherwise they are skipped, so nothing fails at startup.
@@ -46,6 +46,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".mixin.iris.")) return "iris";
         if (mixinClassName.contains(".mixin.elytratrails.")) return "elytratrails";
         if (mixinClassName.contains(".mixin.touchnmotion.")) return "touch_n_motion";
+        if (mixinClassName.contains(".mixin.notenoughanimations.")) return "notenoughanimations";
         if (mixinClassName.contains(".mixin.voxy.")) return "voxy";
         if (mixinClassName.endsWith(".mixin.atmospherics.MistListLockMixin")) return "atmospherics.mistlock";
         if (mixinClassName.contains(".mixin.asyncparticles.")) return "asyncparticles";
