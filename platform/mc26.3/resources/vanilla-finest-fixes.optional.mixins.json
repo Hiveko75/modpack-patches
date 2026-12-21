@@ -27,6 +27,8 @@
     "skinshuffle.SkinPreviewWidgetMixin",
     "skinshuffle.SkinPresetManagerMixin",
     "skinshuffle.SkinCustomizationTabMixin",
+    "skinshuffle.PreviewClockEntityMixin",
+    "skinshuffle.PreviewClockSpinnerMixin",
     "cullleaves.CullLeavesClientMixin",
     "skyboxify.SkyFeatureRendererMixin",
     "esm.MufflerScreenMixin",

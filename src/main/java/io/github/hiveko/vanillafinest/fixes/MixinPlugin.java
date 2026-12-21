@@ -65,6 +65,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith(".mixin.skinshuffle.EmfHeadAnglesMixin")
                 || mixinClassName.endsWith(".mixin.skinshuffle.PictureInPictureRendererMixin")
                 || mixinClassName.endsWith(".mixin.skinshuffle.OpenCarouselButtonMixin")) return "skinshuffle.preview";
+        if (mixinClassName.contains(".mixin.skinshuffle.PreviewClock")) return "skinshuffle.clock";
         if (mixinClassName.contains(".mixin.skinshuffle.")) return "skinshuffle";
         if (mixinClassName.contains(".mixin.cullleaves.")) return "cullleaves";
         if (mixinClassName.contains(".mixin.skyboxify.")) return "skyboxify";
