@@ -6,6 +6,8 @@
   "client": [
     "notenoughanimations.FreezingInFlightMixin",
     "elytratrails.FirstPersonSnapMixin",
+    "elytratrails.WingQueryLayersMixin",
+    "elytratrails.WingQueryMixin",
     "eso.TooltipRenderHelperMixin",
     "headbrowser.HeadBrowserMixin",
     "headbrowser.BrowseScreenMixin",

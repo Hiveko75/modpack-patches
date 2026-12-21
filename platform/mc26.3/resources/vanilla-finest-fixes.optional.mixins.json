@@ -7,6 +7,8 @@
     "notenoughanimations.FreezingInFlightMixin",
     "sodium.QuadGetterNamesMixin",
     "elytratrails.FirstPersonSnapMixin",
+    "elytratrails.WingQueryLayersMixin",
+    "elytratrails.WingQueryMixin",
     "voxy.IrisShaderPatchMixin",
     "voxy.IrisVoxyRenderPipelineDataMixin",
     "voxy.VoxyRenderSystemMixin",

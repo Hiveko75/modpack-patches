@@ -2,6 +2,20 @@
 
 ## 1.1.0
 
+- **Elytra Contrails: a lighter wing query, and its first run moved to world entry (26.4, 26.3, 26.2, 26.1.2,
+  1.21.11).** Three savings, each with its own switch in `config/vanilla-finest-fixes.properties`. They come from
+  test code Hiveko had made and measured on 26.3 (parts 1, 2 and 4 of it); written anew here for every version
+  they fit. (21 Dec; compiled for every version, not built, not tested in game.)
+  - The mod's private draw of the flying player, which only looks for the elytra model, no longer draws the
+    game's armor layer (`elytratrails.wing_query_without_armor`).
+  - While your own wings are still unfolding, the mod's "not valid on this frame" answer is given without the
+    draw after the mod gave it once in that glide (`elytratrails.unfolding_reuse`; 26.2 to 26.4 only, the older
+    Elytra Contrails versions have no such answer).
+  - The first, slow wing query of a session runs once when you enter a world wearing or carrying an elytra,
+    not on the first frames of the first glide (`elytratrails.world_entry_warm_up`).
+  - Not taken from the test code: the search of EMF models for trail emitters (it only runs with EMF 3.3.17
+    exactly) and the warm-up of render pipelines and cbbg's variants.
+  - Nothing of this on 1.21.1: Elytra Contrails 1.4.7.5 has no wing query.
 - **Better Block Entities 1.4.1 and newer can run on Sodium 0.9.3-beta.1 (26.3).** Later builds of Sodium 0.9.3
   renamed five methods that read a quad's corners (`getX`, `getY`, `getZ`, `getTexU`, `getTexV` became
   `sodium$getX` and so on), and Better Block Entities calls the new names. The module gives Sodium 0.9.3-beta.1

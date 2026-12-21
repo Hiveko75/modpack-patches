@@ -7,6 +7,7 @@ import dbrighthd.elytratrails.rendering.TrailManager;
 import dbrighthd.elytratrails.rendering.WingTipSampler;
 import dbrighthd.elytratrails.util.ElytraTimeUtil;
 import io.github.hiveko.vanillafinest.fixes.elytratrails.FirstPersonSnap;
+import io.github.hiveko.vanillafinest.fixes.elytratrails.WorldEntryWarmUp;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Avatar;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,7 +30,10 @@ import java.util.List;
  * as the query itself does. Without them the list would hold the model's emitters only, and the
  * renderer would read past its end.
  *
- * <p>require = 0 on both hooks: with another build of the mod only this saving is lost. Without
+ * <p>The first hook also runs the first wing query of the session when a world is entered
+ * ({@link WorldEntryWarmUp}).
+ *
+ * <p>require = 0 on both hooks: with another build of the mod only these savings are lost. Without
  * the first hook every frame counts as a recording frame, so nothing is skipped.
  */
 @Mixin(TrailManager.class)
@@ -40,6 +44,22 @@ public abstract class FirstPersonSnapMixin {
     @Inject(method = "gatherPlayerTrails", at = @At("HEAD"), require = 0)
     private void vanillaFinest$noteRecording(Minecraft minecraft, boolean recordEmitter, CallbackInfo ci) {
         vanillaFinest$recording = recordEmitter;
+        if (WorldEntryWarmUp.due(minecraft)) vanillaFinest$firstWingQuery(minecraft);
+    }
+
+    /** One wing query on a sampler of its own, so none of the mod's state is touched. */
+    @Unique
+    private static void vanillaFinest$firstWingQuery(Minecraft minecraft) {
+        long start = System.nanoTime();
+        Throwable failure = null;
+        try {
+            WingTipSampler probe = new WingTipSampler();
+            probe.getPlayerTrailEmitterPositions(minecraft.player,
+                    minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        } catch (RuntimeException | LinkageError e) {
+            failure = e;
+        }
+        WorldEntryWarmUp.ran(start, failure);
     }
 
     @SuppressWarnings("unchecked")

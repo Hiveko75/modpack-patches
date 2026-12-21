@@ -115,6 +115,36 @@ Trail" off, for example "Enable Other's Trails"): switched-off trails are only h
     off, to compare; the file is read again within a second.
   - Not on 1.21.1: Elytra Contrails 1.4.7.5 has no wing query. In first person it draws the whole player
     into a throw-away buffer inside the game's level renderer on every frame.
+- **Wing query without the armor layer** (1.21.11 and 26.x): to find the wing tips, the mod has the game draw
+  the flying player once more into a list of its own, and then looks in that list for the elytra model only. The
+  game's armor layer was drawn into it all the same, with trims and glint. In that private draw the armor layer
+  is now left out.
+  - Unchanged: what is drawn on screen, every other layer, an armor layer that is a mod's own class, a player
+    renderer whose wings are not drawn by the game's own wings layer, and the mod's separate player model
+    search for EMF trail emitters, which keeps every layer.
+  - `elytratrails.wing_query_without_armor=false` switches it off, to compare.
+- **Wings still unfolding** (26.2 to 26.4, Elytra Contrails 1.6.x): for the first ten ticks of a glide the wings
+  are drawn smaller than full size, and the mod starts no trail: its wing query draws the player, sees the wing
+  scale below 1 and answers "not valid on this frame". After the mod gave that answer once in a glide of your
+  own player, the same answer is given for the rest of the unfolding without the draw. The first query after
+  the wings are open runs as always.
+  - "Still unfolding" is worked out as the game does it for the wing scale. If another mod opens the wings
+    faster than the game does, the trail would start later by the difference. Whether a mod in the packs does
+    that was not checked.
+  - Not with Customizable Player Models installed. Not on 26.1.2 and 1.21.11: Elytra Contrails 1.5.1 and 1.4.9
+    have no such answer.
+  - `elytratrails.unfolding_reuse=false` switches it off, to compare.
+- **First wing query at world entry** (1.21.11 and 26.x): the first wing query of a session is slow, because
+  the mod's sampler and the game's code for drawing a player into a private list run for the first time. That
+  used to fall on the first frames of the first glide. Now one query is run in the first three seconds after
+  your player appears in a world, if you wear or carry an elytra, on a sampler made for it and thrown away, so
+  no trail, cache or list of the mod is touched. Once per session; when it does not apply (no elytra,
+  spectator, already gliding, Customizable Player Models), it is decided again for the next world, dimension
+  or respawn. The log says how long it took.
+  - On the same occasion two of the game's classes that the armor layer needs are loaded by name where they
+    exist under those names (26.x; both from 26.3 on). The wing query used to load them through the armor
+    layer.
+  - `elytratrails.world_entry_warm_up=false` switches it off, to compare.
 - Entities with a trail that is on, like arrows with the built-in Arrow Trails pack, are sampled
   exactly as before.
 
