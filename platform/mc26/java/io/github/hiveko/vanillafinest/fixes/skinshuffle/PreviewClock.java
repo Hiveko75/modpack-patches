@@ -7,7 +7,7 @@ import com.mojang.blaze3d.Blaze3D;
  * 2.15 and 2.16).
  * <p>
  * Skin Shuffle keeps a clock of its own, {@code SkinShuffleClient.TOTAL_TICK_DELTA}, and uses it as the preview
- * player's age: the idle arm sway, the small walk motion, the loading spinner, and through Entity Model Features
+ * player's age: the idle arm sway, the small walk motion, the colour of the "Loading" text, and through Entity Model Features
  * every resource pack animation that reads {@code age} (Fresh Animations: Player Extension breathes with it). It
  * advances that clock once per frame by {@code DeltaTracker.getGameTimeDeltaPartialTick(true)}. That value is not
  * the time since the last frame: it is how far the current tick has got, between 0 and 1. Added up frame after

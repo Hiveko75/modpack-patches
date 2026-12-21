@@ -7,9 +7,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * Skin Shuffle 2.15 and 2.16: the loading spinner of a skin preview turns by the same real-time clock as the
- * preview player (see {@link PreviewClock}); with Skin Shuffle's own clock it turned faster the higher the frame
- * rate. Skin Shuffle is targeted by name; if its code changes, nothing happens.
+ * Skin Shuffle 2.15 and 2.16: the "Loading" text of a skin preview changes colour by the same real-time clock
+ * as the preview player (see {@link PreviewClock}); with Skin Shuffle's own clock it cycled faster the higher the
+ * frame rate. Skin Shuffle is targeted by name; if its code changes, nothing happens.
  */
 @Pseudo
 @Mixin(targets = "dev.imb11.skinshuffle.client.gui.renderer.SkinPreviewRenderer", remap = false)
