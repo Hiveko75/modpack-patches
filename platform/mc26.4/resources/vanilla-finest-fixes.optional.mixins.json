@@ -6,6 +6,7 @@
   "client": [
     "notenoughanimations.FreezingInFlightMixin",
     "elytratrails.FirstPersonSnapMixin",
+    "elytratrails.TrailPipelinesMixin",
     "elytratrails.WingQueryLayersMixin",
     "elytratrails.WingQueryMixin",
     "voxy.IrisShaderPatchMixin",

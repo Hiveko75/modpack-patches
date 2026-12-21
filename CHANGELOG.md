@@ -2,6 +2,18 @@
 
 ## 1.1.0
 
+- **Elytra Contrails: its trail pipelines are prepared while resources load (26.4 and 26.4.1, Elytra Contrails
+  1.6.11).** Elytra Contrails keeps its four trail styles outside the list the game compiles at load, so the
+  first trail of a session waited for a pipeline to compile in the middle of a flight. The module adds the styles
+  to that list; the game then compiles them with its own pipelines. Builds of cbbg with the float warm-up
+  prepare their 16-bit copies from the same list. Patch by Codex, checked against the game and Elytra Contrails
+  1.6.11 here. (21 Dec; not built, not tested in game.)
+  - `elytratrails.pipeline_warm_up` in `config/vanilla-finest-fixes.properties`: `true` (the default) takes the
+    styles of your enabled trail profiles, `all` takes all four, `false` switches it off. A change counts from
+    the next resource reload.
+  - The game treats these pipelines as required. If one fails to compile, the resource load fails; set the
+    switch to `false` in that case.
+  - The module's compile dependency for 26.4 is now Elytra Contrails 1.6.11 (was 1.6.10).
 - **Elytra Contrails: a lighter wing query, and its first run moved to world entry (26.4, 26.3, 26.2, 26.1.2,
   1.21.11).** Three savings, each with its own switch in `config/vanilla-finest-fixes.properties`. They come from
   test code Hiveko had made and measured on 26.3 (parts 1, 2 and 4 of it); written anew here for every version
@@ -14,7 +26,7 @@
   - The first, slow wing query of a session runs once when you enter a world wearing or carrying an elytra,
     not on the first frames of the first glide (`elytratrails.world_entry_warm_up`).
   - Not taken from the test code: the search of EMF models for trail emitters (it only runs with EMF 3.3.17
-    exactly) and the warm-up of render pipelines and cbbg's variants.
+    exactly). The warm-up of render pipelines came separately, see the entry above.
   - Nothing of this on 1.21.1: Elytra Contrails 1.4.7.5 has no wing query.
 - **Better Block Entities 1.4.1 and newer can run on Sodium 0.9.3-beta.1 (26.3).** Later builds of Sodium 0.9.3
   renamed five methods that read a quad's corners (`getX`, `getY`, `getZ`, `getTexU`, `getTexV` became
