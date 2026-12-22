@@ -34,7 +34,7 @@ part of the mod's version (`1.6.10` for `1.6.10-26.3`):
 
 | Minecraft | Iris | glint fix | Better Clouds | Voxy | Elytra Contrails | Touch'n Motion | Atmospherics | Ench. Sodium Options | Head Browser | Cull Leaves |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 26.4 | 1.11.x, 1.12.x | 1.11.7 | 1.15.x, 1.16.x | 0.2.20 | 1.6.10 | 1.0.5 | – | 1.4.1, 1.4.2 | – | 4.1.2 |
+| 26.4 | 1.11.x, 1.12.x | 1.11.7 | 1.15.x, 1.16.x | 0.2.20 | 1.6.10 | 1.0.5 | – | 1.4.3 | – | 4.1.2 |
 | 26.3 | 1.11.x | 1.11.7 | 1.15.x | 0.2.20 | 1.6.10 | 1.0.5 | 2.6.8 | 1.4.1, 1.4.2 | – (own port) | 4.1.2 |
 | 26.2 | 1.11.x | – | 1.14.x | 0.2.19 | 1.6.9 | 1.0.5 | – | – | 2.6.4 | 4.1.2 |
 | 26.1.2 | 1.11.x | – | 1.13.x | – | 1.5.1 | 1.0.5 | – | – | 2.6.4 | 4.1.2 |
@@ -378,14 +378,16 @@ Sodium's class file first and stays off when the new names are already there, be
 in its own file; the pack lifts that in `config/fabric_loader_dependencies.json`. Both parts are meant
 to go when the pack's Sodium is updated.
 
-## Enchanted's Sodium Options module (1.4.1 and 1.4.2 on 26.3, 1.3.1 on 26.2, 1.3.2 on 26.1.2, 1.1.8 on 1.21.11)
+## Enchanted's Sodium Options module (1.4.3 on 26.4, 1.4.1 and 1.4.2 on 26.3, 1.3.1 on 26.2, 1.3.2 on 26.1.2, 1.1.8 on 1.21.11)
 
 Enchanted's Sodium Options draws its option tooltips itself, in its own box beside the option list. This
 module shows the same text (the option and its value, the description, the performance impact) as a
 normal Minecraft tooltip, so it looks like every other tooltip and follows tooltip resource packs and
 mods. With the mouse the tooltip follows the pointer; with the keyboard it stays beside the focused option.
 The description is wrapped to Enchanted's Sodium Options' own width, but at most half the screen minus 32,
-the width Enhanced Tooltips wraps tooltip lines to; otherwise its lines were wrapped twice.
+the width Enhanced Tooltips wraps tooltip lines to; otherwise its lines were wrapped twice. The author's
+file for 26.4.1 (1.4.3) reports itself as 1.4.2+26.4.1 and has a hook of its own, because its tooltip method
+no longer receives the pointer's position.
 
 ## Head Browser module (needs Head Browser 2.6.x; 26.2, 26.1.2, 1.21.11)
 

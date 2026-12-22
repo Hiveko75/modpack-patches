@@ -11,6 +11,9 @@
   the two places that read that clock a real-time one (`skinshuffle.clock`). Before 2.15 a resource pack's player animation is held still in the preview, so on 26.1.2
   and 1.21.11 it is the game's own arm sway and the "Loading" text that change. (21 Dec, tested by Hiveko on 22 Dec;
   26.1.2 and 1.21.11 added on 22 Dec, not tested in game yet.)
+- **Enchanted's Sodium Options 1.4.3 (26.4):** the tooltip module works with the author's own 26.4.1 file, which
+  replaces Hiveko's port. Its tooltip method no longer receives the pointer's position; the module reads it from
+  Minecraft. (22 Dec; compiled and checked against the file, not tested in game.)
 - **CBBG's float pipelines are prepared before the title screen (26.3, Elytra Contrails 1.6.11 with CBBG 1.5.0).**
   CBBG makes a 16-bit copy of a pipeline the first time something is drawn with it, and by Codex's measurements
   several of those fell into a first flight. When a resource load ends, the module now asks CBBG for the copies of
