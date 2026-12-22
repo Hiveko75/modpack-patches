@@ -153,6 +153,18 @@ Trail" off, for example "Enable Other's Trails"): switched-off trails are only h
     step or use `all` for all four styles if packs or other players override the defaults.
     The default is `true`. Reload resources after a change. If a shader fails at startup, switch
     this off before restarting. No change to the Improved Transparency setting is needed.
+- **CBBG's float pipelines during resource loading** (26.3 with Elytra Contrails 1.6.11 and CBBG 1.5.0). On 26.3
+  the game already prepares the trail itself, but CBBG makes a second, 16-bit copy of each pipeline at its first use,
+  which can fall into the first flight. When a resource load ends, before the title screen, the module asks CBBG for
+  the copies of the trail and of 16 pipelines of the game that a flight uses (armor, items, entities, glint, text).
+  They stay in the game's own pipeline cache until the next reload.
+  - `elytratrails.pipeline_warm_up` in `config/vanilla-finest-fixes.properties`: `true` (the default) for all of it,
+    `trail` for the regular trail alone, `false` for nothing. A change counts from the next resource reload (F3+T).
+  - No new copy is started after 180 ms; what is missing then is made at first use, as before. The log says how many
+    were prepared and how long it took.
+  - Skipped while a shader pack is loaded, and when your own trail is off, glowing, wireframe or not translucent.
+    With another version of CBBG, or without it, only the regular trail is asked for.
+  - With Improved Transparency on, the game draws the trail with other pipelines, which are not prepared here.
 - Entities with a trail that is on, like arrows with the built-in Arrow Trails pack, are sampled
   exactly as before.
 

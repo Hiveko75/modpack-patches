@@ -9,6 +9,16 @@
   frames per second and 6 times at 240. Skin Shuffle advances its preview clock every frame by the game's partial
   tick (how far the current tick has got, 0 to 1) where the time since the last frame was meant. The module gives
   the two places that read that clock a real-time one (`skinshuffle.clock`). (21 Dec; not tested in game.)
+- **CBBG's float pipelines are prepared before the title screen (26.3, Elytra Contrails 1.6.11 with CBBG 1.5.0).**
+  CBBG makes a 16-bit copy of a pipeline the first time something is drawn with it, and by Codex's measurements
+  several of those fell into a first flight. When a resource load ends, the module now asks CBBG for the copies of
+  the trail and of 16 of the game's own pipelines. CBBG itself is not changed. Patch by Codex, checked against the game, CBBG, Iris and
+  Elytra Contrails here. (22 Dec; not built, not tested in game.)
+  - `elytratrails.pipeline_warm_up` in `config/vanilla-finest-fixes.properties`: `true` (the default), `trail` (the
+    regular trail alone) or `false`.
+  - Changed from the patch: a shader pack is recognised by whether Iris has one loaded, not by Iris' "enabled" setting,
+    which is on by default without any pack; and a reload inside a world works while the FXAA picture of
+    Presentation Tweaks stands in for the main one.
 - **Elytra Contrails: its trail pipelines are prepared while resources load (26.4 and 26.4.1, Elytra Contrails
   1.6.11).** Elytra Contrails keeps its four trail styles outside the list the game compiles at load, so the
   first trail of a session waited for a pipeline to compile in the middle of a flight. The module adds the styles

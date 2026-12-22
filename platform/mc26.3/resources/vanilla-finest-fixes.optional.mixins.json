@@ -9,6 +9,7 @@
     "elytratrails.FirstPersonSnapMixin",
     "elytratrails.WingQueryLayersMixin",
     "elytratrails.WingQueryMixin",
+    "elytratrails.TrailPipelinesMixin",
     "voxy.IrisShaderPatchMixin",
     "voxy.IrisVoxyRenderPipelineDataMixin",
     "voxy.VoxyRenderSystemMixin",
