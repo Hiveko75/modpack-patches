@@ -2,6 +2,8 @@
 
 ## 1.1.0
 
+- **Mod icon of its own:** a plaster on red, in the pixel style of Convenience Tweaks, Presentation Tweaks and Keycaps,
+  in place of the modpack's grass block. (22 Dec, not in the released files yet.)
 - **Skin Shuffle previews no longer speed up with the frame rate (26.2, 26.3, 26.4; Skin Shuffle 2.15 and
   2.16).** The preview player's breathing and arm sway, and the colour change of the "Loading" text, ran about 1.5 times too fast at 60
   frames per second and 6 times at 240. Skin Shuffle advances its preview clock every frame by the game's partial
