@@ -22,6 +22,8 @@
     "skinshuffle.OpenCarouselButtonMixin",
     "skinshuffle.SkinPresetManagerMixin",
     "skinshuffle.SkinCustomizationTabMixin",
+    "skinshuffle.PreviewClockEntityMixin",
+    "skinshuffle.PreviewClockSpinnerMixin",
     "cullleaves.CullLeavesClientMixin",
     "polytone.PolytoneLogOutMixin",
     "polytone.PolytoneShaderGlobalsMixin",

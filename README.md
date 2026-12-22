@@ -492,6 +492,12 @@ inventory. Skin Shuffle 2.15 does this itself (head angles, age, frame length, a
 animation's variables), so with 2.15 this part stays off: it has its own key, `skinshuffle.preview`, which
 only lists the versions before 2.15.
 
+Skin Shuffle's own preview clock ran faster the higher the frame rate: about 1.5 times too fast at 60 frames per
+second, 6 times at 240. The places that read it get a real-time clock instead (own key, `skinshuffle.clock`; Skin
+Shuffle 2.16, 2.15, 2.11 and 2.10). With 2.15 and 2.16 that sets the speed of a resource pack's breathing and of the
+arm sway; before 2.15 the pack's animation is held still as described above, so there it is the game's own arm sway.
+The colour change of the "Loading" text follows it in all of them.
+
 On the title screen, Skin Shuffle's button (and the preview standing on it) is moved onto the same line as
 the bottom row of buttons (Options, Quit Game). Skin Shuffle puts it where that row normally is; in the
 packs the row sits lower because of the row of icon buttons above it. The player of the button preview

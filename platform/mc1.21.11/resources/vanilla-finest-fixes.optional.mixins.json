@@ -19,7 +19,9 @@
     "skinshuffle.TitleScreenMixin",
     "skinshuffle.OpenCarouselButtonMixin",
     "skinshuffle.SkinPresetManagerMixin",
-    "skinshuffle.SkinCustomizationTabMixin"
+    "skinshuffle.SkinCustomizationTabMixin",
+    "skinshuffle.PreviewClockEntityMixin",
+    "skinshuffle.PreviewClockSpinnerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

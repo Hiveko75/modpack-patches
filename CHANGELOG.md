@@ -4,11 +4,13 @@
 
 - **Mod icon of its own:** a plaster on red, in the pixel style of Convenience Tweaks, Presentation Tweaks and Keycaps,
   in place of the modpack's grass block. (22 Dec, not in the released files yet.)
-- **Skin Shuffle previews no longer speed up with the frame rate (26.2, 26.3, 26.4; Skin Shuffle 2.15 and
-  2.16).** The preview player's breathing and arm sway, and the colour change of the "Loading" text, ran about 1.5 times too fast at 60
+- **Skin Shuffle previews no longer speed up with the frame rate (26.4, 26.3, 26.2, 26.1.2 and 1.21.11; Skin Shuffle
+  2.16, 2.15, 2.11 and 2.10).** The preview player's breathing and arm sway, and the colour change of the "Loading" text, ran about 1.5 times too fast at 60
   frames per second and 6 times at 240. Skin Shuffle advances its preview clock every frame by the game's partial
   tick (how far the current tick has got, 0 to 1) where the time since the last frame was meant. The module gives
-  the two places that read that clock a real-time one (`skinshuffle.clock`). (21 Dec; not tested in game.)
+  the two places that read that clock a real-time one (`skinshuffle.clock`). Before 2.15 a resource pack's player animation is held still in the preview, so on 26.1.2
+  and 1.21.11 it is the game's own arm sway and the "Loading" text that change. (21 Dec, tested by Hiveko on 22 Dec;
+  26.1.2 and 1.21.11 added on 22 Dec, not tested in game yet.)
 - **CBBG's float pipelines are prepared before the title screen (26.3, Elytra Contrails 1.6.11 with CBBG 1.5.0).**
   CBBG makes a 16-bit copy of a pipeline the first time something is drawn with it, and by Codex's measurements
   several of those fell into a first flight. When a resource load ends, the module now asks CBBG for the copies of

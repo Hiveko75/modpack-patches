@@ -4,11 +4,12 @@ import com.mojang.blaze3d.Blaze3D;
 
 /**
  * A clock in game ticks that runs at 20 per second of real time, for Skin Shuffle's skin previews (Skin Shuffle
- * 2.15 and 2.16).
+ * 2.10, 2.11, 2.15 and 2.16).
  * <p>
  * Skin Shuffle keeps a clock of its own, {@code SkinShuffleClient.TOTAL_TICK_DELTA}, and uses it as the preview
  * player's age: the idle arm sway, the small walk motion, the colour of the "Loading" text, and through Entity Model Features
- * every resource pack animation that reads {@code age} (Fresh Animations: Player Extension breathes with it). It
+ * every resource pack animation that reads {@code age} (Fresh Animations: Player Extension breathes with it; before 2.15
+ * the module holds that age still, see {@link PreviewHead}). It
  * advances that clock once per frame by {@code DeltaTracker.getGameTimeDeltaPartialTick(true)}. That value is not
  * the time since the last frame: it is how far the current tick has got, between 0 and 1. Added up frame after
  * frame it comes to about half a tick per frame, so the clock runs at about (frames per second / 40) times real

@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * Skin Shuffle 2.15 and 2.16: the preview player's age and walk motion take a clock that runs in real time, not
+ * Skin Shuffle (2.10, 2.11, 2.15 and 2.16): the preview player's age and walk motion take a clock that runs in real time, not
  * Skin Shuffle's own, which runs faster the higher the frame rate (see {@link PreviewClock}). Skin Shuffle is
  * targeted by name; if its code changes, nothing happens.
  */
