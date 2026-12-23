@@ -6,6 +6,8 @@
   list when resources load and keep only the selected position, so "Mellow (auto)" could take the place of "Default".
   Its gamma is made for Mellow and turns the clouds almost black without it. The module now notices the sorting and
   selects the right preset again. (23 Dec, not built, not tried in the game yet.)
+- **Skyboxify module removed (26.3).** It was made for Skyboxify 3.4. Skyboxify 3.6, which the packs have now, asks for
+  its pipeline at drawing time itself, so shader packs draw its sky layers without help. (23 Dec, not built yet.)
 - **Mod icon of its own:** a plaster on red, in the pixel style of Convenience Tweaks, Presentation Tweaks and Keycaps,
   in place of the modpack's grass block. (22 Dec, not in the released files yet.)
 - **Skin Shuffle previews no longer speed up with the frame rate (26.4, 26.3, 26.2, 26.1.2 and 1.21.11; Skin Shuffle

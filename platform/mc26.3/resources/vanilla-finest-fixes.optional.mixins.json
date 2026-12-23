@@ -31,7 +31,6 @@
     "skinshuffle.PreviewClockEntityMixin",
     "skinshuffle.PreviewClockSpinnerMixin",
     "cullleaves.CullLeavesClientMixin",
-    "skyboxify.SkyFeatureRendererMixin",
     "esm.MufflerScreenMixin",
     "polytone.GpuParticlesMixin",
     "polytone.LevelRendererGpuParticlesMixin",

@@ -147,10 +147,6 @@ public class VanillaFinestFixes implements ClientModInitializer {
             LOGGER.info("Extreme Sound Muffler module active (resource pack sounds in the All list)");
         }
 
-        if (check("Skyboxify", "skyboxify")) {
-            LOGGER.info("Skyboxify module active (its sky layers are drawn by the shader pack when one is on)");
-        }
-
         if (check("Skin Shuffle", "skinshuffle")) {
             LOGGER.info("Skin Shuffle module active (skin keys follow the list order, title button on the bottom row)");
             if (ModuleCheck.matches("skinshuffle.preview")) {

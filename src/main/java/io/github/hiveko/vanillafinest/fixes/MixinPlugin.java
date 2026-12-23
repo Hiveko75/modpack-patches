@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  * glint bug), mixin.voxy.* Voxy, mixin.elytratrails.* Elytra Contrails, mixin.touchnmotion.* Touch'n
  * Motion, mixin.notenoughanimations.* Not Enough Animations, mixin.atmospherics.* Atmospherics, mixin.eso.* Enchanted's Sodium Options, mixin.headbrowser.*
  * Head Browser, mixin.flashback.* Flashback (not with Flashback Settings), mixin.skinshuffle.* Skin Shuffle,
- * mixin.cullleaves.* Cull Leaves, mixin.skyboxify.* Skyboxify, mixin.esm.* Extreme Sound Muffler and mixin.betterclouds.*
+ * mixin.cullleaves.* Cull Leaves, mixin.esm.* Extreme Sound Muffler and mixin.betterclouds.*
  * Better Clouds (26.2: Better Clouds 1.14). Otherwise they are skipped, so nothing fails at startup.
  * mixin.sodium.QuadGetterNamesMixin (26.3) also needs a Sodium that still has the old getter names
  * ({@code SodiumQuadNames}).
@@ -136,7 +136,6 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".mixin.skinshuffle.PreviewClock")) return "skinshuffle.clock";
         if (mixinClassName.contains(".mixin.skinshuffle.")) return "skinshuffle";
         if (mixinClassName.contains(".mixin.cullleaves.")) return "cullleaves";
-        if (mixinClassName.contains(".mixin.skyboxify.")) return "skyboxify";
         if (mixinClassName.endsWith(".mixin.polytone.GpuParticlesMixin")
                 || mixinClassName.endsWith(".mixin.polytone.LevelRendererGpuParticlesMixin")) return "polytone.gpu";
         if (mixinClassName.endsWith(".mixin.polytone.PlayerEmittersWorldFrameMixin")) return "polytone.player_emitters";
