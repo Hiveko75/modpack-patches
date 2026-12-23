@@ -16,7 +16,8 @@ base {
 sourceSets.main {
     java.srcDirs += ['platform/mc26/java', "platform/mc${mc}/java", 'modules/elytratrails-model/java']
     // Elytra Contrails 1.6.x only (its wing query answers with PlayerEmitters): 26.2 and later.
-    if (mc != '26.1.2') java.srcDirs += ['modules/elytratrails-1.6/java']
+    if (mc != '26.1.2') java.srcDirs += ['modules/elytratrails-1.6/java', 'platform/mc26.2plus/java']
+    if (mc in ['26.3', '26.4']) java.srcDirs += ['modules/elytratrails-wing/java']
     resources.srcDirs += ["platform/mc${mc}/resources"]
 }
 

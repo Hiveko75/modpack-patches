@@ -57,6 +57,8 @@ public class VanillaFinestFixes implements ClientModInitializer {
             LOGGER.info("ImageIO module active (ImageIO's disk cache is off, images are buffered in memory)");
         }
 
+        if (loader.isModLoaded("fabric-api")) FlightWarmUp.init();
+
         if (ButtonFocus.init()) {
             LOGGER.info("Button focus module active (buttons and sliders let go of the focus after a mouse click, MC-259387)");
         } else if (loader.isModLoaded("buttonfix")) {

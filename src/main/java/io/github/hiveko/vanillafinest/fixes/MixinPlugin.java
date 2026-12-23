@@ -35,6 +35,19 @@ public class MixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         String key = moduleKey(mixinClassName);
+        if ("elytratrails.players".equals(key)) {
+            // Keep the existing first-person and entry hooks on their normal version checks.
+            // Only independent player trials need this extra bridge guard.
+            var loader = FabricLoader.getInstance();
+            if ((loader.isModLoaded("emf_compat_essential") || loader.isModLoaded("essential_emf_compat"))
+                    && (loader.isModLoaded("essential-container") || loader.isModLoaded("essential"))
+                    && !"1.6.11".equals(ModuleCheck.numberPart(ModuleCheck.installedVersion("elytratrails"))))
+                return false;
+            // Each experiment has its own package and startup switch. None apply by default.
+            int end = mixinClassName.lastIndexOf('.');
+            String trial = mixinClassName.substring(mixinClassName.lastIndexOf('.', end - 1) + 1, end);
+            return ModuleCheck.matches(key) && PlayerTrials.ENABLED.contains(trial);
+        }
         if ("flashback".equals(key) && FabricLoader.getInstance().isModLoaded("flashback-settings")) {
             return false; // Flashback Settings moves the replay button itself
         }
@@ -44,12 +57,67 @@ public class MixinPlugin implements IMixinConfigPlugin {
         return key == null || ModuleCheck.matches(key);
     }
 
+    // Only loaded if the player mixins match the installed Contrails version.
+    private static final class PlayerTrials {
+        private static final List<String> MODES = List.of("flight", "settings", "snap", "extract", "emitters", "wing");
+        private static final Set<String> ENABLED = read();
+
+        private static Set<String> read() {
+            var log = System.getLogger("VanillaFinestFixes");
+            var selected = new java.util.LinkedHashSet<String>();
+            boolean override = false;
+            for (String mode : MODES) {
+                String property = "vf.players." + mode;
+                override |= System.getProperty(property) != null;
+                if (Boolean.getBoolean(property)) selected.add(mode);
+            }
+            if (!override) {
+                var file = FabricLoader.getInstance().getConfigDir().resolve("contrails-test.txt");
+                try {
+                    String mode = java.nio.file.Files.readString(file).replace("\uFEFF", "")
+                            .strip().toLowerCase(java.util.Locale.ROOT);
+                    if (MODES.contains(mode)) selected.add(mode);
+                    else if (!mode.equals("baseline"))
+                        log.log(System.Logger.Level.WARNING, "Unknown contrails-test.txt mode. Using baseline.");
+                } catch (java.nio.file.NoSuchFileException absent) {
+                    // Baseline also works without a selector file.
+                } catch (java.io.IOException e) {
+                    log.log(System.Logger.Level.WARNING, "Cannot read contrails-test.txt. Using baseline.", e);
+                }
+            }
+            // Never report an optimization active if its mixins are absent from this game version.
+            String version = ModuleCheck.numberPart(ModuleCheck.installedVersion("elytratrails"));
+            Set<String> supported = switch (version) {
+                case "1.6.11" -> Set.copyOf(MODES);
+                case "1.6.9" -> Set.of("settings", "snap", "flight", "extract", "emitters");
+                case "1.5.1" -> Set.of("settings", "snap");
+                default -> Set.of("settings");
+            };
+            selected.removeIf(mode -> {
+                if (supported.contains(mode)) return false;
+                log.log(System.Logger.Level.WARNING, "Contrails trial unavailable here: " + mode);
+                return true;
+            });
+            if (selected.contains("wing") && selected.remove("extract")) {
+                log.log(System.Logger.Level.WARNING, "Wing and body reuse are separate trials. Using wing.");
+            }
+            boolean stats = Boolean.getBoolean("vf.players.stats") && supported.contains("flight");
+            log.log(System.Logger.Level.INFO, "Contrails player test = "
+                    + (selected.isEmpty() ? "baseline" : String.join("+", selected))
+                    + ", stats = " + stats + ", JVM override = " + override);
+            if (stats) selected.add("stats");
+            return Set.copyOf(selected);
+        }
+    }
+
     /** The {@link ModuleCheck} key a mixin belongs to, or null for mixins that always apply. */
     static String moduleKey(String mixinClassName) {
         if (mixinClassName.endsWith(".mixin.iris.GlintTexturesMixin")) return "iris.glint";
         if (mixinClassName.endsWith(".mixin.iris.PipPrepareMixin") || mixinClassName.endsWith(".mixin.iris.IrisPipDepthMixin")) return "iris.pipdepth";
         if (mixinClassName.contains(".mixin.iris.")) return "iris";
+        if (mixinClassName.endsWith(".mixin.elytratrails.SnapCountMixin")) return "elytratrails.snapcount";
         if (mixinClassName.endsWith(".mixin.elytratrails.TrailPipelinesMixin")) return "elytratrails.pipelines";
+        if (mixinClassName.contains(".mixin.elytratrails.players.")) return "elytratrails.players";
         if (mixinClassName.contains(".mixin.elytratrails.")) return "elytratrails";
         if (mixinClassName.contains(".mixin.touchnmotion.")) return "touch_n_motion";
         if (mixinClassName.contains(".mixin.notenoughanimations.")) return "notenoughanimations";

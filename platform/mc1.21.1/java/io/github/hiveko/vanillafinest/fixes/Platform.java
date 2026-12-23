@@ -35,4 +35,12 @@ public final class Platform {
             ScreenMouseEvents.afterMouseRelease(screen).register((s, mouseX, mouseY, button) -> ButtonFocus.afterRelease(s));
         });
     }
+
+    static boolean hasOverlay(Minecraft client) {
+        return client.getOverlay() != null;
+    }
+
+    static Object vanillaTexture(String path) {
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", path);
+    }
 }

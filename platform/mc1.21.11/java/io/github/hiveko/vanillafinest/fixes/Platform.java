@@ -42,4 +42,12 @@ public final class Platform {
             });
         });
     }
+
+    static boolean hasOverlay(Minecraft client) {
+        return client.getOverlay() != null;
+    }
+
+    static Object vanillaTexture(String path) {
+        return Identifier.fromNamespaceAndPath("minecraft", path);
+    }
 }

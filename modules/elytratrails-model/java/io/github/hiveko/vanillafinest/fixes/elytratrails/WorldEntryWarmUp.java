@@ -3,6 +3,10 @@ package io.github.hiveko.vanillafinest.fixes.elytratrails;
 import java.lang.ref.WeakReference;
 
 import dbrighthd.elytratrails.ElytraTrailsClient;
+import dbrighthd.elytratrails.config.pack.TrailPackConfigManager;
+import dbrighthd.elytratrails.rendering.WingTipSampler;
+import io.github.hiveko.vanillafinest.fixes.FixesSettings;
+import io.github.hiveko.vanillafinest.fixes.ModuleCheck;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -78,6 +82,23 @@ public final class WorldEntryWarmUp {
         } else {
             LOGGER.info("Elytra Contrails: first wing query run at world entry ({} ms)",
                     (System.nanoTime() - startNanos) / 1_000_000L);
+        }
+    }
+
+    /** Use the same settings as gatherPlayerTrails. Discard the result, including empty-model hints. */
+    public static void probeBody(Minecraft minecraft, WingTipSampler probe) {
+        if (!Boolean.parseBoolean(FixesSettings.get("flight.contrails_body", "false"))
+                || !ModuleCheck.matches("elytratrails.model") || !ElytraTrailsClient.getConfig().emfSupport
+                || !FabricLoader.getInstance().isModLoaded("entity_model_features")) return;
+        long start = System.nanoTime();
+        try {
+            var settings = TrailPackConfigManager.getDefaultEntitySettings(minecraft.player);
+            if (settings == null) return;
+            probe.getEntityTrailEmitterPositions(minecraft.player,
+                    minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false), settings);
+            LOGGER.info("Contrails body and equipment warm-up took {} us", (System.nanoTime() - start) / 1000);
+        } catch (RuntimeException | LinkageError e) {
+            LOGGER.warn("Skipping optional Contrails body warm-up", e);
         }
     }
 

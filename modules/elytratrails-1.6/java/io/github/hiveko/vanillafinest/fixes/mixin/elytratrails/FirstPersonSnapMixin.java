@@ -55,6 +55,7 @@ public abstract class FirstPersonSnapMixin {
             probe.frameSetup(minecraft, ElytraTrailsClient.getConfig());
             probe.getPlayerTrailEmitterPositions(minecraft.player,
                     minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+            WorldEntryWarmUp.probeBody(minecraft, probe);
         } catch (RuntimeException | LinkageError e) {
             failure = e;
         }

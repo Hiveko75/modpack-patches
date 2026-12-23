@@ -59,6 +59,7 @@ public final class FirstPersonSnap {
     private static int playerId = Integer.MIN_VALUE;
     /** Times of the newest recorded points of the player's own trail, newest first; 0 = none. */
     private static final long[] RECORDED = new long[REACH];
+    private static int emitterCount;
     private static List<?> lastEmitters;
 
     private static long settingCheckedAt = -SETTING_RECHECK_MS;
@@ -104,9 +105,11 @@ public final class FirstPersonSnap {
             forget();
             return;
         }
-        if (player.getId() != playerId) {
+        // Contrails can rebuild its group when changing between two and four tips.
+        if (player.getId() != playerId || emitterCount != emitters.size()) {
             forget();
             playerId = player.getId();
+            emitterCount = emitters.size();
         }
         if (RECORDED[0] != now) {
             System.arraycopy(RECORDED, 0, RECORDED, 1, REACH - 1);
@@ -125,6 +128,7 @@ public final class FirstPersonSnap {
 
     private static void forget() {
         java.util.Arrays.fill(RECORDED, 0);
+        emitterCount = 0;
         lastEmitters = null;
         playerId = Integer.MIN_VALUE;
     }

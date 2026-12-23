@@ -8,6 +8,8 @@
     "iris.OptionInstanceMixin",
     "iris.LevelRendererMixin",
     "elytratrails.TrailManagerMixin",
+    "elytratrails.players.settings.SettingsMixin",
+    "elytratrails.players.snap.SnapMixin",
     "touchnmotion.ShoulderCameraMixin"
   ],
   "injectors": {

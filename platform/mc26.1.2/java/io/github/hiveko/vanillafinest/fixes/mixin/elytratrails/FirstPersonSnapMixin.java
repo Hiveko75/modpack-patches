@@ -56,6 +56,7 @@ public abstract class FirstPersonSnapMixin {
             WingTipSampler probe = new WingTipSampler();
             probe.getPlayerTrailEmitterPositions(minecraft.player,
                     minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+            WorldEntryWarmUp.probeBody(minecraft, probe);
         } catch (RuntimeException | LinkageError e) {
             failure = e;
         }

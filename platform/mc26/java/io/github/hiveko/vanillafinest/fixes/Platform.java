@@ -42,4 +42,12 @@ public final class Platform {
             });
         });
     }
+
+    static boolean hasOverlay(Minecraft client) {
+        return FlightOverlay.visible(client);
+    }
+
+    static Object vanillaTexture(String path) {
+        return Identifier.fromNamespaceAndPath("minecraft", path);
+    }
 }

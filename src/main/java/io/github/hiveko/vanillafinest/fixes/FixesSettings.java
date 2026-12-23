@@ -20,7 +20,10 @@ public final class FixesSettings {
     private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
     private static final String COMMENT = "Vanilla Finest Fixes settings";
     private static Properties props;
-    private static long loadedStamp = Long.MIN_VALUE;
+    private static final long CHECK_NS = Boolean.getBoolean("vf.settings.pollEveryRead") ? 0 : 500_000_000L;
+    private static long checkedAt;
+    private static Stamp loadedStamp;
+    private record Stamp(java.nio.file.attribute.FileTime modified, long size) {}
 
     private FixesSettings() {}
 
@@ -38,48 +41,56 @@ public final class FixesSettings {
         return load().containsKey(key);
     }
 
-    /** Sets a key and writes the file. */
+    /** Always merge with a fresh disk read, including edits made within the polling interval. */
     public static synchronized void set(String key, String value) {
-        load().setProperty(key, value == null ? "" : value);
-        save();
+        Path file = file();
+        try {
+            Properties next = read(file);
+            next.setProperty(key, value == null ? "" : value);
+            Files.createDirectories(file.getParent());
+            try (OutputStream out = Files.newOutputStream(file)) {
+                next.store(out, COMMENT);
+            }
+            props = next;
+            loadedStamp = stamp(file);
+            checkedAt = System.nanoTime();
+        } catch (IOException | IllegalArgumentException e) {
+            LOGGER.warn("Could not update {}", file, e);
+        }
     }
 
     private static Properties load() {
+        long now = System.nanoTime();
+        if (props != null && now - checkedAt < CHECK_NS) return props;
+        checkedAt = now;
         Path file = file();
-        long stamp = stamp(file);
-        if (props == null || stamp != loadedStamp) {
-            Properties loaded = new Properties();
-            if (Files.isRegularFile(file)) {
-                try (InputStream in = Files.newInputStream(file)) {
-                    loaded.load(in);
-                } catch (IOException e) {
-                    LOGGER.warn("Could not read {}", file, e);
-                }
+        try {
+            Stamp current = stamp(file);
+            if (props == null || !java.util.Objects.equals(current, loadedStamp)) {
+                props = current == null ? new Properties() : read(file);
+                loadedStamp = current;
             }
-            props = loaded;
-            loadedStamp = stamp;
+        } catch (IOException | IllegalArgumentException e) {
+            // Keep the last good settings during an incomplete edit.
+            LOGGER.warn("Could not read {}", file, e);
+            if (props == null) props = new Properties();
         }
         return props;
     }
 
-    private static void save() {
-        Path file = file();
-        try {
-            Files.createDirectories(file.getParent());
-            try (OutputStream out = Files.newOutputStream(file)) {
-                props.store(out, COMMENT);
-            }
-            loadedStamp = stamp(file);
-        } catch (IOException e) {
-            LOGGER.warn("Could not write {}", file, e);
+    private static Properties read(Path file) throws IOException {
+        Properties result = new Properties();
+        try (InputStream in = Files.newInputStream(file)) {
+            result.load(in);
+        } catch (java.nio.file.NoSuchFileException absent) {
+            // Defaults are implicit. Only an explicit change creates a file.
         }
+        return result;
     }
 
-    private static long stamp(Path file) {
-        try {
-            return Files.isRegularFile(file) ? Files.getLastModifiedTime(file).toMillis() ^ (Files.size(file) << 40) : -1;
-        } catch (IOException e) {
-            return -1;
-        }
+    private static Stamp stamp(Path file) throws IOException {
+        if (!file.toFile().isFile()) return null;
+        var a = Files.readAttributes(file, java.nio.file.attribute.BasicFileAttributes.class);
+        return new Stamp(a.lastModifiedTime(), a.size());
     }
 }
