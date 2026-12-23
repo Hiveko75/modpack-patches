@@ -44,6 +44,12 @@ final class MellowPreset {
     private static Boolean lastActive;
     /** Better Clouds' settings object the preset was last set on. */
     private static Object lastConfig;
+    /**
+     * Where the Mellow preset was in Better Clouds' list. Better Clouds sorts the list whenever resources are loaded
+     * and keeps only the selected position; 1.15 and later sort "Default" last, so "Mellow (auto)" could slip into
+     * the selected place without Mellow running (black clouds: its gamma is made for Mellow).
+     */
+    private static int lastPosition;
     /** The preset that was selected before switching to the Mellow one. */
     private static Object restorePreset;
 
@@ -63,10 +69,13 @@ final class MellowPreset {
             Object config = instance.invoke(null);
             // Again when Better Clouds has a new settings object (it loads its settings again, with the
             // preset from its file selected), not only when the shader pack changed.
-            if (lastActive != null && lastActive == active && config == lastConfig) return;
-            if (!apply(config, active)) return; // presets not there yet: try again at the next check
+            // The same when it has sorted its preset list, which moves the selection to another preset.
+            boolean sorted = config == lastConfig && position(config) != lastPosition;
+            if (lastActive != null && lastActive == active && config == lastConfig && !sorted) return;
+            if (!apply(config, active, sorted)) return; // presets not there yet: try again at the next check
             lastActive = active;
             lastConfig = config;
+            lastPosition = position(config);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             disabled = true;
             LOGGER.warn("Automatic Mellow cloud preset turned off: Better Clouds or Iris is not compatible", e);
@@ -81,8 +90,15 @@ final class MellowPreset {
         return name.isPresent() && name.get().toString().toLowerCase(Locale.ROOT).startsWith(PACK_PREFIX);
     }
 
+    /** The place of the Mellow preset in the list, -1 without one. */
     @SuppressWarnings("unchecked")
-    private static boolean apply(Object config, boolean active) throws ReflectiveOperationException {
+    private static int position(Object config) throws ReflectiveOperationException {
+        List<Object> list = config == null ? null : (List<Object>) presets.get(config);
+        return list == null ? -1 : indexOfKey(list, KEY);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static boolean apply(Object config, boolean active, boolean sorted) throws ReflectiveOperationException {
         if (config == null) return false;
         List<Object> list = (List<Object>) presets.get(config);
         if (list == null || list.isEmpty()) return false;
@@ -97,7 +113,8 @@ final class MellowPreset {
                 save.invoke(handler.invoke(null));
                 LOGGER.info("Created Better Clouds preset '{}' for Mellow", TITLE);
             }
-            if (!KEY.equals(key(current))) restorePreset = current;
+            // After a sort the selected place holds a preset nobody chose: keep the one remembered before.
+            if (!KEY.equals(key(current)) && !(sorted && restorePreset != null)) restorePreset = current;
             selectedPreset.setInt(config, index);
         } else if (KEY.equals(key(current))) {
             int index = restorePreset != null ? list.indexOf(restorePreset) : -1;
