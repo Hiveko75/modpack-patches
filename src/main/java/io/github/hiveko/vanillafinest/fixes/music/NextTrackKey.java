@@ -17,8 +17,6 @@ import net.minecraft.sounds.Music;
  *
  * Works while playing (no screen open), like every other key binding. Unbound by default; the packs bind
  * it. Off when Simple Music Control is installed, which has its own key for this.
- *
- * Same idea as Simple Music Control's "Next music track" key by pajic (MIT); written here on its own.
  */
 public final class NextTrackKey {
     public static final String KEY = "key.modpack-patches.next_music_track";

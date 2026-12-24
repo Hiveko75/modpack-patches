@@ -12,8 +12,8 @@ import net.minecraft.client.gui.screens.Screen;
  * Button focus (always on, every version): since 1.19.4 a button or slider clicked with the mouse keeps the
  * keyboard focus, so it stays drawn highlighted until something else takes the focus (MC-259387). After a
  * mouse click on a button, and after the mouse is released from a slider, the screen's focus is cleared, so
- * the widget looks normal again. Keyboard navigation (Tab, arrow keys) is not touched. Same idea as the mod
- * Button Fix by loonz8 (LGPL-3.0); written here on its own, through Fabric API's screen events.
+ * the widget looks normal again. Keyboard navigation (Tab, arrow keys) is not touched. This module
+ * uses Fabric API's screen events.
  */
 public final class ButtonFocus {
     private ButtonFocus() {}

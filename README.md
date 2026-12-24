@@ -589,9 +589,4 @@ Ayden100, without its on/off setting. Every JAR containing this integration incl
 [MIT licence and copyright notice](platform/mc26.2plus/resources/licenses/flashback-settings.txt)
 in `licenses/flashback-settings.txt`.
 
-Two mods inspired features written independently here.
-
-- Button Fix by loonz8 (LGPL-3.0) inspired the button and slider focus fix.
-- Simple Music Control by pajic (MIT) inspired the next music track key.
-
 Bug reports and questions are welcome as issues, especially if a patch gets in the way of a mod update.

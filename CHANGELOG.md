@@ -198,8 +198,7 @@
   needed) and Immersive Storms 1.8.1 (the sand grain size call is unchanged).
 - **Next music track module (all versions, always on, needs Fabric API):** key binding "Next music track"
   (category "Music", unbound) that stops the background music and starts a new track picked by the game for
-  the current situation. Off when Simple Music Control is installed. Idea from Simple Music Control (MIT);
-  own code.
+  the current situation. Off when Simple Music Control is installed.
 - **Minecraft 26.4:** new jar `vanilla-finest-fixes-*+mc26.4.jar`, made from the 26.3 one. The module versions
   are the same as on 26.3; most of those mods have no 26.4 build yet, so their modules stay off until a build
   in a listed version turns up. Left out: the Atmospherics module (26.4 no longer has the particle pipeline
@@ -249,8 +248,7 @@ when its mod has another version.
   longer write a temp file per image.
 - **Button focus (all versions):** a button or slider clicked with the mouse no longer stays highlighted
   until something else is clicked (Minecraft bug MC-259387, since 1.19.4). Keyboard navigation works as before.
-  Same idea as the mod Button Fix by loonz8, written here on its own; off when Button Fix is installed. Needs
-  Fabric API.
+  This module needs Fabric API and stays off when Button Fix is installed.
 - **Enchanted's Sodium Options (26.3 1.4.1 and 1.4.2, 26.2 1.3.1, 26.1.2 1.3.2, 1.21.11 1.1.8):** its option tooltips are drawn as normal Minecraft tooltips, wrapped to at most half the screen (Enhanced
   Tooltips' limit), so longer texts no longer leave single words on their own lines.
 - **Baby chicken subtitle:** the baby chicken's hurt sound gets its subtitle ("Chick hurts"): vanilla's sound
