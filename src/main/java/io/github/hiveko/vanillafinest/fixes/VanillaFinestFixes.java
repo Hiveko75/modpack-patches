@@ -43,7 +43,7 @@ import org.slf4j.LoggerFactory;
  *       air haze of the Vanilla Finest Atmosphere pack) are not spawned while a shader pack is in use. Mixin
  *       only; it logs its own "module active" line when the first particle is spawned.</li>
  * </ul>
- * Everything about translations (texts made translatable, the Hungarian packs) is in Vanilla Finest Translations.
+ * Everything about translations (texts made translatable, the Hungarian packs) is in Modpack Translations.
  */
 public class VanillaFinestFixes implements ClientModInitializer {
     public static final String MOD_ID = "modpack-patches";

@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  * ({@code SodiumQuadNames}).
  *
  * <p>The translation modules (hard-coded texts, data pack texts, shader menu texts, Gnetum, Extreme Sound
- * Muffler's names and search, the editors) are in Vanilla Finest Translations.
+ * Muffler's names and search, the editors) are in Modpack Translations.
  */
 public class MixinPlugin implements IMixinConfigPlugin {
     @Override

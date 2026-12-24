@@ -10,7 +10,7 @@ Clouds Toggle, Iris Glint Fix, Voxy Disabler on Vulkan and Particle Transparency
 The players' side of the packs (folders and the setup screen) is a separate mod,
 [Modpack Setup](https://github.com/Hiveko75/vanilla-finest-helper). Everything about translations
 (texts made translatable, shader menu texts, the Hungarian resource packs) is in
-[Vanilla Finest Translations](https://github.com/Hiveko75/vanilla-finest-translations); only English
+[Modpack Translations](https://github.com/Hiveko75/vanilla-finest-translations); only English
 corrections stay here (the baby chicken's hurt subtitle, "Chick hurts").
 
 Each module only runs when the mod it works with is installed, **in a version the module was made
