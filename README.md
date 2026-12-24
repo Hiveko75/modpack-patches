@@ -293,7 +293,7 @@ if the option or Iris' shader pack state cannot be reached the module turns itse
 ## Shader particles module (needs Iris; 26.1.2 to 26.4)
 
 While an Iris shader pack is in use, the particles listed in the settings are not spawned. By default that is the
-haze of the Vanilla Finest Atmosphere resource pack, drawn through Polytone as GPU particles. In 26.3, where the
+haze of the Atmosphere resource pack, drawn through Polytone as GPU particles. In 26.3, where the
 Polytone GPU particles module draws them after the shader pack, it depends on the shader pack: the Nether haze
 (`vf_atmosphere:nether_haze`) is spawned only with Mellow, which has no Nether haze of its own, and the End haze
 (`vf_atmosphere:end_haze`) with every shader pack but Eclipse and Bliss, which have their own. The Overworld haze
@@ -423,7 +423,7 @@ only for blocks whose shape depends on where they stand.
 ## Extreme Sound Muffler module (ESM 4.04 on 26.1.2, 4.05 on 26.2, 4.06 on 26.3, 4.07 and 4.08 on 26.4)
 
 Extreme Sound Muffler builds its All list once, from the game's sound registry. Sounds that only a resource pack
-defines in its `sounds.json` (the Vanilla Finest Atmosphere pack's sandstorm winds, for example) are not in that
+defines in its `sounds.json` (the Atmosphere pack's sandstorm winds, for example) are not in that
 registry, so they were missing from the list and only showed up under Recent once they had played. Muffling them
 worked all along, because ESM matches a playing sound by its id.
 

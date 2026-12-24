@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Particles that are not spawned while an Iris shader pack is in use (Minecraft 26.x).
  *
- * <p>Made for the haze of the Vanilla Finest Atmosphere resource pack (Polytone GPU particles). Without the Polytone
+ * <p>Made for the haze of the Atmosphere resource pack (Polytone GPU particles). Without the Polytone
  * GPU particles module (every version but 26.3, or another Polytone version) GPU particles are not seen with a shader
  * pack at all, so all of the haze is left out ({@value #DEFAULT_IDS}). Where that module draws them after the shader
  * pack, the general list is empty and the per-pack rules decide ({@value #DEFAULT_BY_PACK_WITH_GPU_FIX}): the Nether

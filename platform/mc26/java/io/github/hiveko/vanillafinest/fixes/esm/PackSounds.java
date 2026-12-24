@@ -11,7 +11,7 @@ import java.util.Collection;
 import java.util.Set;
 
 /**
- * Sounds that only a resource pack defines (in its sounds.json, such as the Vanilla Finest Atmosphere pack's
+ * Sounds that only a resource pack defines (in its sounds.json, such as the Atmosphere pack's
  * {@code vf_atmosphere:sandstorm.soft_wind}) for Extreme Sound Muffler's "All" list. ESM fills that list once, from
  * the game's sound registry ({@code Constants.cacheAllSounds}), and a resource pack cannot add to the registry, so
  * such sounds only showed up in the "Recent" list after they had played. Muffling them already worked: ESM matches

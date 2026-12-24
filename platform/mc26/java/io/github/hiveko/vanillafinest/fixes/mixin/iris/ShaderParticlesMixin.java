@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Shader particles module (Minecraft 26.x, needs Iris): the particles listed in the settings (by default the air
- * haze of the Vanilla Finest Atmosphere pack) are not spawned while a shader pack is in use
+ * haze of the Atmosphere pack) are not spawned while a shader pack is in use
  * ({@link ShaderParticles}). The hook is the game's own method that every particle spawned on the client goes
  * through, so it does not depend on how a mod or resource pack spawns the particle.
  */

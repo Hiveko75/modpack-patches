@@ -40,7 +40,7 @@ import org.slf4j.LoggerFactory;
  *   <li><b>LambDynamicLights</b> (lights/, needs Iris and Fabric API): its first-person light is switched
  *       off while a shader pack is in use and back on afterwards.</li>
  *   <li><b>Shader particles</b> (shaders/, 26.x, needs Iris): the particles listed in the settings (the Nether
- *       air haze of the Vanilla Finest Atmosphere pack) are not spawned while a shader pack is in use. Mixin
+ *       air haze of the Atmosphere pack) are not spawned while a shader pack is in use. Mixin
  *       only; it logs its own "module active" line when the first particle is spawned.</li>
  * </ul>
  * Everything about translations (texts made translatable, the Hungarian packs) is in Modpack Translations.
