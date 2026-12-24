@@ -7,6 +7,6 @@
   "better-clouds-toggle.message.failed": "Не вдалося перемкнути Better Clouds (див. журнал)",
   "subtitles.entity.baby_chicken.hurt": "Курча поранено",
   "vf-fixes.skinshuffle.keybind_id.info": "Клавіша швидкої зміни залежить від місця скіна в списку: перші дев’ять скінів отримують клавіші від 1 до 9.",
-  "key.vanilla-finest-fixes.next_music_track": "Наступний музичний трек",
-  "key.category.vanilla-finest-fixes.music": "Музика"
+  "key.modpack-patches.next_music_track": "Наступний музичний трек",
+  "key.category.modpack-patches.music": "Музика"
 }

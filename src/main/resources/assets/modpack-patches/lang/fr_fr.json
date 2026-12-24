@@ -7,6 +7,6 @@
   "better-clouds-toggle.message.failed": "Impossible de basculer Better Clouds (voir le journal)",
   "subtitles.entity.baby_chicken.hurt": "Poussin blessé",
   "vf-fixes.skinshuffle.keybind_id.info": "La touche de changement rapide suit la place du skin dans la liste : les neuf premiers skins reçoivent les touches 1 à 9.",
-  "key.vanilla-finest-fixes.next_music_track": "Morceau suivant",
-  "key.category.vanilla-finest-fixes.music": "Musique"
+  "key.modpack-patches.next_music_track": "Morceau suivant",
+  "key.category.modpack-patches.music": "Musique"
 }

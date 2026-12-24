@@ -7,6 +7,6 @@
   "better-clouds-toggle.message.failed": "無法切換 Better Clouds（請查看記錄檔）",
   "subtitles.entity.baby_chicken.hurt": "小雞受傷",
   "vf-fixes.skinshuffle.keybind_id.info": "快速切換鍵會跟隨外觀在清單中的位置：前九個外觀對應 1 到 9 鍵。",
-  "key.vanilla-finest-fixes.next_music_track": "下一首音樂",
-  "key.category.vanilla-finest-fixes.music": "音樂"
+  "key.modpack-patches.next_music_track": "下一首音樂",
+  "key.category.modpack-patches.music": "音樂"
 }

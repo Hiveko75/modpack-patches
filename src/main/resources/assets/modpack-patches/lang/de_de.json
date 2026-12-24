@@ -7,6 +7,6 @@
   "better-clouds-toggle.message.failed": "Better Clouds konnte nicht umgeschaltet werden (siehe Protokoll)",
   "subtitles.entity.baby_chicken.hurt": "Küken erleidet Schaden",
   "vf-fixes.skinshuffle.keybind_id.info": "Die Schnellwechseltaste folgt dem Platz des Skins in der Liste: die ersten neun Skins bekommen die Tasten 1 bis 9.",
-  "key.vanilla-finest-fixes.next_music_track": "Nächster Musiktitel",
-  "key.category.vanilla-finest-fixes.music": "Musik"
+  "key.modpack-patches.next_music_track": "Nächster Musiktitel",
+  "key.category.modpack-patches.music": "Musik"
 }

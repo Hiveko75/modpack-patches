@@ -7,6 +7,6 @@
   "better-clouds-toggle.message.failed": "Better Clouds nešlo přepnout (viz protokol)",
   "subtitles.entity.baby_chicken.hurt": "kuře bylo zraněno",
   "vf-fixes.skinshuffle.keybind_id.info": "Klávesa rychlé změny se řídí místem vzhledu postavy v seznamu: prvních devět vzhledů dostane klávesy 1 až 9.",
-  "key.vanilla-finest-fixes.next_music_track": "Další hudební skladba",
-  "key.category.vanilla-finest-fixes.music": "Hudba"
+  "key.modpack-patches.next_music_track": "Další hudební skladba",
+  "key.category.modpack-patches.music": "Hudba"
 }

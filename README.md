@@ -1,8 +1,7 @@
 # Modpack Patches
 
 This mod was called Vanilla Finest Fixes (id `vanilla-finest-fixes`) until 24 December 2026. It takes over the old
-settings on the first start, and Fabric Loader leaves the old jar out when both are in the mods folder. The "Next music
-track" key keeps its old internal name, so its binding stays.
+settings on the first start, and Fabric Loader leaves the old jar out when both are in the mods folder.
 
 Client-side fixes and small tweaks for the mods in the Vanilla Finest modpacks, in one Fabric mod. Each
 fix is bound to the mod versions the packs ship, so this mod changes with the packs. It replaces Better

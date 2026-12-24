@@ -7,6 +7,6 @@
   "better-clouds-toggle.message.failed": "Nie udało się przełączyć Better Clouds (zobacz dziennik)",
   "subtitles.entity.baby_chicken.hurt": "Pisklę cierpi",
   "vf-fixes.skinshuffle.keybind_id.info": "Klawisz szybkiej zmiany zależy od miejsca skórki na liście: pierwsze dziewięć skórek dostaje klawisze od 1 do 9.",
-  "key.vanilla-finest-fixes.next_music_track": "Następny utwór",
-  "key.category.vanilla-finest-fixes.music": "Muzyka"
+  "key.modpack-patches.next_music_track": "Następny utwór",
+  "key.category.modpack-patches.music": "Muzyka"
 }

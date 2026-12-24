@@ -7,6 +7,6 @@
   "better-clouds-toggle.message.failed": "Better Cloudsを切り替えられませんでした（ログを確認してください）",
   "subtitles.entity.baby_chicken.hurt": "ヒヨコがダメージを受ける",
   "vf-fixes.skinshuffle.keybind_id.info": "クイック切り替えキーはスキンのリスト内の位置に従います。最初の9つのスキンに1〜9のキーが割り当てられます。",
-  "key.vanilla-finest-fixes.next_music_track": "次の曲",
-  "key.category.vanilla-finest-fixes.music": "BGM"
+  "key.modpack-patches.next_music_track": "次の曲",
+  "key.category.modpack-patches.music": "BGM"
 }

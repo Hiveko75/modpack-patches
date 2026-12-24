@@ -21,8 +21,7 @@ import net.minecraft.sounds.Music;
  * Same idea as Simple Music Control's "Next music track" key by pajic (MIT); written here on its own.
  */
 public final class NextTrackKey {
-    /** Still under the mod's old name: the game saves the key binding under it, and the translations use it. */
-    public static final String KEY = "key.vanilla-finest-fixes.next_music_track";
+    public static final String KEY = "key.modpack-patches.next_music_track";
 
     private static KeyMapping key;
 
@@ -34,7 +33,7 @@ public final class NextTrackKey {
         if (loader.isModLoaded("simple_music_control") || !loader.isModLoaded("fabric-api")) {
             return false;
         }
-        key = Platform.registerKey(KEY, "vanilla-finest-fixes", "music");
+        key = Platform.registerKey(KEY, "modpack-patches", "music");
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             boolean pressed = false;
             while (key.consumeClick()) {

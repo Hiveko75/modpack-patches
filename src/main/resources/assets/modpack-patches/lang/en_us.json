@@ -7,6 +7,6 @@
   "better-clouds-toggle.message.failed": "Better Clouds could not be toggled (see log)",
   "subtitles.entity.baby_chicken.hurt": "Chick hurts",
   "vf-fixes.skinshuffle.keybind_id.info": "The quick-change key follows the skin's place in the list: the first nine skins get keys 1 to 9.",
-  "key.vanilla-finest-fixes.next_music_track": "Next music track",
-  "key.category.vanilla-finest-fixes.music": "Music"
+  "key.modpack-patches.next_music_track": "Next music track",
+  "key.category.modpack-patches.music": "Music"
 }

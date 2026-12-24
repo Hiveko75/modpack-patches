@@ -7,6 +7,6 @@
   "better-clouds-toggle.message.failed": "Impossibile cambiare Better Clouds (vedi il registro)",
   "subtitles.entity.baby_chicken.hurt": "Pulcino ferito",
   "vf-fixes.skinshuffle.keybind_id.info": "Il tasto di cambio rapido segue la posizione dell'aspetto nell'elenco: i primi nove aspetti ricevono i tasti da 1 a 9.",
-  "key.vanilla-finest-fixes.next_music_track": "Brano musicale successivo",
-  "key.category.vanilla-finest-fixes.music": "Musica"
+  "key.modpack-patches.next_music_track": "Brano musicale successivo",
+  "key.category.modpack-patches.music": "Musica"
 }

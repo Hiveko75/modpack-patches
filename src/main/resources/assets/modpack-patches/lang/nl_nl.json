@@ -7,6 +7,6 @@
   "better-clouds-toggle.message.failed": "Better Clouds kon niet worden omgeschakeld (zie het logboek)",
   "subtitles.entity.baby_chicken.hurt": "Kuiken raakt gewond",
   "vf-fixes.skinshuffle.keybind_id.info": "De snelwisseltoets volgt de plaats van de skin in de lijst: de eerste negen skins krijgen de toetsen 1 tot en met 9.",
-  "key.vanilla-finest-fixes.next_music_track": "Volgend muzieknummer",
-  "key.category.vanilla-finest-fixes.music": "Muziek"
+  "key.modpack-patches.next_music_track": "Volgend muzieknummer",
+  "key.category.modpack-patches.music": "Muziek"
 }
