@@ -227,16 +227,19 @@ freezing the game. The
 26.3 build of 2.6.9 has no air haze drawing and does not need it. The log says "Atmospherics module active (its mist
 particle list is locked ...)".
 
-## Atmospherics module (needs Atmospherics 2.6.8; 26.3)
+## Atmospherics module (26.3, Atmospherics 2.6.8 and 2.6.9)
 
-With Improved Transparency on, Minecraft 26.3 draws translucent particles with order-independent
-transparency, and every particle layer needs its own set of pipelines for that. Atmospherics 2.6.8
-creates its AirHaze (ambient mist) particle layer without them, so the game crashes ("OIT pipeline set
-for particle layer not specified"). This module gives the mist matching pipelines: Minecraft's own
-transparency particle pipeline with Atmospherics' look (no alpha cutoff, no face culling) and additive
-blending, like the mist's normal blending. Any other particle layer without them gets Minecraft's
-translucent particle pipelines instead of crashing. Reported to the Atmospherics author; only applied
-with 2.6.8, so a fixed version is left alone. Replaces the separate Particle Transparency Fix mod.
+With Improved Transparency on, Minecraft requires a set of rendering pipelines for each translucent
+particle layer. Atmospherics leaves this out for AirHaze, which can crash the game with "OIT pipeline
+set for particle layer not specified". Modpack Patches supplies the missing pipelines for both
+Minecraft and AsyncParticles. Other layers missing pipelines get Minecraft's standard translucent ones.
+
+On resource load, the mod reads Minecraft 26.3's built-in particle shader and removes the alpha cutoff
+from an in-memory copy for AirHaze. This keeps faint mist visible with the same additive blending and
+face culling disabled. Resource packs can still override `modpack-patches:core/additive_particle`.
+If the built-in shader is missing or unrecognised, the mod logs a warning and keeps the last verified
+copy for this session. With no mist shader available, standard particle transparency prevents the crash
+but may hide faint mist. This module replaces the separate Particle Transparency Fix mod.
 
 ## ImageIO module (always on)
 

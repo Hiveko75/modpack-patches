@@ -2,6 +2,9 @@
 
 ## 1.1.0
 
+- **Atmospherics (26.3).** The AirHaze crash fix now prepares its shader in memory from Minecraft's
+  own files. The mod no longer bundles a copy of the shader.
+
 - **New name: Modpack Patches** (was Vanilla Finest Fixes). The mod id is now `modpack-patches`, and the settings are in
   `config/modpack-patches.properties`. The old settings are taken over on the first start. Only a key set
   for "Next music track" has to be set again. When the old jar is still in the mods folder, only the new one is loaded.

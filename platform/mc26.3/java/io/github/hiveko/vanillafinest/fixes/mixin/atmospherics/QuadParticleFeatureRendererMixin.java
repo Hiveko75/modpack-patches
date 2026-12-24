@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * getOitPipeline throws when a particle layer has no OIT pipelines. Both Minecraft's particle drawing
  * and Async Particles' GPU path call it, so this one hook covers both: such layers get the pipelines
  * from {@link ParticleOitFallback}. Layers that have their own are not touched. Atmospherics module
- * (26.3, Atmospherics 2.6.8 only; see {@link io.github.hiveko.vanillafinest.fixes.MixinPlugin}).
+ * (26.3, Atmospherics 2.6.8 and 2.6.9; see {@link io.github.hiveko.vanillafinest.fixes.MixinPlugin}).
  */
 @Mixin(QuadParticleFeatureRenderer.class)
 public abstract class QuadParticleFeatureRendererMixin {

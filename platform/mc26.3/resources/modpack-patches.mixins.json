@@ -30,6 +30,7 @@
     "elytratrails.players.stats.PassCounter",
     "elytratrails.players.stats.DrawCounter",
     "touchnmotion.ShoulderCameraMixin",
+    "atmospherics.MistShaderPackMixin",
     "atmospherics.QuadParticleFeatureRendererMixin"
   ],
   "injectors": {
