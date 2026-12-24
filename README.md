@@ -1,13 +1,15 @@
 # Modpack Patches
 
-This mod was called Vanilla Finest Fixes until 24 December 2026. Its id, its settings file and its jars still have that name.
+This mod was called Vanilla Finest Fixes (id `vanilla-finest-fixes`) until 24 December 2026. It takes over the old
+settings on the first start, and Fabric Loader leaves the old jar out when both are in the mods folder. The "Next music
+track" key keeps its old internal name, so its binding stays.
 
 Client-side fixes and small tweaks for the mods in the Vanilla Finest modpacks, in one Fabric mod. Each
 fix is bound to the mod versions the packs ship, so this mod changes with the packs. It replaces Better
 Clouds Toggle, Iris Glint Fix, Voxy Disabler on Vulkan and Particle Transparency Fix.
 
 The players' side of the packs (folders and the setup screen) is a separate mod,
-[Modpack Helper](https://github.com/Hiveko75/vanilla-finest-helper). Everything about translations
+[Modpack Setup](https://github.com/Hiveko75/vanilla-finest-helper). Everything about translations
 (texts made translatable, shader menu texts, the Hungarian resource packs) is in
 [Vanilla Finest Translations](https://github.com/Hiveko75/vanilla-finest-translations); only English
 corrections stay here (the baby chicken's hurt subtitle, "Chick hurts").
@@ -21,7 +23,7 @@ module active`, and a module whose mod has another version says why it is off, f
 ## Version check
 
 The versions are listed per Minecraft version in
-`platform/mc<version>/resources/vanilla-finest-fixes.modules.properties`, compared with the number
+`platform/mc<version>/resources/modpack-patches.modules.properties`, compared with the number
 part of the mod's version (`1.6.10` for `1.6.10-26.3`):
 
 - Modules that change a mod's code or work around a bug of one version need that exact version:
@@ -51,7 +53,7 @@ part of the mod's version (`1.6.10` for `1.6.10-26.3`):
   shaders were enabled, it stays off.
   - 1.21.11 and 26.x: the *Improved Transparency* option.
   - 1.21.1: the *Fabulous!* graphics mode (Iris lowers it to Fancy).
-  - The flag is kept in `config/vanilla-finest-fixes.properties`, so it also works after a restart
+  - The flag is kept in `config/modpack-patches.properties`, so it also works after a restart
     with shaders on.
 - **Enchantment glint crash fix (26.3 only).** Iris 1.11.7 can crash with "Close the existing
   render pass before performing additional commands" while it loads the glint texture
@@ -113,7 +115,7 @@ Trail" off, for example "Enable Other's Trails"): switched-off trails are only h
     or its emitters changed.
   - Read from the mod's code, not seen in game: the width ramp at the start of the trail is measured
     from up to one sample further back, which can only reach the drawn part at low speed.
-  - `elytratrails.first_person_snap_skip=false` in `config/vanilla-finest-fixes.properties` switches this
+  - `elytratrails.first_person_snap_skip=false` in `config/modpack-patches.properties` switches this
     off, to compare; the file is read again within a second.
   - Not on 1.21.1: Elytra Contrails 1.4.7.5 has no wing query. In first person it draws the whole player
     into a throw-away buffer inside the game's level renderer on every frame.
@@ -151,7 +153,7 @@ Trail" off, for example "Enable Other's Trails"): switched-off trails are only h
   By default Minecraft prepares the styles in your enabled player profiles. The same list feeds
   the float warm-up in builds of CBBG that include it. This adds work at load time to avoid
   first-use compilation during flight. Minecraft treats these pipelines as required during reload.
-  - In `config/vanilla-finest-fixes.properties`, set `elytratrails.pipeline_warm_up=false` to skip this
+  - In `config/modpack-patches.properties`, set `elytratrails.pipeline_warm_up=false` to skip this
     step or use `all` for all four styles if packs or other players override the defaults.
     The default is `true`. Reload resources after a change. If a shader fails at startup, switch
     this off before restarting. No change to the Improved Transparency setting is needed.
@@ -160,7 +162,7 @@ Trail" off, for example "Enable Other's Trails"): switched-off trails are only h
   which can fall into the first flight. When a resource load ends, before the title screen, the module asks CBBG for
   the copies of the trail and of 16 pipelines of the game that a flight uses (armor, items, entities, glint, text).
   They stay in the game's own pipeline cache until the next reload.
-  - `elytratrails.pipeline_warm_up` in `config/vanilla-finest-fixes.properties`: `true` (the default) for all of it,
+  - `elytratrails.pipeline_warm_up` in `config/modpack-patches.properties`: `true` (the default) for all of it,
     `trail` for the regular trail alone, `false` for nothing. A change counts from the next resource reload (F3+T).
   - No new copy is started after 180 ms; what is missing then is made at first use, as before. The log says how many
     were prepared and how long it took.
@@ -281,9 +283,9 @@ off with such shaders. The module does that by itself, so no key or visit to the
 
 - Only the first-person light changes. Dropped items, other players and entities keep their dynamic light.
 - The module only switches back on what it switched off itself. If you had First-Person off before, it stays off.
-  This also holds across a restart (it notes its own switch in `config/vanilla-finest-fixes.properties`).
+  This also holds across a restart (it notes its own switch in `config/modpack-patches.properties`).
 - While a shader pack is in use the option is kept off, also when it is switched on by hand.
-- `lambdynlights.first_person_follows_shaders=false` in `config/vanilla-finest-fixes.properties` switches the module
+- `lambdynlights.first_person_follows_shaders=false` in `config/modpack-patches.properties` switches the module
   off; the file is read again when it changes.
 
 It is the option on LambDynamicLights' own settings screen, changed through its own setter, so LambDynamicLights
@@ -310,7 +312,7 @@ four are left out (`vf_atmosphere:nether_haze`, `vf_atmosphere:end_haze`, `vf_at
   pack is switched off, the haze comes back as it is spawned again.
 - What stays: Polytone still works out where haze would appear. The drawing and ticking of the particles is what
   goes away.
-- `shaders.hide_particles=false` in `config/vanilla-finest-fixes.properties` switches the module off;
+- `shaders.hide_particles=false` in `config/modpack-patches.properties` switches the module off;
   `shaders.hidden_particles=` takes the particle ids, separated by commas (default as above).
   `shaders.hidden_particles_by_pack=` holds the rules for single shader packs, for example
   `!Mellow=vf_atmosphere:nether_haze;Eclipse=vf_atmosphere:end_haze`: the text before the `=` is looked for in the
@@ -344,7 +346,7 @@ shader reload, or after Voxy or its rendering was switched off and on, needs abo
 its opaque pass. The same quads take about 0.6 ms once the window was resized and resized back (leaving
 and re-entering fullscreen). The cause is not known, and telling only Voxy about another size did not help.
 So after a new Voxy renderer has drawn its first 30 frames, the whole game is taken through a resize once.
-`voxyResizeRefresh` in `config/vanilla-finest-fixes.properties` chooses how:
+`voxyResizeRefresh` in `config/modpack-patches.properties` chooses how:
 
 - `buffers` (default): the game is told that its framebuffer is one pixel row lower, through the method the
   window itself uses when its size changes, and one tick later it is told the real size again. The game, Iris,
@@ -519,12 +521,12 @@ range, which is raised too (only those versions, `sodium.weather`). 1.21.1 has n
 
 | File | Minecraft | Modules |
 |---|---|---|
-| `vanilla-finest-fixes-*+mc26.4.jar` | 26.4 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather, Atmospherics mist lock, AsyncParticles with shaders (the 26.3 modules without Atmospherics' transparency pipelines and Skyboxify) |
-| `vanilla-finest-fixes-*+mc26.3.jar` | 26.3 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, Atmospherics, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather, Sodium quad getter names |
-| `vanilla-finest-fixes-*+mc26.2.jar` | 26.2 | Iris, Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather |
-| `vanilla-finest-fixes-*+mc26.1.2.jar` | 26.1.2 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather |
-| `vanilla-finest-fixes-*+mc1.21.11.jar` | 1.21.11 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Enchanted's Sodium Options, Head Browser, Skin Shuffle, Weather |
-| `vanilla-finest-fixes-*+mc1.21.1.jar` | 1.21, 1.21.1 | Iris, Better Clouds, Elytra Contrails (player trails), Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights |
+| `modpack-patches-*+mc26.4.jar` | 26.4 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather, Atmospherics mist lock, AsyncParticles with shaders (the 26.3 modules without Atmospherics' transparency pipelines and Skyboxify) |
+| `modpack-patches-*+mc26.3.jar` | 26.3 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, Atmospherics, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather, Sodium quad getter names |
+| `modpack-patches-*+mc26.2.jar` | 26.2 | Iris, Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather |
+| `modpack-patches-*+mc26.1.2.jar` | 26.1.2 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather |
+| `modpack-patches-*+mc1.21.11.jar` | 1.21.11 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Enchanted's Sodium Options, Head Browser, Skin Shuffle, Weather |
+| `modpack-patches-*+mc1.21.1.jar` | 1.21, 1.21.1 | Iris, Better Clouds, Elytra Contrails (player trails), Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights |
 
 The mod declares that it provides `better-clouds-toggle`, `iris-glint-fix`,
 `voxy-disabler-on-vulkan` and `particle-transparency-fix` (as far as that version contains them), so Fabric refuses to load it
@@ -557,7 +559,7 @@ together with the old separate mods.
 - Voxy shader uniforms: `IrisShaderPatch.getUniformList()` is captured when Voxy builds the uniform
   block; `IrisVoxyRenderPipelineData.opaqueFragPatch()` / `translucentFragPatch()` get the missing
   declarations in front (`MissingUniforms`). Both mixins are in the non-required configuration
-  (`vanilla-finest-fixes.optional.mixins.json`), so a problem there only logs an error.
+  (`modpack-patches.optional.mixins.json`), so a problem there only logs an error.
 - Extreme Sound Muffler: `MufflerScreen.addSoundListButtons` gets a call at its start (targeted by class name, in
   the non-required configuration); `PackSounds` in `platform/mc26/` reads ESM's list by reflection.
 - Cull Leaves: `CullLeavesClient.shouldHideBlock` is replaced (`@Overwrite`, targeted by class name, in
@@ -574,7 +576,7 @@ version's `CHANGELOG.md` section as notes. Locally (Java 25 and 21):
 ./gradlew -p mc1.21.1 build      # -> mc1.21.1/build/libs
 ```
 
-Client-side only. Settings (only the Iris module keeps one) are in `config/vanilla-finest-fixes.properties`.
+Client-side only. Settings (only the Iris module keeps one) are in `config/modpack-patches.properties`.
 
 ## Source and licence
 

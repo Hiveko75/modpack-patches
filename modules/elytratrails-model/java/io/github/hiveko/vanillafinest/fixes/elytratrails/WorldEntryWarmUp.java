@@ -35,7 +35,7 @@ import org.slf4j.LoggerFactory;
  * loaded by the armor layer in the wing query before {@link WingQuery} left that layer out. The time this
  * saves was measured on 26.3 only, by the author of the test code this is based on; not here.
  *
- * <p>Switch for comparing, in config/vanilla-finest-fixes.properties: {@value #KEY}=false.
+ * <p>Switch for comparing, in config/modpack-patches.properties: {@value #KEY}=false.
  */
 public final class WorldEntryWarmUp {
     public static final String KEY = "elytratrails.world_entry_warm_up";

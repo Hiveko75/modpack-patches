@@ -8,7 +8,7 @@ numbers cannot tell us how much any one change will save.
 
 ## Settings
 
-Fixes uses defaults when config/vanilla-finest-fixes.properties is absent.
+Fixes uses defaults when config/modpack-patches.properties is absent.
 Changing a setting through Fixes creates the file. For manual testing, add only
 the rows under test to that file. Keep all existing settings. Example for the
 More Culling and AsyncParticles groups.

@@ -18,7 +18,7 @@ import net.minecraft.client.OptionInstance;
  *
  * <p>Only a change made while shaders are enabled is remembered: the option is locked then, so that
  * is Iris. If it was already off before shaders were enabled, nothing is remembered or changed. The
- * flag is kept in config/vanilla-finest-fixes.properties, so it also works after a restart with shaders on.
+ * flag is kept in config/modpack-patches.properties, so it also works after a restart with shaders on.
  * The version-specific option is in {@link TransparencyOption} (platform/).
  */
 public final class TransparencyRestore {

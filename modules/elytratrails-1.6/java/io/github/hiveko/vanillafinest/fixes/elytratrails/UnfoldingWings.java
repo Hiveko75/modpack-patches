@@ -24,7 +24,7 @@ import net.minecraft.world.entity.Avatar;
  * resets.
  *
  * <p>Read from the mod's code (1.6.9 and 1.6.11), not measured here. Switch for comparing, in
- * config/vanilla-finest-fixes.properties: {@value #KEY}=false.
+ * config/modpack-patches.properties: {@value #KEY}=false.
  */
 public final class UnfoldingWings {
     public static final String KEY = "elytratrails.unfolding_reuse";

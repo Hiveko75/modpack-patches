@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "vanilla-finest-fixes",
+  "id": "modpack-patches",
   "version": "${version}",
   "name": "Modpack Patches",
   "description": "Fixes and small tweaks for the mods in the Vanilla Finest modpacks, each module bound to the mod versions the packs ship. Iris: turns Improved Transparency (Fabulous graphics on 1.21.1) back on when shaders are disabled, and on 26.3 fixes the enchantment glint crash. Better Clouds: toggle key, automatic Mellow cloud preset, clouds hidden behind Voxy terrain. Elytra Contrails: fewer trail checks. Touch'n Motion: riders look where the player faces with third-person camera mods. Atmospherics (26.3): no AirHaze crash with Improved Transparency. ImageIO: no temp file per image read. Buttons and sliders no longer stay highlighted after a mouse click (MC-259387). Voxy (26.2+): keeps Vulkan selected and switches Voxy off for that session; shader packs' distant-terrain shaders compile when they use a value Iris does not have on this Minecraft version. Enchanted's Sodium Options (26.3): its tooltips look like normal tooltips. Head Browser (26.2, 26.1.2, 1.21.11): heads, the browse key and the pause button only in creative. Each module only runs when its mod is installed in a version it was made for.",
@@ -10,18 +10,18 @@
     "issues": "https://github.com/Hiveko75/modpack-patches/issues"
   },
   "license": "ARR",
-  "icon": "assets/vanilla-finest-fixes/icon.png",
+  "icon": "assets/modpack-patches/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": ["io.github.hiveko.vanillafinest.fixes.VanillaFinestFixes"]
   },
   "mixins": [
     {
-      "config": "vanilla-finest-fixes.mixins.json",
+      "config": "modpack-patches.mixins.json",
       "environment": "client"
     },
     {
-      "config": "vanilla-finest-fixes.optional.mixins.json",
+      "config": "modpack-patches.optional.mixins.json",
       "environment": "client"
     }
   ],
@@ -38,5 +38,5 @@
     "betterclouds": "*",
     "voxy": "*"
   },
-  "provides": [${provides}]
+  "provides": ["vanilla-finest-fixes", ${provides}]
 }

@@ -2,8 +2,9 @@
 
 ## 1.1.0
 
-- **New name: Modpack Patches** (was Vanilla Finest Fixes). The mod id, the settings file and the names of the jars stay
-  `vanilla-finest-fixes`, so settings and older packs keep working. (24 Dec, not built yet.)
+- **New name: Modpack Patches** (was Vanilla Finest Fixes). The mod id is now `modpack-patches`, and the settings are in
+  `config/modpack-patches.properties`. The old settings are taken over on the first start, and the "Next music track" key
+  keeps its binding. When the old jar is still in the mods folder, only the new one is loaded. (24 Dec, not built yet.)
 - **No more black Better Clouds without a shader pack (26.4 and 26.3).** Better Clouds 1.15 and 1.16 sort their preset
   list when resources load and keep only the selected position, so "Mellow (auto)" could take the place of "Default".
   Its gamma is made for Mellow and turns the clouds almost black without it. The module now notices the sorting and
@@ -27,7 +28,7 @@
   several of those fell into a first flight. When a resource load ends, the module now asks CBBG for the copies of
   the trail and of 16 of the game's own pipelines. CBBG itself is not changed. Patch by Codex, checked against the game, CBBG, Iris and
   Elytra Contrails here. (22 Dec; not built, not tested in game.)
-  - `elytratrails.pipeline_warm_up` in `config/vanilla-finest-fixes.properties`: `true` (the default), `trail` (the
+  - `elytratrails.pipeline_warm_up` in `config/modpack-patches.properties`: `true` (the default), `trail` (the
     regular trail alone) or `false`.
   - Changed from the patch: a shader pack is recognised by whether Iris has one loaded, not by Iris' "enabled" setting,
     which is on by default without any pack; and a reload inside a world works while the FXAA picture of
@@ -38,14 +39,14 @@
   to that list; the game then compiles them with its own pipelines. Builds of cbbg with the float warm-up
   prepare their 16-bit copies from the same list. Patch by Codex, checked against the game and Elytra Contrails
   1.6.11 here. (21 Dec; not built, not tested in game.)
-  - `elytratrails.pipeline_warm_up` in `config/vanilla-finest-fixes.properties`: `true` (the default) takes the
+  - `elytratrails.pipeline_warm_up` in `config/modpack-patches.properties`: `true` (the default) takes the
     styles of your enabled trail profiles, `all` takes all four, `false` switches it off. A change counts from
     the next resource reload.
   - The game treats these pipelines as required. If one fails to compile, the resource load fails; set the
     switch to `false` in that case.
   - The module's compile dependency for 26.4 is now Elytra Contrails 1.6.11 (was 1.6.10).
 - **Elytra Contrails: a lighter wing query, and its first run moved to world entry (26.4, 26.3, 26.2, 26.1.2,
-  1.21.11).** Three savings, each with its own switch in `config/vanilla-finest-fixes.properties`. They come from
+  1.21.11).** Three savings, each with its own switch in `config/modpack-patches.properties`. They come from
   test code Hiveko had made and measured on 26.3 (parts 1, 2 and 4 of it); written anew here for every version
   they fit. (21 Dec; compiled for every version, not built, not tested in game.)
   - The mod's private draw of the flying player, which only looks for the elytra model, no longer draws the
@@ -78,7 +79,7 @@
   players, the sample rate, EMF trail spawners and the checks that end a trail are as before; a trail that has to
   end because its emitters changed ends at most one sample later. It is skipped only while the three newest
   recorded points are younger than the fade time, so nothing is skipped with a fade time too short for the sample
-  rate. `elytratrails.first_person_snap_skip=false` in `config/vanilla-finest-fixes.properties` switches it off, to
+  rate. `elytratrails.first_person_snap_skip=false` in `config/modpack-patches.properties` switches it off, to
   compare. Not on 1.21.1, where Elytra Contrails works in another way. (20 Dec; not tested in game.)
 - **Iris and Better Clouds modules work on 26.4 again.** The 26.4 pack has Iris 1.12.5 and Better Clouds
   1.16.0-beta.6, and the modules only accepted Iris 1.11 and Better Clouds 1.15, so on 26.4 they were off: Improved
@@ -133,7 +134,7 @@
   is in use, the new module keeps Polytone from adding that pass and runs Polytone's own drawing after Iris' final
   pass instead, with the scene's depth, so blocks still hide the particles. The shader pack does not light them; they
   look as they do without shaders. Any Polytone 26.3 build; `shaders.polytone_gpu_particles_after_final=false` in
-  config/vanilla-finest-fixes.properties switches it off. Seen working in game with Complementary Reimagined (16 Dec,
+  config/modpack-patches.properties switches it off. Seen working in game with Complementary Reimagined (16 Dec,
   AsyncParticles fully on, Polytone's own async particles off).
   The drawing uses the level's own projection, kept from where Polytone would have added its pass (after Iris' final
   pass the hand's projection can still be set). This was tried for the missing dust ahead of a flying player and
@@ -156,7 +157,7 @@
 - **Shader particles module: rules for one shader pack.** With Eclipse, which draws its own rain ripples on water and
   on wet ground, the game's rain splashes and the Atmosphere pack's rain rings are no longer spawned (26.x builds).
   The rule is matched against the shader pack's name; `shaders.hidden_particles_by_pack` in
-  config/vanilla-finest-fixes.properties changes it (format `Eclipse=minecraft:rain,vf_atmosphere:rain_ring`,
+  config/modpack-patches.properties changes it (format `Eclipse=minecraft:rain,vf_atmosphere:rain_ring`,
   several packs separated by `;`, empty = off). Also with Bliss and with Complementary Unbound without Euphoria
   Patches (rule `Unbound&!Euphoria`: texts joined by `&` must all be in the name, a `!` text must not be).
 - **Elytra Contrails module on 26.4: also Elytra Contrails 1.6.11.** The 26.4 jar only accepted 1.6.10, so with

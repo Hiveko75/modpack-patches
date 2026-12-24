@@ -37,7 +37,7 @@ public final class ParticleOitFallback {
         Identifier location = layer.pipeline().getLocation();
         if (ATMOSPHERICS_MIST.equals(location)) {
             if (mist == null) {
-                mist = RenderPipelines.register(OitPipelineSet.builder("vanilla_finest_fixes/atmospherics_mist",
+                mist = RenderPipelines.register(OitPipelineSet.builder("modpack_patches/atmospherics_mist",
                         RenderPipeline.builder(RenderPipelines.OIT_PARTICLE_SNIPPET)
                                 .withFragmentShader(Identifier.fromNamespaceAndPath(VanillaFinestFixes.MOD_ID, "core/additive_particle"))
                                 .withShaderDefine("OIT_ADDITIVE")

@@ -30,7 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>Particles already in the air when the shader pack is switched on live out their time (the haze: six
  * seconds). When the shader pack is switched off, the particles come back as they are spawned again.
  *
- * <p>Settings in config/vanilla-finest-fixes.properties, read again when the file changes:
+ * <p>Settings in config/modpack-patches.properties, read again when the file changes:
  * {@value #ENABLED_KEY}=false switches the module off; {@value #IDS_KEY} is the list of particle ids, separated
  * by commas (default: see above).
  *

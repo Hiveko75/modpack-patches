@@ -22,7 +22,7 @@ import java.lang.reflect.Method;
  * <p>The module remembers that it switched the option off ({@value #OURS_KEY} in the settings file, so also
  * across a restart) and only switches back on what it switched off itself: an option the player had off stays
  * off. While a shader pack is in use the option is kept off. {@value #ENABLED_KEY}=false in
- * config/vanilla-finest-fixes.properties leaves LambDynamicLights alone.
+ * config/modpack-patches.properties leaves LambDynamicLights alone.
  *
  * <p>Nothing is compiled against LambDynamicLights or Iris: both are reached by name at run time
  * ({@code LambDynLights.get().config.getSelfLightSource()} with its {@code get()} and {@code set(..)};

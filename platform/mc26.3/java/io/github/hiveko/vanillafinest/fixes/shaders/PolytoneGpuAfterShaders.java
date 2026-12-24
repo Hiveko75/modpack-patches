@@ -21,7 +21,7 @@ import org.slf4j.LoggerFactory;
  * target's depth texture as its depthtex0. The particles are not lit or coloured by the shader pack: they are drawn
  * on the finished picture as they would be without shaders.
  *
- * <p>{@value #ENABLED_KEY}=false in config/vanilla-finest-fixes.properties switches it off. Nothing is compiled
+ * <p>{@value #ENABLED_KEY}=false in config/modpack-patches.properties switches it off. Nothing is compiled
  * against Iris or Polytone: Iris' state is read by name ({@code IrisApi.getInstance().isShaderPackInUse()}) and
  * Polytone's private drawing method is called by name. If either cannot be reached, the module turns itself off and
  * Polytone draws as before.

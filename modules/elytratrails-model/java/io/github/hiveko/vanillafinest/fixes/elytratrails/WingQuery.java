@@ -23,7 +23,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
  * something else draws the wings and may need the rest), and the mod's separate player model search for EMF
  * trail emitters, which is another draw and may need the armor.
  *
- * <p>Read from the code, not measured here. Switch for comparing, in config/vanilla-finest-fixes.properties:
+ * <p>Read from the code, not measured here. Switch for comparing, in config/modpack-patches.properties:
  * {@value #KEY}=false draws the armor layer in the wing query again.
  */
 public final class WingQuery {

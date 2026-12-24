@@ -3,7 +3,7 @@ package io.github.hiveko.vanillafinest.fixes.elytratrails;
 import io.github.hiveko.vanillafinest.fixes.FixesSettings;
 
 /**
- * An on/off line in config/vanilla-finest-fixes.properties for comparing with and without one saving of the
+ * An on/off line in config/modpack-patches.properties for comparing with and without one saving of the
  * Elytra Contrails module. On unless the line says false; read again at most once a second, so an edit by hand
  * counts without a restart.
  */

@@ -18,7 +18,7 @@ import net.minecraft.client.Minecraft;
  * take about 0.6 ms after the window was resized and resized back (F11 twice). Why is not known. Telling only
  * Voxy about another size did not help (first version of this module), so this goes one level up.
  *
- * <p>Two ways, chosen with {@code voxyResizeRefresh} in config/vanilla-finest-fixes.properties:
+ * <p>Two ways, chosen with {@code voxyResizeRefresh} in config/modpack-patches.properties:
  * <ul>
  *   <li>{@code buffers} (default): the game is told that its framebuffer is one pixel row lower, through the
  *       same method the window uses when its size changes ({@code Window.onFramebufferResize}), and one tick

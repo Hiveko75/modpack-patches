@@ -53,6 +53,6 @@ jobs:
       - run: ls -l dist
       - uses: actions/upload-artifact@v4
         with:
-          name: vanilla-finest-fixes
+          name: modpack-patches
           path: dist/*.jar
           retention-days: 14

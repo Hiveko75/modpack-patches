@@ -21,6 +21,7 @@ import net.minecraft.sounds.Music;
  * Same idea as Simple Music Control's "Next music track" key by pajic (MIT); written here on its own.
  */
 public final class NextTrackKey {
+    /** Still under the mod's old name: the game saves the key binding under it, and the translations use it. */
     public static final String KEY = "key.vanilla-finest-fixes.next_music_track";
 
     private static KeyMapping key;

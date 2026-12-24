@@ -46,7 +46,7 @@ import org.slf4j.LoggerFactory;
  * Everything about translations (texts made translatable, the Hungarian packs) is in Vanilla Finest Translations.
  */
 public class VanillaFinestFixes implements ClientModInitializer {
-    public static final String MOD_ID = "vanilla-finest-fixes";
+    public static final String MOD_ID = "modpack-patches";
     public static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
 
     @Override

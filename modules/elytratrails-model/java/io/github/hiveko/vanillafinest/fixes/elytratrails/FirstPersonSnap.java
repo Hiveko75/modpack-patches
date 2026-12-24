@@ -44,7 +44,7 @@ import java.util.List;
  * trail ("Start Ramp Distance") is measured from up to one sample interval further back. That
  * only reaches the drawn part of the trail at low speed, where the first drawn bit is still faded.
  *
- * <p>Switch for comparing, in config/vanilla-finest-fixes.properties (read again within a
+ * <p>Switch for comparing, in config/modpack-patches.properties (read again within a
  * second): {@value #KEY}=false queries on every frame, as the mod does on its own.
  */
 public final class FirstPersonSnap {
