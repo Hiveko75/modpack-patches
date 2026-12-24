@@ -19,6 +19,8 @@ sourceSets.main {
     if (mc != '26.1.2') java.srcDirs += ['modules/elytratrails-1.6/java', 'platform/mc26.2plus/java']
     if (mc in ['26.3', '26.4']) java.srcDirs += ['modules/elytratrails-wing/java']
     resources.srcDirs += ["platform/mc${mc}/resources"]
+    // Include the Flashback Settings notice wherever the replay button mixin ships.
+    if (mc != '26.1.2') resources.srcDirs += ['platform/mc26.2plus/resources']
 }
 
 repositories {

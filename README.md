@@ -258,8 +258,7 @@ focus right after a mouse click on a button, and after the mouse button is let g
 widget looks normal again. It works on every screen that uses Minecraft's own buttons and sliders, also
 mods' settings screens. Moving the focus with Tab and the arrow keys works as before.
 
-The idea comes from the mod Button Fix by loonz8 (LGPL-3.0); the module is written here on its own, with
-Fabric API's screen events. It stays off when Button Fix itself is installed.
+This module uses Fabric API's screen events and stays off when Button Fix is installed.
 
 ## Next music track module (always on, needs Fabric API)
 
@@ -271,8 +270,7 @@ On 1.21.11 and newer the game's own "Now playing" notice shows the new track whe
 in the options (1.21.1 has no such notice). The key works like every other key binding, so not while a
 screen is open (pause menu, title screen).
 
-The idea comes from Simple Music Control by pajic (MIT); the module is written here on its own. It stays
-off when Simple Music Control is installed, which has its own key for this.
+The key stays off when Simple Music Control is installed because that mod provides its own key.
 
 ## LambDynamicLights module (needs LambDynamicLights, Iris and Fabric API)
 
@@ -578,12 +576,20 @@ version's `CHANGELOG.md` section as notes. Locally (Java 25 and 21):
 
 Client-side only. Settings (only the Iris module keeps one) are in `config/modpack-patches.properties`.
 
-## Source and licence
+## Credits and Licences
 
-Modpack Patches is made for the Vanilla Finest modpacks and ships inside them; it is not published
-on its own. The source is public so that players, modpack reviewers and the authors of the mods it works
-with can see exactly what it changes in their mods.
+Modpack Patches ships with the Vanilla Finest modpacks. The source is public so players, reviewers and
+mod authors can see what the patches change. Hiveko reserves all rights to the [original work](LICENSE).
+Please ask before copying that work or including the mod in another pack.
 
-It is **not open source**: all rights reserved, see [LICENSE](LICENSE). Please don't copy the code into
-other projects or include the mod in other modpacks without asking. Bug reports and questions are
-welcome as issues, for example when a fix gets in the way of a mod's own update.
+The Flashback replay button adapts `TitleScreenButtonBarMixin` from Flashback Settings 1.6.0 by
+Ayden100, without its on/off setting. Every JAR containing this integration includes the
+[MIT licence and copyright notice](platform/mc26.2plus/resources/licenses/flashback-settings.txt)
+in `licenses/flashback-settings.txt`.
+
+Two mods inspired features written independently here.
+
+- Button Fix by loonz8 (LGPL-3.0) inspired the button and slider focus fix.
+- Simple Music Control by pajic (MIT) inspired the next music track key.
+
+Bug reports and questions are welcome as issues, especially if a patch gets in the way of a mod update.
