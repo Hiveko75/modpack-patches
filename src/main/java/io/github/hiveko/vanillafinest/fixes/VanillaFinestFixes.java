@@ -11,7 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Vanilla Finest Fixes: fixes and small tweaks for the mods in the Vanilla Finest modpacks, in independent
+ * Modpack Patches: fixes and small tweaks for the mods in the Vanilla Finest modpacks, in independent
  * modules, each bound to the mod versions the packs ship.
  * Each module only runs when the mod it works with is installed, in a version the module was made for
  * ({@link ModuleCheck}); otherwise that module does nothing. At start-up every active module is logged
@@ -47,7 +47,7 @@ import org.slf4j.LoggerFactory;
  */
 public class VanillaFinestFixes implements ClientModInitializer {
     public static final String MOD_ID = "vanilla-finest-fixes";
-    public static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
+    public static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
 
     @Override
     public void onInitializeClient() {

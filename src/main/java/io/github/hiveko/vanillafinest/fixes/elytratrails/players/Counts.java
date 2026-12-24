@@ -15,7 +15,7 @@ public final class Counts {
         long now = System.nanoTime();
         if (last == 0) last = now;
         if (now - last < 10_000_000_000L) return;
-        LoggerFactory.getLogger("Vanilla Finest Fixes").info(
+        LoggerFactory.getLogger("Modpack Patches").info(
                 "Contrails players, {} ms, point passes {} snap passes {} wing draws {} body draws {} grounded {} "
                 + "settings hits {} misses {} skipped speed {} shared states {} fallback {} empty trees {} live searches {} wing reuse {} wing fallback {}",
                 (now - last) / 1_000_000L, pointPasses, snapPasses, wingDraws, bodyDraws, grounded, hits, misses,

@@ -35,7 +35,7 @@ public abstract class VoxyCloudDepthRangeMixin {
         if (RenderSystem.getDevice().getDeviceInfo().isZZeroToOne()) return false;
         if (!vanillaFinest$logged) {
             vanillaFinest$logged = true;
-            LoggerFactory.getLogger("Vanilla Finest Fixes")
+            LoggerFactory.getLogger("Modpack Patches")
                     .info("Better Clouds: using Voxy's -1..1 depth range, so clouds stay behind Voxy terrain with shaders");
         }
         return true;

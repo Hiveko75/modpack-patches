@@ -18,7 +18,7 @@ public final class MistLock {
     public static final ReentrantLock LOCK = new ReentrantLock();
     /** Far longer than any walk of the list takes; only a lock that was never released is waited for this long. */
     private static final long WAIT_MILLIS = 2000;
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
 
     /**
      * Set when the lock could not be had in time. The mixin takes the lock at the start of a method and lets it go

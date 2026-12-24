@@ -162,7 +162,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
         if (mixinClassName.contains(".mixin.voxy.Iris")) {
-            org.slf4j.LoggerFactory.getLogger("Vanilla Finest Fixes").info("Voxy shader fix hooked into {}", targetClassName);
+            org.slf4j.LoggerFactory.getLogger("Modpack Patches").info("Voxy shader fix hooked into {}", targetClassName);
         }
     }
 }

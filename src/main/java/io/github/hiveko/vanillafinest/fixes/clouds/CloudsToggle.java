@@ -24,7 +24,7 @@ import java.lang.reflect.Method;
 public final class CloudsToggle {
     /** Kept from Better Clouds Toggle, so existing key bindings and translations still apply. */
     public static final String MOD_ID = "better-clouds-toggle";
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
 
     private static KeyMapping toggleKey;
 

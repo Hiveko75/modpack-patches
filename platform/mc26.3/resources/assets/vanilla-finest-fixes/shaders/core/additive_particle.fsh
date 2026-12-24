@@ -2,7 +2,7 @@
 #extension GL_ARB_separate_shader_objects : require
 
 // Minecraft 26.3's core/particle.fsh without the alpha cutoff, like Atmospherics' particle_no_cutoff,
-// for the Improved Transparency (OIT) pipelines of Atmospherics' AirHaze particles (Vanilla Finest Fixes).
+// for the Improved Transparency (OIT) pipelines of Atmospherics' AirHaze particles (Modpack Patches).
 
 #include <minecraft:fog.glsl>
 #include <minecraft:dynamictransforms.glsl>

@@ -38,7 +38,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "net.mehvahdjukaar.polytone.content.entity.EntityModifier", remap = false)
 public abstract class PlayerEmittersWorldFrameMixin {
     @Unique
-    private static final Logger VANILLA_FINEST$LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
+    private static final Logger VANILLA_FINEST$LOGGER = LoggerFactory.getLogger("Modpack Patches");
     @Unique
     private static Method vanillaFinest$getId;
     @Unique

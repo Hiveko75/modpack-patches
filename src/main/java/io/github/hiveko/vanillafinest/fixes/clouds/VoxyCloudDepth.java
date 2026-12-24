@@ -24,7 +24,7 @@ import java.lang.reflect.Field;
  * does nothing and logs one line.
  */
 final class VoxyCloudDepth {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
     private static final String COMPAT = "com.qendolin.betterclouds.compat.VoxyCompat";
     private static final String COMPAT_IMPL = "com.qendolin.betterclouds.compat.VoxyCompatImpl";
 

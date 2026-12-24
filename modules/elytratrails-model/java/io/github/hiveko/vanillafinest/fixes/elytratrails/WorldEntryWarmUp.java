@@ -40,7 +40,7 @@ import org.slf4j.LoggerFactory;
 public final class WorldEntryWarmUp {
     public static final String KEY = "elytratrails.world_entry_warm_up";
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
     /** A player object younger than this has just entered the world (3 seconds). */
     private static final int ENTRY_TICKS = 60;
     private static final String[] ARMOR_CLASSES = {

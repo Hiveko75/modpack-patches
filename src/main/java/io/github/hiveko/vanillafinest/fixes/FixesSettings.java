@@ -17,8 +17,8 @@ import org.slf4j.LoggerFactory;
  * an edit by hand counts without a restart where the module reads its setting each time.
  */
 public final class FixesSettings {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
-    private static final String COMMENT = "Vanilla Finest Fixes settings";
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
+    private static final String COMMENT = "Modpack Patches settings";
     private static Properties props;
     private static final long CHECK_NS = Boolean.getBoolean("vf.settings.pollEveryRead") ? 0 : 500_000_000L;
     private static long checkedAt;

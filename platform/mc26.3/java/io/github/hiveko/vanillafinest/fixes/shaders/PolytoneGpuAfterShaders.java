@@ -29,7 +29,7 @@ import org.slf4j.LoggerFactory;
 public final class PolytoneGpuAfterShaders {
     public static final String ENABLED_KEY = ShaderParticles.GPU_FIX_KEY;
     private static final long CHECK_NANOS = 500_000_000L;
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
 
     private static volatile boolean disabled;
     private static volatile boolean active;

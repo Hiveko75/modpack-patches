@@ -94,7 +94,7 @@ public final class ShaderParticles {
         return gpuFix() ? DEFAULT_BY_PACK_WITH_GPU_FIX : DEFAULT_BY_PACK;
     }
     private static final long CHECK_NANOS = 500_000_000L;
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
 
     private static volatile boolean disabled;
     /** True while a shader pack is in use and the module is on: only then is the particle looked at. */

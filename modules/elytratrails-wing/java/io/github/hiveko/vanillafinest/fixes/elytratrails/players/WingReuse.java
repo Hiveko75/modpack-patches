@@ -60,7 +60,7 @@ public final class WingReuse {
         if (Counts.ON) Counts.wingHit++;
         if (!reported) {
             reported = true;
-            LoggerFactory.getLogger("Vanilla Finest Fixes").info("Contrails reused local player state for wing submission");
+            LoggerFactory.getLogger("Modpack Patches").info("Contrails reused local player state for wing submission");
         }
     }
 
@@ -97,7 +97,7 @@ public final class WingReuse {
                     // Report once below, also when the injection is absent.
                 }
             }
-            LoggerFactory.getLogger("Vanilla Finest Fixes").warn(
+            LoggerFactory.getLogger("Modpack Patches").warn(
                     "Contrails wing reuse unavailable for Essential {} or its snapshot API. Using normal extraction.",
                     version);
             return false;
@@ -120,7 +120,7 @@ public final class WingReuse {
                         MethodType.methodType(void.class, entity)).asType(
                         MethodType.methodType(void.class, AvatarRenderState.class, Entity.class));
             } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
-                LoggerFactory.getLogger("Vanilla Finest Fixes").warn("Wing reuse unavailable for this ETF API", e);
+                LoggerFactory.getLogger("Modpack Patches").warn("Wing reuse unavailable for this ETF API", e);
                 return null;
             }
         }
@@ -133,7 +133,7 @@ public final class WingReuse {
             } catch (Throwable problem) {
                 if (problem instanceof Error error && !(error instanceof LinkageError)) throw error;
                 failed = true;
-                LoggerFactory.getLogger("Vanilla Finest Fixes").warn("Wing reuse disabled after ETF initialization failed", problem);
+                LoggerFactory.getLogger("Modpack Patches").warn("Wing reuse disabled after ETF initialization failed", problem);
                 return false;
             }
         }

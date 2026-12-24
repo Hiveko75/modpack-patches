@@ -36,7 +36,7 @@ final class MellowPreset {
     private static final float OPACITY_FACTOR = 0.75f;
     private static final int CHECK_INTERVAL_TICKS = 10;
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
 
     private static boolean disabled;
     private static int ticks;
@@ -139,7 +139,7 @@ final class MellowPreset {
         type.getField("key").set(preset, KEY);
         type.getField("title").set(preset, TITLE);
         type.getField("description").set(preset,
-                "Selected automatically by Vanilla Finest Fixes when a Mellow shader pack is active.");
+                "Selected automatically by Modpack Patches when a Mellow shader pack is active.");
         type.getField("editable").setBoolean(preset, true);
         type.getField("gamma").setFloat(preset, GAMMA);
         type.getField("dayBrightness").setFloat(preset, DAY_BRIGHTNESS);

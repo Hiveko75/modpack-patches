@@ -23,7 +23,7 @@ import java.util.Set;
  * reached by name ({@code Constants.ALL_SOUNDS_CACHE}, a public set of ids), nothing is compiled against ESM.
  */
 public final class PackSounds {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
     private static final String CONSTANTS = "com.leobeliik.extremesoundmuffler.Constants";
 
     private static Set<String> esmList;

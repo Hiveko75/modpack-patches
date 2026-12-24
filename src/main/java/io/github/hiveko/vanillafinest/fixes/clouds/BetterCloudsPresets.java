@@ -20,7 +20,7 @@ import java.util.Set;
  * Presets are reached by name (their public {@code key} field), nothing is compiled against Better Clouds.
  */
 public final class BetterCloudsPresets {
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
 
     private BetterCloudsPresets() {}
 

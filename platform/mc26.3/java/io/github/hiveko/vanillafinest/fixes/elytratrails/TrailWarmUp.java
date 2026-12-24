@@ -31,7 +31,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class TrailWarmUp {
     public static final String KEY = "elytratrails.pipeline_warm_up";
-    private static final Logger LOG = LoggerFactory.getLogger("Vanilla Finest Fixes");
+    private static final Logger LOG = LoggerFactory.getLogger("Modpack Patches");
     private static final String CBBG_VERSION = "1.5.0+mc26.3-fabric";
     private static final long BUDGET_NS = 180_000_000L;
     /** The main target was RGBA16F at an earlier resource load of this session. */
@@ -106,7 +106,7 @@ public final class TrailWarmUp {
             // An FXAA picture stands in for the main one (see above); the next frame is drawn in RGBA16F again. The
             // lookup only reads the format, so a texture of one pixel takes the place of the real target.
             var device = RenderSystem.getDevice();
-            try (GpuTexture texture = device.createTexture("Vanilla Finest Fixes float format",
+            try (GpuTexture texture = device.createTexture("Modpack Patches float format",
                     GpuTexture.USAGE_RENDER_ATTACHMENT, GpuFormat.RGBA16_FLOAT, 1, 1, 1, 1);
                     GpuTextureView standIn = device.createTextureView(texture)) {
                 resolveFloatVariants(trail, standIn, start);

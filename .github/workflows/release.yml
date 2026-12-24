@@ -58,4 +58,4 @@ jobs:
             if [ "${{ inputs.replace }}" != "true" ]; then echo "release $TAG exists"; exit 1; fi
             gh release delete "$TAG" --yes --cleanup-tag
           fi
-          gh release create "$TAG" dist/*.jar --target "$GITHUB_SHA" --title "Vanilla Finest Fixes $TAG" --notes-file notes.md
+          gh release create "$TAG" dist/*.jar --target "$GITHUB_SHA" --title "Modpack Patches $TAG" --notes-file notes.md

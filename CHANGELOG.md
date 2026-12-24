@@ -2,6 +2,8 @@
 
 ## 1.1.0
 
+- **New name: Modpack Patches** (was Vanilla Finest Fixes). The mod id, the settings file and the names of the jars stay
+  `vanilla-finest-fixes`, so settings and older packs keep working. (24 Dec, not built yet.)
 - **No more black Better Clouds without a shader pack (26.4 and 26.3).** Better Clouds 1.15 and 1.16 sort their preset
   list when resources load and keep only the selected position, so "Mellow (auto)" could take the place of "Default".
   Its gamma is made for Mellow and turns the clouds almost black without it. The module now notices the sorting and

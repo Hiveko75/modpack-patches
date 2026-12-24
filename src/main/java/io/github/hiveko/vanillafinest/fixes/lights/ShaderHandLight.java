@@ -34,7 +34,7 @@ public final class ShaderHandLight {
     /** "true" while this module has the first-person light switched off for a shader pack. */
     public static final String OURS_KEY = "lambdynlights.first_person_off_for_shaders";
     private static final int CHECK_INTERVAL_TICKS = 10;
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
 
     private static boolean disabled;
     private static int ticks;

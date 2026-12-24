@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class TrailWarmUp {
     public static final String KEY = "elytratrails.pipeline_warm_up";
-    private static final Logger LOGGER = LoggerFactory.getLogger("Vanilla Finest Fixes");
+    private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
 
     private TrailWarmUp() {}
 

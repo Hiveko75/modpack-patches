@@ -33,7 +33,7 @@ public abstract class VoxyCloudProjectionMixin {
         if (vanillaFinest$distantHorizons) return dhProjection;
         if (!vanillaFinest$logged && dhProjection != null) {
             vanillaFinest$logged = true;
-            LoggerFactory.getLogger("Vanilla Finest Fixes")
+            LoggerFactory.getLogger("Modpack Patches")
                     .info("Better Clouds: using Voxy's projection for the distant terrain test");
         }
         return null;

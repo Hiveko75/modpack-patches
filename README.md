@@ -1,4 +1,6 @@
-# Vanilla Finest Fixes
+# Modpack Patches
+
+This mod was called Vanilla Finest Fixes until 24 December 2026. Its id, its settings file and its jars still have that name.
 
 Client-side fixes and small tweaks for the mods in the Vanilla Finest modpacks, in one Fabric mod. Each
 fix is bound to the mod versions the packs ship, so this mod changes with the packs. It replaces Better
@@ -240,7 +242,7 @@ with 2.6.8, so a fixed version is left alone. Replaces the separate Particle Tra
 Java's ImageIO buffers images it reads from a stream in a temporary file on disk by default. Xaero's
 World Map reads block textures that way on the render thread whenever it meets a block it hasn't
 coloured yet, so exploring created and deleted a temp file per texture, which showed up in spark as
-frame hitches (about 10% of the slow frames). Vanilla Finest Fixes turns that cache off at start-up
+frame hitches (about 10% of the slow frames). Modpack Patches turns that cache off at start-up
 (`ImageIO.setUseCache(false)`), so ImageIO buffers in memory instead. This helps every mod that reads
 images through ImageIO, so it isn't tied to one mod; block textures are tiny, so memory use doesn't
 change noticeably.
@@ -330,7 +332,7 @@ any that Iris does not provide on this Minecraft version, and the pack's own def
 of Voxy's shader, so the shader fails to compile ("undefined variable"), Voxy draws distant terrain
 without the shader pack and posts the error in chat. Complementary r5.10 on 26.3 does this with
 `inIceCaves` (ice caves only exist from Minecraft 26.4; its `voxy.json` only asks for it on 26.4, but
-its volumetric light code uses it from 26.2 on). Vanilla Finest Fixes declares such uniforms as
+its volumetric light code uses it from 26.2 on). Modpack Patches declares such uniforms as
 `const float NAME = 0.0;` in front of the pack's code (the pack's own default): every uniform the pack
 asked for that Voxy left out, plus a short list of known ones like `inIceCaves`, but only when the shader
 uses it and declares it nowhere, so a shader that already compiles is never changed. The log names
@@ -576,7 +578,7 @@ Client-side only. Settings (only the Iris module keeps one) are in `config/vanil
 
 ## Source and licence
 
-Vanilla Finest Fixes is made for the Vanilla Finest modpacks and ships inside them; it is not published
+Modpack Patches is made for the Vanilla Finest modpacks and ships inside them; it is not published
 on its own. The source is public so that players, modpack reviewers and the authors of the mods it works
 with can see exactly what it changes in their mods.
 

@@ -27,7 +27,7 @@ public abstract class PolytoneLogOutMixin {
             try {
                 Class.forName("net.mehvahdjukaar.polytone.Polytone").getMethod("onLogOut").invoke(null);
             } catch (ReflectiveOperationException | LinkageError e) {
-                org.slf4j.LoggerFactory.getLogger("Vanilla Finest Fixes").warn("Polytone: could not run its log-out cleanup on the main thread", e);
+                org.slf4j.LoggerFactory.getLogger("Modpack Patches").warn("Polytone: could not run its log-out cleanup on the main thread", e);
             }
         });
     }
