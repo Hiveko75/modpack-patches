@@ -8,13 +8,13 @@
 - **New name: Modpack Patches** (was Vanilla Finest Fixes). The mod id is now `modpack-patches`, and the settings are in
   `config/modpack-patches.properties`. The old settings are taken over on the first start. Only a key set
   for "Next music track" has to be set again. When the old jar is still in the mods folder, only the new one is loaded.
-  (24 Dec, not built yet.)
+  (24 Dec.)
 - **No more black Better Clouds without a shader pack (26.4 and 26.3).** Better Clouds 1.15 and 1.16 sort their preset
   list when resources load and keep only the selected position, so "Mellow (auto)" could take the place of "Default".
   Its gamma is made for Mellow and turns the clouds almost black without it. The module now notices the sorting and
-  selects the right preset again. (23 Dec, not built, not tried in the game yet.)
+  selects the right preset again. (23 Dec, not tried in the game yet.)
 - **Skyboxify module removed (26.3).** It was made for Skyboxify 3.4. Skyboxify 3.6, which the packs have now, asks for
-  its pipeline at drawing time itself, so shader packs draw its sky layers without help. (23 Dec, not built yet.)
+  its pipeline at drawing time itself, so shader packs draw its sky layers without help. (23 Dec.)
 - **Mod icon of its own:** a plaster on red, in the pixel style of Convenience Tweaks, Presentation Tweaks and Keycaps,
   in place of the modpack's grass block. (22 Dec, not in the released files yet.)
 - **Skin Shuffle previews no longer speed up with the frame rate (26.4, 26.3, 26.2, 26.1.2 and 1.21.11; Skin Shuffle
@@ -31,7 +31,7 @@
   CBBG makes a 16-bit copy of a pipeline the first time something is drawn with it, and by Codex's measurements
   several of those fell into a first flight. When a resource load ends, the module now asks CBBG for the copies of
   the trail and of 16 of the game's own pipelines. CBBG itself is not changed. Patch by Codex, checked against the game, CBBG, Iris and
-  Elytra Contrails here. (22 Dec; not built, not tested in game.)
+  Elytra Contrails here. (22 Dec; not tested in game.)
   - `elytratrails.pipeline_warm_up` in `config/modpack-patches.properties`: `true` (the default), `trail` (the
     regular trail alone) or `false`.
   - Changed from the patch: a shader pack is recognised by whether Iris has one loaded, not by Iris' "enabled" setting,
@@ -42,7 +42,7 @@
   first trail of a session waited for a pipeline to compile in the middle of a flight. The module adds the styles
   to that list; the game then compiles them with its own pipelines. Builds of cbbg with the float warm-up
   prepare their 16-bit copies from the same list. Patch by Codex, checked against the game and Elytra Contrails
-  1.6.11 here. (21 Dec; not built, not tested in game.)
+  1.6.11 here. (21 Dec; not tested in game.)
   - `elytratrails.pipeline_warm_up` in `config/modpack-patches.properties`: `true` (the default) takes the
     styles of your enabled trail profiles, `all` takes all four, `false` switches it off. A change counts from
     the next resource reload.
@@ -52,7 +52,7 @@
 - **Elytra Contrails: a lighter wing query, and its first run moved to world entry (26.4, 26.3, 26.2, 26.1.2,
   1.21.11).** Three savings, each with its own switch in `config/modpack-patches.properties`. They come from
   test code Hiveko had made and measured on 26.3 (parts 1, 2 and 4 of it); written anew here for every version
-  they fit. (21 Dec; compiled for every version, not built, not tested in game.)
+  they fit. (21 Dec; compiled for every version, not tested in game.)
   - The mod's private draw of the flying player, which only looks for the elytra model, no longer draws the
     game's armor layer (`elytratrails.wing_query_without_armor`).
   - While your own wings are still unfolding, the mod's "not valid on this frame" answer is given without the
@@ -69,7 +69,7 @@
   those names; each calls the old method, whose code is the same in 0.9.3-beta.1 and 0.9.4. It stays off when
   Sodium already has the new names. Read from the jars: nothing else in Better Block Entities 1.5.0 needs a newer
   Sodium. The pack also has to lift Better Block Entities' own Sodium requirement
-  (`config/fabric_loader_dependencies.json`). (20 Dec; not built yet, not tested in game.)
+  (`config/fabric_loader_dependencies.json`). (20 Dec; not tested in game.)
 - **Not Enough Animations: no powder snow search while gliding (all six versions).** For every player model it
   draws, the mod asked its freezing animation whether it applies, and the answer is a walk over the blocks inside
   the player's box. While gliding, the mod's own elytra animation always wins (priority 3000 against 400, every
