@@ -317,4 +317,4 @@ when its mod has another version.
 
 The translation modules that earlier test builds had (hard-coded texts, data pack texts, shader menu
 texts and the Iris language fix, Extreme Sound Muffler's lists, the Axiom and Flashback editor language, Gnetum's
-page) are now in [Vanilla Finest Translations](https://github.com/Hiveko75/vanilla-finest-translations).
+page) are now in [Vanilla Finest Translations](https://github.com/Hiveko75/modpack-translations).

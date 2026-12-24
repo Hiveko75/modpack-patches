@@ -8,9 +8,9 @@ fix is bound to the mod versions the packs ship, so this mod changes with the pa
 Clouds Toggle, Iris Glint Fix, Voxy Disabler on Vulkan and Particle Transparency Fix.
 
 The players' side of the packs (folders and the setup screen) is a separate mod,
-[Modpack Setup](https://github.com/Hiveko75/vanilla-finest-helper). Everything about translations
+[Modpack Setup](https://github.com/Hiveko75/modpack-setup). Everything about translations
 (texts made translatable, shader menu texts, the Hungarian resource packs) is in
-[Modpack Translations](https://github.com/Hiveko75/vanilla-finest-translations); only English
+[Modpack Translations](https://github.com/Hiveko75/modpack-translations); only English
 corrections stay here (the baby chicken's hurt subtitle, "Chick hurts").
 
 Each module only runs when the mod it works with is installed, **in a version the module was made
