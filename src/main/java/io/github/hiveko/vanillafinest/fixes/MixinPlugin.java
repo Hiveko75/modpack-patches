@@ -123,7 +123,6 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".mixin.notenoughanimations.")) return "notenoughanimations";
         if (mixinClassName.contains(".mixin.voxy.")) return "voxy";
         if (mixinClassName.endsWith(".mixin.atmospherics.MistListLockMixin")) return "atmospherics.mistlock";
-        if (mixinClassName.contains(".mixin.asyncparticles.")) return "asyncparticles";
         if (mixinClassName.contains(".mixin.atmospherics.")) return "atmospherics";
         if (mixinClassName.contains(".mixin.eso.")) return "enchanteds_sodium_options";
         if (mixinClassName.contains(".mixin.headbrowser.")) return "headbrowser";

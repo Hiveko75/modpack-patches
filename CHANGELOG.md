@@ -5,6 +5,10 @@
 - **Atmospherics (26.3).** The AirHaze crash fix now prepares its shader in memory from Minecraft's
   own files. The mod no longer bundles a copy of the shader.
 
+- **AsyncParticles module removed (26.4).** It was made for AsyncParticles 26.4.2.0, whose GPU drawing stopped the
+  game with Iris 1.12.5 shader packs ("Invalid vertex format"). AsyncParticles 26.4.5.1-alpha.1, which the 26.4 pack
+  has now, accepts Iris 1.12.5's particle format itself and passes on the particle ids, so the module is gone. The
+  Atmospherics mist lock stays. (25 Dec, not built yet; the new AsyncParticles was read, not tried in the game.)
 - **New name: Modpack Patches** (was Vanilla Finest Fixes). The mod id is now `modpack-patches`, and the settings are in
   `config/modpack-patches.properties`. The old settings are taken over on the first start. Only a key set
   for "Next music track" has to be set again. When the old jar is still in the mods folder, only the new one is loaded.
@@ -112,12 +116,6 @@
   borderless fullscreen on Windows, and with it that slowdown no longer happens (tested by Hiveko on 26.3), so the
   packs update it and the module is gone. The `windowResizeRefresh` settings are no longer read. (18 Dec; the
   1.1.0 files were replaced.)
-- **AsyncParticles crash with shader packs (26.4).** Iris 1.12.5 gives particles a longer vertex format while a
-  shader pack is in use, and AsyncParticles' GPU drawing stops the game when it sees it ("Invalid vertex format"). The
-  new module lets AsyncParticles build its GPU pipelines from the normal particle format, as with Iris 1.12.4, so GPU
-  acceleration keeps working with shaders. Shader packs don't get Iris 1.12.5's new particle ids for GPU-drawn
-  particles. Only with AsyncParticles 26.4.2.0. (Added on 18 Dec; the 1.1.0 files were replaced.)
-
 - **Atmospherics air haze crash with AsyncParticles (26.4).** Atmospherics 2.6.9 for 26.4 keeps its mist particles in
   a plain list that the air haze drawing walks every frame. AsyncParticles makes the particles on its own thread, so
   the list could change while it was being walked, and the game crashed (ConcurrentModificationException in

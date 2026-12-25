@@ -195,24 +195,6 @@ player freely, so the rider looked in the wrong direction, and it looked wrong w
 too. The head now follows the player's own facing again, as in 1.0.4, with every camera mod (Shoulder
 Surfing included). Made for Touch'n Motion 1.0.5, which has the same code on every Minecraft version.
 
-## AsyncParticles with shaders (needs AsyncParticles 26.4.2.0; 26.4)
-
-Iris 1.12.5 gives particles an extended vertex format while a shader pack is in use: Minecraft's particle format plus
-an `mc_Entity` attribute (`IrisVertexFormats.PARTICLE`; Iris 1.12.4 and older have none). It hands that format out
-from `RenderPipeline.getVertexFormatBinding` during world rendering. AsyncParticles' GPU drawing
-(`GpuParticlePipelines.of`) accepts only Minecraft's own particle format and throws "Invalid vertex format", so with
-GPU acceleration on, the game crashed as soon as a GPU-drawn particle was on screen with any shader pack (18 Dec,
-26.4.1, Mellow in the End; AsyncParticles issue #288).
-
-The module runs `GpuParticlePipelines.of` with Iris' own switch for this, `ImmediateState.skipExtension`, turned on,
-and sets it back afterwards. AsyncParticles then sees the pipeline's own format and builds its GPU pipeline as it did
-with Iris 1.12.4, and GPU acceleration stays on with shaders. The GPU pipeline's vertex format is not one Iris
-extends. Iris gives a shader input that the vertex data doesn't have (`mc_Entity` here) a fixed zero, which is also
-what Iris writes for a particle without an id, so shader packs see GPU-drawn particles as they did with Iris 1.12.4:
-without Iris 1.12.5's per-particle id. Without Iris, or with an Iris that has no such switch, nothing changes. Read
-from the AsyncParticles 26.4.2.0 source and the Iris 1.12.5 jar; tested in game on 18 Dec (26.4.1, Mellow, GPU
-acceleration on: no crash).
-
 ## Atmospherics mist lock (needs Atmospherics 2.6.9; 26.4)
 
 Atmospherics 2.6.9 for 26.4 keeps its live mist particles in a plain list (`AmbientMistParticle.ACTIVE`). A new mist
@@ -521,7 +503,7 @@ range, which is raised too (only those versions, `sodium.weather`). 1.21.1 has n
 
 | File | Minecraft | Modules |
 |---|---|---|
-| `modpack-patches-*+mc26.4.jar` | 26.4 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather, Atmospherics mist lock, AsyncParticles with shaders (the 26.3 modules without Atmospherics' transparency pipelines and Skyboxify) |
+| `modpack-patches-*+mc26.4.jar` | 26.4 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather, Atmospherics mist lock (the 26.3 modules without Atmospherics' transparency pipelines and Skyboxify) |
 | `modpack-patches-*+mc26.3.jar` | 26.3 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, Atmospherics, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather, Sodium quad getter names |
 | `modpack-patches-*+mc26.2.jar` | 26.2 | Iris, Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather |
 | `modpack-patches-*+mc26.1.2.jar` | 26.1.2 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather |

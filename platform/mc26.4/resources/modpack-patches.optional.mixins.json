@@ -31,8 +31,7 @@
     "skinshuffle.PreviewClockSpinnerMixin",
     "cullleaves.CullLeavesClientMixin",
     "esm.MufflerScreenMixin",
-    "atmospherics.MistListLockMixin",
-    "asyncparticles.GpuParticlePipelinesMixin"
+    "atmospherics.MistListLockMixin"
   ],
   "injectors": {
     "defaultRequire": 1
