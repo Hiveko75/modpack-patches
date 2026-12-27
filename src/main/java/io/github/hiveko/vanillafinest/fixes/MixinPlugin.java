@@ -41,7 +41,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
             var loader = FabricLoader.getInstance();
             if ((loader.isModLoaded("emf_compat_essential") || loader.isModLoaded("essential_emf_compat"))
                     && (loader.isModLoaded("essential-container") || loader.isModLoaded("essential"))
-                    && !"1.6.11".equals(ModuleCheck.numberPart(ModuleCheck.installedVersion("elytratrails"))))
+                    && !supportsAllPlayerTrials(ModuleCheck.numberPart(ModuleCheck.installedVersion("elytratrails"))))
                 return false;
             // Each experiment has its own package and startup switch. None apply by default.
             int end = mixinClassName.lastIndexOf('.');
@@ -55,6 +55,10 @@ public class MixinPlugin implements IMixinConfigPlugin {
             return false; // this Sodium already has the new getter names (every 0.9.3 build reports "0.9.3")
         }
         return key == null || ModuleCheck.matches(key);
+    }
+
+    private static boolean supportsAllPlayerTrials(String version) {
+        return "1.6.11".equals(version) || "1.6.12".equals(version);
     }
 
     // Only loaded if the player mixins match the installed Contrails version.
@@ -87,9 +91,8 @@ public class MixinPlugin implements IMixinConfigPlugin {
             }
             // Never report an optimization active if its mixins are absent from this game version.
             String version = ModuleCheck.numberPart(ModuleCheck.installedVersion("elytratrails"));
-            Set<String> supported = switch (version) {
-                case "1.6.11" -> Set.copyOf(MODES);
-                case "1.6.9" -> Set.of("settings", "snap", "flight", "extract", "emitters");
+            Set<String> supported = supportsAllPlayerTrials(version) ? Set.copyOf(MODES) : switch (version) {
+                case "1.6.9", "1.6.91" -> Set.of("settings", "snap", "flight", "extract", "emitters");
                 case "1.5.1" -> Set.of("settings", "snap");
                 default -> Set.of("settings");
             };

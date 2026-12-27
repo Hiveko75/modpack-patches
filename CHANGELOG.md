@@ -2,6 +2,20 @@
 
 ## 1.1.0
 
+- **Performance module (26.4.1), off until you switch it on.** Fifteen changes that save work in Sodium, Iris, Better
+  Block Entities, LambDynamicLights, Touch'n Motion and the game itself: nine hooks, a guard for Iris' draw batches and
+  five preloads. They do nothing until `performance.enabled=true` is in `config/modpack-patches.properties`; each has a
+  switch of its own, and each applies only to the exact class files it was made for, so with another mod version it
+  stays off and says so in the log. The list and the switches are in [PERFORMANCE-26.4.1.md](PERFORMANCE-26.4.1.md).
+  (27 Dec; read and checked against the 26.4 pack's files, not tried in the game in this build.)
+- **Elytra Contrails 1.6.12 (26.4 and 26.3) and 1.6.91 (26.2).** The Contrails modules accept the new versions. Their
+  hooks were compared with the new files: every one finds its place. In 1.6.91 one calculation in the trail manager
+  changed and the trail system got a thread check; the hooks around them are untouched. (27 Dec, not tried in the game.)
+- **Warm-up lists for the mod versions the packs have now** (the opt-in `flight.preload`): AsyncParticles 26.4.5.1,
+  26.3.5.1, 26.2.5.1 and 26.1.5.1, Entity Model Features 3.3.16, Entity Texture Features 7.2.11, Fancy World Animations
+  1.3.19 and 1.3.15, EMF Compat: Core 2.4.0 and Presence Footsteps 1.12.4 on 1.21.11. Every class these lists name exists
+  in those versions. (27 Dec.)
+
 - **Atmospherics (26.3).** The AirHaze crash fix now prepares its shader in memory from Minecraft's
   own files. The mod no longer bundles a copy of the shader.
 
