@@ -293,12 +293,13 @@ four are left out (`vf_atmosphere:nether_haze`, `vf_atmosphere:end_haze`, `vf_at
 
 **Atmosphere Tweaks** (the mod that took over from the resource pack on 27 December 2026) draws its haze and rain
 rings itself, so they are no particles the game adds. It asks this module on every tick instead (its class
-`api.Parts`, from its file of 27 December on), with the resource pack's particle names, so the same lists and the
-same settings apply: with any shader pack its Nether, End and Overworld haze are left out, and with Eclipse, Bliss
-and Complementary Unbound without Euphoria Patches its rain rings as well. It draws them where Polytone drew its GPU
-particles, at the end of the game's main stage, which is why the lists for "not seen with a shader pack" are used;
-whether they would be seen there with a shader pack has not been tried in the game. `vf_atmosphere:overworld_haze`
-stands for its Overworld haze and mist together, `vf_atmosphere:rain_ring` for its rain rings.
+`api.Parts`, from its file of 27 December on), with the resource pack's particle names, so the same settings apply.
+Its files for 26.1.2 and newer draw the haze, the rain rings and the dust after the shader pack's last pass, as the
+Polytone GPU particles module did for Polytone on 26.3, so the lists of 26.3 are the default in all four versions:
+the Nether haze only with Mellow, the End haze with every shader pack but Eclipse and Bliss, the Overworld haze and
+mist with all of them, and no rain rings with Eclipse, Bliss and Complementary Unbound without Euphoria Patches.
+`vf_atmosphere:overworld_haze` stands for its Overworld haze and mist together, `vf_atmosphere:rain_ring` for its
+rain rings. Not tried in the game.
 
 Iris' shader pack state is read by name twice a second (`IrisApi.isShaderPackInUse()`); nothing is compiled against
 Iris, and if the state cannot be reached the module turns itself off with a line in the log. Not in the 1.21.11 and

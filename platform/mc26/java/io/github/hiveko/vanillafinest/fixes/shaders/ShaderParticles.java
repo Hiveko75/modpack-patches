@@ -75,9 +75,22 @@ public final class ShaderParticles {
                 && "true".equalsIgnoreCase(FixesSettings.get(GPU_FIX_KEY, "true").trim());
     }
 
-    /** The default list: shorter where the Polytone GPU particles module draws them after the shader pack. */
+    /** Set when Atmosphere Tweaks is linked and draws its haze after the shader pack itself (its 26.x files). */
+    private static volatile boolean atmosphereTweaksShown;
+
+    /**
+     * True where the haze is seen with a shader pack: Polytone's through the GPU particles module (26.3), or
+     * Atmosphere Tweaks', which draws after the shader pack's last pass by itself. Then the finer lists apply: the
+     * Nether haze only with Mellow, the End haze not with Eclipse and Bliss, the Overworld haze with every pack.
+     * Beside Polytone only its own module counts, because Atmosphere Tweaks leaves the haze to the resource pack then.
+     */
+    static boolean hazeShown() {
+        return gpuFix() || atmosphereTweaksShown && !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("polytone");
+    }
+
+    /** The default list: empty where the haze is seen with a shader pack. */
     static String defaultIds() {
-        return gpuFix() ? DEFAULT_IDS_WITH_GPU_FIX : DEFAULT_IDS;
+        return hazeShown() ? DEFAULT_IDS_WITH_GPU_FIX : DEFAULT_IDS;
     }
     /** Hand-editable: particles left out only with a shader pack whose name contains the given text. */
     public static final String BY_PACK_KEY = "shaders.hidden_particles_by_pack";
@@ -92,7 +105,7 @@ public final class ShaderParticles {
 
     /** The default per-pack rules: with the haze rules where the Polytone GPU particles module is active. */
     static String defaultByPack() {
-        return gpuFix() ? DEFAULT_BY_PACK_WITH_GPU_FIX : DEFAULT_BY_PACK;
+        return hazeShown() ? DEFAULT_BY_PACK_WITH_GPU_FIX : DEFAULT_BY_PACK;
     }
     private static final long CHECK_NANOS = 500_000_000L;
     private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
@@ -134,15 +147,18 @@ public final class ShaderParticles {
      * Hands the lists to Atmosphere Tweaks, which asks on every tick whether its Nether haze, End haze, Overworld haze
      * or rain rings are to be left out (its class api.Parts, reached by name; nothing is compiled against it). The
      * ids are the resource pack's ({@code vf_atmosphere:nether_haze} and so on), so the settings need no change.
-     * It draws them at the end of the game's main stage, where Polytone drew its GPU particles, so the lists for
-     * "not seen with a shader pack" apply. Called once at start-up.
+     * Its 26.x files draw them after the shader pack's last pass, as the Polytone GPU particles module did for
+     * Polytone on 26.3, so the lists made for that apply ({@link #hazeShown}). Called once at start-up.
      */
     public static void linkAtmosphereTweaks() {
         try {
             Class<?> parts = Class.forName("io.github.hiveko.atmospheretweaks.api.Parts", true, ShaderParticles.class.getClassLoader());
             java.util.function.Predicate<String> leftOut = part -> hiddenId(PACK_NAMESPACE + part);
             parts.getMethod("leftOutWhen", java.util.function.Predicate.class).invoke(null, leftOut);
-            LOGGER.info("Shader particles module: Atmosphere Tweaks leaves its haze and rain rings out by these lists");
+            atmosphereTweaksShown = Boolean.TRUE.equals(parts.getMethod("shownWithShaderPacks").invoke(null));
+            LOGGER.info("Shader particles module: Atmosphere Tweaks leaves its haze and rain rings out by these lists ({})",
+                    atmosphereTweaksShown ? "it draws after the shader pack, so the lists per shader pack apply"
+                            : "a shader pack covers its haze, so all of it is left out");
         } catch (ClassNotFoundException e) {
             LOGGER.info("Shader particles module: this Atmosphere Tweaks file cannot be asked to leave parts out (older than 27 Dec 2026)");
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {

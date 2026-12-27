@@ -4,9 +4,10 @@
 
 - **Shader particle lists work for Atmosphere Tweaks** (26.1.2 to 26.4; 27 Dec, not tried in the game). The mod draws
   its haze and rain rings itself, so the lists found nothing to leave out once it replaced the resource pack. It now
-  asks this module on every tick, with the resource pack's particle names: with any shader pack its haze is left out,
-  with Eclipse, Bliss and plain Complementary Unbound its rain rings too. The settings are unchanged. Needs the
-  Atmosphere Tweaks file of 27 December (second build) or newer.
+  asks this module on every tick, with the resource pack's particle names. Its 26.x files draw after the shader
+  pack's last pass, so the lists 26.3 had are the default everywhere: the Nether haze only with Mellow, the End haze
+  not with Eclipse and Bliss, the Overworld haze with every shader pack, no rain rings with Eclipse, Bliss and plain
+  Complementary Unbound. The settings are unchanged. Needs the Atmosphere Tweaks file of 27 December (second build).
 - **Flight warm-up on** (27 Dec, not tried in the game): `flight.preload` loads all its class groups before a world
   opens unless the settings file says otherwise; `flight.preload=none` switches it off. Until now it was off unless
   set. What it adds to the start-up time has not been measured; the log line "Flight preload ... resolved" gives it.
