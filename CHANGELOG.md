@@ -2,6 +2,15 @@
 
 ## 1.1.0
 
+- **Performance module for 26.3** (27 Dec, afternoon; read and checked against the 26.3 pack's files, not tried in the
+  game). The 26.3 file has the changes of the 26.4.1 module, each bound to the mod versions and class files of the 26.3
+  pack (Sodium 0.9.3-beta.1, Iris 1.11.7, Better Block Entities 1.5.1, LambDynamicLights 4.13.1, Touch'n Motion 1.0.5,
+  AsyncParticles 26.3.5.1-alpha.1, Presentation Tweaks 1.0.0, CBBG 1.5.0). The nine hooks, the two drain fixes and the
+  Iris guard are the same code, because the classes they change are the same or differ elsewhere. Of the five preloads
+  the class preload and the FXAA preload are the same; the terrain preload is written anew for Sodium 0.9.3, which
+  builds its pipelines inside the chunk renderer; Sky Fade needs none on 26.3, where it is part of the terrain shader;
+  the air haze preload is left out, because Atmospherics for 26.3 has no air haze renderer. Same switches as on 26.4.1.
+  The table is in [PERFORMANCE-26.3.md](PERFORMANCE-26.3.md).
 - **Shader particle lists work for Atmosphere Tweaks** (26.1.2 to 26.4; 27 Dec, not tried in the game). The mod draws
   its haze and rain rings itself, so the lists found nothing to leave out once it replaced the resource pack. It now
   asks this module on every tick, with the resource pack's particle names. Its 26.x files draw after the shader
