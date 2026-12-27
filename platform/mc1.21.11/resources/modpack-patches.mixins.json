@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "io.github.hiveko.vanillafinest.fixes.mixin",
-  "plugin": "io.github.hiveko.vanillafinest.fixes.MixinPlugin",
+  "plugin": "io.github.hiveko.vanillafinest.fixes.performance.PerformancePlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "iris.OptionInstanceAccessor",
@@ -9,7 +9,11 @@
     "iris.LevelRendererMixin",
     "elytratrails.TrailManagerMixin",
     "elytratrails.players.settings.SettingsMixin",
-    "touchnmotion.ShoulderCameraMixin"
+    "touchnmotion.ShoulderCameraMixin",
+    "performance.NativeBufferMixin",
+    "performance.LivingStateMixin",
+    "performance.DrawnEntitiesMixin",
+    "performance.ChunkTrackerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

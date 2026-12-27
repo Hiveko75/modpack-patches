@@ -1,8 +1,9 @@
 # Modpack Patches
 
-The [26.4.1 performance module](PERFORMANCE-26.4.1.md) is on in the 26.4 file, and its [26.3 port](PERFORMANCE-26.3.md)
-in the 26.3 file; `performance.enabled=false` in `config/modpack-patches.properties` switches it off. Its hooks stay
-off when Frame Trials is installed. The files for 26.2 and older do not have it.
+The [26.4.1 performance module](PERFORMANCE-26.4.1.md) is on in the 26.4 file, its [26.3 port](PERFORMANCE-26.3.md) in
+the 26.3 file, and the files for [26.2 and older](PERFORMANCE-26.2-and-older.md) have those of its changes that fit
+their mods. `performance.enabled=false` in `config/modpack-patches.properties` switches it off. Its hooks stay off when
+Frame Trials is installed.
 
 This mod was called Vanilla Finest Fixes (id `vanilla-finest-fixes`) until 24 December 2026. It takes over the old
 settings on the first start, and Fabric Loader leaves the old jar out when both are in the mods folder.

@@ -2,6 +2,15 @@
 
 ## 1.1.0
 
+- **Performance changes for 26.2, 26.1.2, 1.21.11 and 1.21.1** (27 Dec, afternoon; read and checked against each
+  pack's files, not tried in the game). Each file gets those changes of the 26.4.1 module whose hooked code is the same
+  in that pack's mods: Sodium's native buffer cleanup and chunk readiness shortcut in all four; Touch'n Motion's
+  render-state lookup from 1.21.11 on; the campfire smoke filter and the class preload in 26.2 and 26.1.2; the camera
+  section grid and the Better Block Entities slot scans in 26.2. The packet skylight change is in 26.2 and 26.1.2 too,
+  but beside ScalableLux, which those packs have, it finds nothing to do. Not in these files: the two drain fixes and
+  the Iris guard (Sodium before 0.9.3 has no buffer arena) and the pipeline and FXAA preloads (the older game versions
+  compile pipelines another way; that would be new code). Same switches. The table is in
+  [PERFORMANCE-26.2-and-older.md](PERFORMANCE-26.2-and-older.md).
 - **Performance module for 26.3** (27 Dec, afternoon; read and checked against the 26.3 pack's files, not tried in the
   game). The 26.3 file has the changes of the 26.4.1 module, each bound to the mod versions and class files of the 26.3
   pack (Sodium 0.9.3-beta.1, Iris 1.11.7, Better Block Entities 1.5.1, LambDynamicLights 4.13.1, Touch'n Motion 1.0.5,

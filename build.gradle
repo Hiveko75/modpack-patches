@@ -40,7 +40,7 @@ dependencies {
     compileOnly(v.elytratrails)
     // Enchanted's Sodium Options, for its tooltip module (eso= line); not bundled.
     if (v.getProperty('eso')) compileOnly(v.getProperty('eso'))
-    // Only the 26.4 source set has typed Sodium hooks. Never ship Sodium inside the patch JAR.
+    // Only the 26.4 and 26.3 source sets have typed Sodium hooks. Never ship Sodium inside the patch JAR.
     if (v.getProperty('sodium')) compileOnly(v.getProperty('sodium'))
 }
 
