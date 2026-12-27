@@ -1,5 +1,8 @@
 # Modpack Patches
 
+The [26.4.1 performance module](PERFORMANCE-26.4.1.md) is available for private review.
+Its new hooks require an explicit opt-in and stay off when Frame Trials is installed.
+
 This mod was called Vanilla Finest Fixes (id `vanilla-finest-fixes`) until 24 December 2026. It takes over the old
 settings on the first start, and Fabric Loader leaves the old jar out when both are in the mods folder.
 
