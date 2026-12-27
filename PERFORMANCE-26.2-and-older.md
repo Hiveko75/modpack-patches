@@ -74,4 +74,4 @@ Bound to:
   Entities 1.4.0: rewritten, a second run refuses, ASM's verifier passes.
 - Other mods on the hooked classes: Fancy World Animations and ModernFix add code at the end of the chunk packet method,
   ScalableLux as described, Tweakeroo hooks other methods of `SectionUpdateTracker`, Not Enough Animations and Horseman
-  add fields of their own to the render state. None redirects a hooked call.
+  have mixins on the render state that inject into no method. None redirects a hooked call.
