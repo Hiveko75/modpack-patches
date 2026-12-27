@@ -92,7 +92,7 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "io/github/hiveko/presentationtweaks/Overlaps.class",
                 "E533CE00C707D799FD8A3696E18B3C695548357A1068499A20F116AF369C8DB0",
                 "io/github/hiveko/presentationtweaks/skyfade/SkyFade.class",
-                "942D884764AF7AC8DD41FBA9039B5622654BB78D00FF81E81BFAC3C4AA31C0DE",
+                "E8F22BECE67B4CC713C76B16C2FC4EC00521D1E4AF79F6B4F873D4500EA00715",
                 "io/github/hiveko/presentationtweaks/skyfade/SkyFadeMixinPlugin.class",
                 "3EFE0ED0A64AB13B489FF2DF7A6E08FC8A04730D47656F435190E1C3F7A8AD22",
                 "io/github/hiveko/presentationtweaks/skyfade/SodiumCheck.class",
@@ -112,13 +112,13 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "7F586DE5FD970805027ED637393F8ECC7D0C9A9C8CEC735FBC73332164835DBC")
                 && matches("presentation-tweaks", "1.0.0+mc26.4",
                 "io/github/hiveko/presentationtweaks/Tweaks.class",
-                "CE24E461DCCD5B90EA54EBD780A1DD44AAEE92810BB6BD38355BB86B5EE4D89C",
+                "118FF5FE7E9F08A05A8D77605744CBD752C9E9549318504D25EE7A652EB1412A",
                 "io/github/hiveko/presentationtweaks/fxaa/Fxaa.class",
                 "B3E73BA75CC6280F45300BE47A5529A89E85DD7D3F9739FC6B8AB20278074C6E",
                 "io/github/hiveko/presentationtweaks/fxaa/FxaaPostEffect.class",
                 "7A145BCB7EE7C3C2903BCEC9B059555A4A9448478526A237FAB089D7A1E95B7F",
                 "io/github/hiveko/presentationtweaks/fxaa/ShaderPacks.class",
-                "A605078DDBE8C8147FB9E9C2AA52E08881D5501D04B49D6C8A50CB339DE0BD99");
+                "ABD55AF78322D38C304C389981CB69F419AE7B0B6E8D49776B831ABAA4AA2CC7");
         camera = game && camera && matches("minecraft", "26.4.1",
                 "net/minecraft/client/SectionUpdateTracker.class",
                 "E39F4D07E88E51C4971A5D47895D24614D8F8B460F79CBD1CEE8D699184FAA1B",
