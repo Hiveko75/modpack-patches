@@ -45,7 +45,7 @@ public final class PerformancePlugin extends MixinPlugin {
         }
         var game = loader.getModContainer("minecraft").orElse(null);
         if (game == null || !"26.4.1".equals(game.getMetadata().getVersion().getFriendlyString())) return;
-        if (!Boolean.parseBoolean(FixesSettings.get("performance.enabled", "false").trim())) return;
+        if (!Boolean.parseBoolean(FixesSettings.get("performance.enabled", "true").trim())) return;
 
         PerformanceOptions plan = PerformanceOptions.ACTIVE;
         boolean slots = flag("bbeSlots", true) && matches("betterblockentities", "1.5.1+mc26.4",

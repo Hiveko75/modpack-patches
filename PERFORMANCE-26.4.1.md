@@ -1,13 +1,13 @@
 # Performance patches for Minecraft 26.4.1
 
-These are client-side ports of gameplay changes exercised in the private Frame Trials series through run 172. The combined source still needs a build and in-game validation. The master switch defaults to off. This preserves current pack behavior while the changes are reviewed. The separate Contrails 1.6.12 compatibility update uses the existing Contrails module settings.
+These are client-side ports of gameplay changes exercised in the private Frame Trials series through run 172. The combined source still needs a build and in-game validation. The master switch is on unless the settings file says otherwise (since 27 December 2026; it was off before, while the changes were reviewed). The separate Contrails 1.6.12 compatibility update uses the existing Contrails module settings.
 
 ## Activation
 
-Use the 26.4 build of Modpack Patches on Minecraft 26.4.1. Merge the desired keys into `config/modpack-patches.properties` with the game closed, preserving unrelated keys. Restart after changes. To enable all 15 core optimizations on matching builds, set only this key.
+Use the 26.4 build of Modpack Patches on Minecraft 26.4.1. All 15 core optimizations are on with matching builds; no file is needed. To change something, merge the desired keys into `config/modpack-patches.properties` with the game closed, preserving unrelated keys. Restart after changes. To switch all 15 off, set only this key.
 
 ```properties
-performance.enabled=true
+performance.enabled=false
 ```
 
 The new performance mixins stay off when Fabric sees `vf_frame_trials`, even if the master switch is on. This prevents double application during a transition. Existing Modpack Patches features remain available. Disable the standalone Frame Trials JAR in the test instance before validating this port. Keep any ETF trial configuration used by a separate local ETF build.
