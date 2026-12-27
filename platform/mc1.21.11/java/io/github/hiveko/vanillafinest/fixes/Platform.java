@@ -14,6 +14,11 @@ import net.minecraft.resources.Identifier;
 public final class Platform {
     private Platform() {}
 
+    /** Shader particles module: lets Atmosphere Tweaks ask its lists (26.x only). */
+    static void linkShaderParticles() {
+        // no shader particles module in this version
+    }
+
     /** Unbound key in the category "key.category.<namespace>.<path>". */
     public static KeyMapping registerKey(String name, String namespace, String path) {
         return KeyBindingHelper.registerKeyBinding(new KeyMapping(name, InputConstants.UNKNOWN.getValue(),

@@ -6,7 +6,5 @@
   "better-clouds-toggle.message.off": "KAPALI",
   "better-clouds-toggle.message.failed": "Better Clouds değiştirilemedi (günlüğe bakın)",
   "subtitles.entity.baby_chicken.hurt": "Civciv hasar aldı",
-  "vf-fixes.skinshuffle.keybind_id.info": "Hızlı değiştirme tuşu, görünümün listedeki yerine göre belirlenir: ilk dokuz görünüm 1'den 9'a kadar tuşları alır.",
-  "key.modpack-patches.next_music_track": "Sonraki müzik parçası",
-  "key.category.modpack-patches.music": "Müzik"
+  "vf-fixes.skinshuffle.keybind_id.info": "Hızlı değiştirme tuşu, görünümün listedeki yerine göre belirlenir: ilk dokuz görünüm 1'den 9'a kadar tuşları alır."
 }

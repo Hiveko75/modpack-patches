@@ -2,6 +2,17 @@
 
 ## 1.1.0
 
+- **Shader particle lists work for Atmosphere Tweaks** (26.1.2 to 26.4; 27 Dec, not tried in the game). The mod draws
+  its haze and rain rings itself, so the lists found nothing to leave out once it replaced the resource pack. It now
+  asks this module on every tick, with the resource pack's particle names: with any shader pack its haze is left out,
+  with Eclipse, Bliss and plain Complementary Unbound its rain rings too. The settings are unchanged. Needs the
+  Atmosphere Tweaks file of 27 December (second build) or newer.
+- **Flight warm-up on** (27 Dec, not tried in the game): `flight.preload` loads all its class groups before a world
+  opens unless the settings file says otherwise; `flight.preload=none` switches it off. Until now it was off unless
+  set. What it adds to the start-up time has not been measured; the log line "Flight preload ... resolved" gives it.
+  `flight.etf_directories` stays off.
+- **"Next music track" key moved to Convenience Tweaks** (27 Dec). It is no longer in this mod; in the Vanilla Finest
+  packs it never ran, because they have Simple Music Control.
 - **Performance module (26.4.1).** Fifteen changes that save work in Sodium, Iris, Better
   Block Entities, LambDynamicLights, Touch'n Motion and the game itself: nine hooks, a guard for Iris' draw batches and
   five preloads. They are on; `performance.enabled=false` in `config/modpack-patches.properties` switches all of them
@@ -12,7 +23,7 @@
 - **Elytra Contrails 1.6.12 (26.4 and 26.3) and 1.6.91 (26.2).** The Contrails modules accept the new versions. Their
   hooks were compared with the new files: every one finds its place. In 1.6.91 one calculation in the trail manager
   changed and the trail system got a thread check; the hooks around them are untouched. (27 Dec, not tried in the game.)
-- **Warm-up lists for the mod versions the packs have now** (the opt-in `flight.preload`): AsyncParticles 26.4.5.1,
+- **Warm-up lists for the mod versions the packs have now** (`flight.preload`): AsyncParticles 26.4.5.1,
   26.3.5.1, 26.2.5.1 and 26.1.5.1, Entity Model Features 3.3.16, Entity Texture Features 7.2.11, Fancy World Animations
   1.3.19 and 1.3.15, EMF Compat: Core 2.4.0 and Presence Footsteps 1.12.4 on 1.21.11. Every class these lists name exists
   in those versions. (27 Dec.)

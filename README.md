@@ -35,8 +35,7 @@ part of the mod's version (`1.6.10` for `1.6.10-26.3`):
   new version and added to the list.
 - Modules that only read a mod's settings by name accept the same minor version: the Iris
   transparency restore (for example Iris 1.11.x) and Better Clouds (for example 1.15.x).
-- ImageIO, Button focus and Next music track aren't tied to a mod and are always on (Button focus and Next
-  music track need Fabric API).
+- ImageIO and Button focus aren't tied to a mod and are always on (Button focus needs Fabric API).
 
 | Minecraft | Iris | glint fix | Better Clouds | Voxy | Elytra Contrails | Touch'n Motion | Atmospherics | Ench. Sodium Options | Head Browser | Cull Leaves |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -247,18 +246,6 @@ mods' settings screens. Moving the focus with Tab and the arrow keys works as be
 
 This module uses Fabric API's screen events and stays off when Button Fix is installed.
 
-## Next music track module (always on, needs Fabric API)
-
-Adds the key binding "Next music track" (category "Music", unbound by default). Pressed while playing, it
-stops the background music and starts a new track at once. The game picks the track from the music that
-fits the moment (biome, dimension, creative mode), the same way it picks the next track by itself, so
-resource packs that change the music lists or their weights (for example Fair Melodies) apply as usual.
-On 1.21.11 and newer the game's own "Now playing" notice shows the new track when it is switched on
-in the options (1.21.1 has no such notice). The key works like every other key binding, so not while a
-screen is open (pause menu, title screen).
-
-The key stays off when Simple Music Control is installed because that mod provides its own key.
-
 ## LambDynamicLights module (needs LambDynamicLights, Iris and Fabric API)
 
 While an Iris shader pack is in use, LambDynamicLights' **First-Person** light source is switched off, and it is
@@ -303,6 +290,15 @@ four are left out (`vf_atmosphere:nether_haze`, `vf_atmosphere:end_haze`, `vf_at
   `!Mellow=vf_atmosphere:nether_haze;Eclipse=vf_atmosphere:end_haze`: the text before the `=` is looked for in the
   shader pack's name, `&` joins several texts that must all be there, and `!` means the text must not be there.
   The file is read again when it changes.
+
+**Atmosphere Tweaks** (the mod that took over from the resource pack on 27 December 2026) draws its haze and rain
+rings itself, so they are no particles the game adds. It asks this module on every tick instead (its class
+`api.Parts`, from its file of 27 December on), with the resource pack's particle names, so the same lists and the
+same settings apply: with any shader pack its Nether, End and Overworld haze are left out, and with Eclipse, Bliss
+and Complementary Unbound without Euphoria Patches its rain rings as well. It draws them where Polytone drew its GPU
+particles, at the end of the game's main stage, which is why the lists for "not seen with a shader pack" are used;
+whether they would be seen there with a shader pack has not been tried in the game. `vf_atmosphere:overworld_haze`
+stands for its Overworld haze and mist together, `vf_atmosphere:rain_ring` for its rain rings.
 
 Iris' shader pack state is read by name twice a second (`IrisApi.isShaderPackInUse()`); nothing is compiled against
 Iris, and if the state cannot be reached the module turns itself off with a line in the log. Not in the 1.21.11 and
@@ -506,12 +502,12 @@ range, which is raised too (only those versions, `sodium.weather`). 1.21.1 has n
 
 | File | Minecraft | Modules |
 |---|---|---|
-| `modpack-patches-*+mc26.4.jar` | 26.4 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather, Atmospherics mist lock (the 26.3 modules without Atmospherics' transparency pipelines and Skyboxify) |
-| `modpack-patches-*+mc26.3.jar` | 26.3 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, Atmospherics, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather, Sodium quad getter names |
-| `modpack-patches-*+mc26.2.jar` | 26.2 | Iris, Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather |
-| `modpack-patches-*+mc26.1.2.jar` | 26.1.2 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather |
-| `modpack-patches-*+mc1.21.11.jar` | 1.21.11 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights, Enchanted's Sodium Options, Head Browser, Skin Shuffle, Weather |
-| `modpack-patches-*+mc1.21.1.jar` | 1.21, 1.21.1 | Iris, Better Clouds, Elytra Contrails (player trails), Touch'n Motion, Not Enough Animations, ImageIO, Button focus, Next music track, LambDynamicLights |
+| `modpack-patches-*+mc26.4.jar` | 26.4 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather, Atmospherics mist lock (the 26.3 modules without Atmospherics' transparency pipelines and Skyboxify) |
+| `modpack-patches-*+mc26.3.jar` | 26.3 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, Atmospherics, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather, Sodium quad getter names |
+| `modpack-patches-*+mc26.2.jar` | 26.2 | Iris, Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather |
+| `modpack-patches-*+mc26.1.2.jar` | 26.1.2 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather |
+| `modpack-patches-*+mc1.21.11.jar` | 1.21.11 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights, Enchanted's Sodium Options, Head Browser, Skin Shuffle, Weather |
+| `modpack-patches-*+mc1.21.1.jar` | 1.21, 1.21.1 | Iris, Better Clouds, Elytra Contrails (player trails), Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights |
 
 The mod declares that it provides `better-clouds-toggle`, `iris-glint-fix`,
 `voxy-disabler-on-vulkan` and `particle-transparency-fix` (as far as that version contains them), so Fabric refuses to load it

@@ -4,7 +4,6 @@ import io.github.hiveko.vanillafinest.fixes.clouds.CloudsToggle;
 import io.github.hiveko.vanillafinest.fixes.gui.ButtonFocus;
 import io.github.hiveko.vanillafinest.fixes.imageio.ImageIOCache;
 import io.github.hiveko.vanillafinest.fixes.lights.ShaderHandLight;
-import io.github.hiveko.vanillafinest.fixes.music.NextTrackKey;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
@@ -33,15 +32,14 @@ import org.slf4j.LoggerFactory;
  *       reading textures through ImageIO no longer create a temp file per image on the render thread.</li>
  *   <li><b>Button focus</b> (gui/, always on, needs Fabric API): a button or slider clicked with the mouse
  *       no longer stays highlighted (MC-259387). Off when the mod Button Fix is installed.</li>
- *   <li><b>Next music track</b> (music/, always on, needs Fabric API): a key binding that skips to a new
- *       background music track. Off when Simple Music Control is installed.</li>
  *   <li><b>Voxy</b> (voxy/, 26.2 and 26.3): lets the game stay on Vulkan with Voxy installed and
  *       switches Voxy off for that session. Mixins only.</li>
  *   <li><b>LambDynamicLights</b> (lights/, needs Iris and Fabric API): its first-person light is switched
  *       off while a shader pack is in use and back on afterwards.</li>
  *   <li><b>Shader particles</b> (shaders/, 26.x, needs Iris): the particles listed in the settings (the Nether
- *       air haze of the Atmosphere pack) are not spawned while a shader pack is in use. Mixin
- *       only; it logs its own "module active" line when the first particle is spawned.</li>
+ *       air haze of the Atmosphere pack) are not spawned while a shader pack is in use, and Atmosphere Tweaks leaves
+ *       its own haze and rain rings out by the same lists. It logs its own "module active" line at the first
+ *       question.</li>
  * </ul>
  * Everything about translations (texts made translatable, the Hungarian packs) is in Modpack Translations.
  */
@@ -65,10 +63,9 @@ public class VanillaFinestFixes implements ClientModInitializer {
             LOGGER.info("Button focus module off: Button Fix is installed and does the same");
         }
 
-        if (NextTrackKey.init()) {
-            LOGGER.info("Next music track module active (key binding \"Next music track\")");
-        } else if (loader.isModLoaded("simple_music_control")) {
-            LOGGER.info("Next music track module off: Simple Music Control is installed and has its own key");
+        // Atmosphere Tweaks draws its haze and rain rings itself; it asks the shader particle rules about them.
+        if (loader.isModLoaded("atmosphere-tweaks") && loader.isModLoaded("iris") && ModuleCheck.matches("iris")) {
+            Platform.linkShaderParticles();
         }
 
         if (check("Iris", "iris")) {

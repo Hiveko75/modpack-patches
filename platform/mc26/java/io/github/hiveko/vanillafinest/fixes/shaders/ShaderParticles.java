@@ -17,7 +17,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Particles that are not spawned while an Iris shader pack is in use (Minecraft 26.x).
  *
- * <p>Made for the haze of the Atmosphere resource pack (Polytone GPU particles). Without the Polytone
+ * <p>Made for the haze of the Atmosphere resource pack (Polytone GPU particles); the mod Atmosphere Tweaks, which draws
+ * the same haze and rain rings itself, asks the same lists through {@link #linkAtmosphereTweaks}. Without the Polytone
  * GPU particles module (every version but 26.3, or another Polytone version) GPU particles are not seen with a shader
  * pack at all, so all of the haze is left out ({@value #DEFAULT_IDS}). Where that module draws them after the shader
  * pack, the general list is empty and the per-pack rules decide ({@value #DEFAULT_BY_PACK_WITH_GPU_FIX}): the Nether
@@ -114,6 +115,40 @@ public final class ShaderParticles {
     private static boolean packNameLooked;
 
     private ShaderParticles() {}
+
+    /** Atmosphere Tweaks asks about its parts by the names of the resource pack's particles, which have this namespace. */
+    private static final String PACK_NAMESPACE = "vf_atmosphere:";
+
+    /**
+     * True while this particle id is on the lists right now. For things that are not particles of the game: Atmosphere
+     * Tweaks draws its haze and rain rings itself, so they never pass {@link #hidden}.
+     */
+    public static boolean hiddenId(String id) {
+        if (disabled || id == null) return false;
+        long now = System.nanoTime();
+        if (!checkedOnce || now - checkedAt >= CHECK_NANOS) check(now);
+        return hiding && ids.contains(id);
+    }
+
+    /**
+     * Hands the lists to Atmosphere Tweaks, which asks on every tick whether its Nether haze, End haze, Overworld haze
+     * or rain rings are to be left out (its class api.Parts, reached by name; nothing is compiled against it). The
+     * ids are the resource pack's ({@code vf_atmosphere:nether_haze} and so on), so the settings need no change.
+     * It draws them at the end of the game's main stage, where Polytone drew its GPU particles, so the lists for
+     * "not seen with a shader pack" apply. Called once at start-up.
+     */
+    public static void linkAtmosphereTweaks() {
+        try {
+            Class<?> parts = Class.forName("io.github.hiveko.atmospheretweaks.api.Parts", true, ShaderParticles.class.getClassLoader());
+            java.util.function.Predicate<String> leftOut = part -> hiddenId(PACK_NAMESPACE + part);
+            parts.getMethod("leftOutWhen", java.util.function.Predicate.class).invoke(null, leftOut);
+            LOGGER.info("Shader particles module: Atmosphere Tweaks leaves its haze and rain rings out by these lists");
+        } catch (ClassNotFoundException e) {
+            LOGGER.info("Shader particles module: this Atmosphere Tweaks file cannot be asked to leave parts out (older than 27 Dec 2026)");
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            LOGGER.warn("Shader particles module: could not reach Atmosphere Tweaks ({})", e.toString());
+        }
+    }
 
     /** True when this particle is to be left out right now. */
     public static boolean hidden(ParticleOptions particle) {
