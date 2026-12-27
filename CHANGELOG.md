@@ -2,6 +2,21 @@
 
 ## 1.1.0
 
+- **Performance module, after Codex's review of the ports** (27 Dec, evening; read and checked against the packs'
+  files, not tried in the game, not built).
+  - `performance.nativeBuffer` (all six files, on by default): a switch of its own under `performance.sodium` for the
+    native buffer change, so that change can be compared alone. Off, 17 of the 18 mixins of 26.3 and 26.4 stay.
+  - 26.2: two preload pilots, **off unless switched on**. `performance.terrainPipelines=true` compiles Sodium's three
+    terrain pipelines after a resource load, through the device's `precompilePipeline`; on Vulkan with CBBG it compiles
+    the float variant CBBG would swap in, and only that one. `performance.fxaaPreload=true` loads Presentation Tweaks'
+    FXAA post chain at the menu, which on 26.2 also compiles its pipeline. Both are bound to the 26.2 pack's exact
+    files and are there to be measured.
+  - 26.2 and 26.1.2: the two sky light hooks are left out while ScalableLux is installed, where they had nothing to do.
+  - 26.3: the page said Atmospherics' haze was an ordinary particle layer. It has a pipeline of its own, and
+    AsyncParticles' GPU route compiles a separate copy of it. Corrected; no preload was added, a trace comes first.
+  - 26.1.2 and 1.21.x get no terrain or FXAA preload: their Sodium keeps terrain shaders per renderer, and their post
+    chain loader does not compile the pipeline.
+  Pages: [26.2 and older](PERFORMANCE-26.2-and-older.md), [26.3](PERFORMANCE-26.3.md).
 - **Performance changes for 26.2, 26.1.2, 1.21.11 and 1.21.1** (27 Dec, afternoon; read and checked against each
   pack's files, not tried in the game). Each file gets those changes of the 26.4.1 module whose hooked code is the same
   in that pack's mods: Sodium's native buffer cleanup and chunk readiness shortcut in all four; Touch'n Motion's

@@ -136,7 +136,8 @@ public final class PerformancePlugin extends MixinPlugin {
                     "263596654D95FD8692FD94DFDD547A32EF953C657B63E8D5B2AD3C62342B5ABD");
 
         add(slots, "ShelfSlotsMixin", "CampfireSlotsMixin");
-        add(sodium, "NativeBufferMixin");
+        // A switch of its own under the Sodium one, so this change can be compared alone: off, everything else stays.
+        add(sodium && flag("nativeBuffer", true), "NativeBufferMixin");
         add(touch, "LivingStateMixin", "DrawnEntitiesMixin");
         add(skylight, "PacketLightMixin", "SkyLightMixin");
         add(readiness, "ChunkTrackerMixin");

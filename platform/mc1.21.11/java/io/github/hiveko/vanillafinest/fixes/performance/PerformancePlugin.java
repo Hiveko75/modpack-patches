@@ -55,7 +55,8 @@ public final class PerformancePlugin extends MixinPlugin {
                     "strm/touchnmotion/mixin/modern/StateEntityMixin.class",
                     "1B6F7C16EBEF753EB0F6FEF8B3B0B25BA58B8AC3AE0A10D274EF30F42ECEB859");
 
-        add(sodium, "NativeBufferMixin");
+        // A switch of its own under the Sodium one, so this change can be compared alone: off, everything else stays.
+        add(sodium && flag("nativeBuffer", true), "NativeBufferMixin");
         add(readiness, "ChunkTrackerMixin");
         add(touch, "LivingStateMixin", "DrawnEntitiesMixin");
         LOG.info("1.21.11 performance mixins selected {}", selected);

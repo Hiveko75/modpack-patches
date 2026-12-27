@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  * 26.2 client config only: those performance patches of the newer game versions whose hooked code is the same
  * here, bound to the 26.2 pack's own mod versions and class files. Delegate the existing Modpack Patches modules
  * unchanged. Not in this version: the two Sodium drain fixes and the Iris batch guard (Sodium 0.9.1 has no buffer
- * arena), and the pipeline preloads.
+ * arena). The terrain and FXAA preloads are pilots here, off unless their switch is set (PerformanceOptions).
  */
 public final class PerformancePlugin extends MixinPlugin {
     private static final Logger LOG = LoggerFactory.getLogger("Modpack Patches");
@@ -94,7 +94,11 @@ public final class PerformancePlugin extends MixinPlugin {
                 && matches("minecraft", "26.2",
                     "net/minecraft/client/renderer/entity/state/LivingEntityRenderState.class",
                     "4FFDDE1A9B918A0A7FCB3F4951A82789CBF1AB1AEF297D9D49917A80DE7FFD96");
-        boolean skylight = flag("skylight", true)
+        // ScalableLux replaces the light engine: it leaves a chunk's sky light sources empty and skips the scan
+        // this change shortens. Beside it the two hooks would only sit on the same methods and do nothing.
+        boolean lux = loader.isModLoaded("scalablelux");
+        if (lux && flag("skylight", true)) LOG.info("Sky light change left out: ScalableLux replaces that scan");
+        boolean skylight = !lux && flag("skylight", true)
                 && matches("minecraft", "26.2",
                     "net/minecraft/world/level/lighting/ChunkSkyLightSources.class",
                     "864A79485E08CF347286F81CF12A05FDF9F64A579AFE140E7CD854CFECC37229",
@@ -110,7 +114,8 @@ public final class PerformancePlugin extends MixinPlugin {
                     "263596654D95FD8692FD94DFDD547A32EF953C657B63E8D5B2AD3C62342B5ABD");
 
         add(slots, "ShelfSlotsMixin", "CampfireSlotsMixin");
-        add(sodium, "NativeBufferMixin");
+        // A switch of its own under the Sodium one, so this change can be compared alone: off, everything else stays.
+        add(sodium && flag("nativeBuffer", true), "NativeBufferMixin");
         add(touch, "LivingStateMixin", "DrawnEntitiesMixin");
         add(skylight, "PacketLightMixin", "SkyLightMixin");
         add(readiness, "ChunkTrackerMixin");

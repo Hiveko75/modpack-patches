@@ -48,7 +48,8 @@ public final class PerformancePlugin extends MixinPlugin {
                     CHUNK + "map/ChunkStatus.class",
                     "8B887035B80BFA4D046B24630A6CD6805255E5D591D35E66AF10F89EBA6122C7");
 
-        add(sodium, "NativeBufferMixin");
+        // A switch of its own under the Sodium one, so this change can be compared alone: off, everything else stays.
+        add(sodium && flag("nativeBuffer", true), "NativeBufferMixin");
         add(readiness, "ChunkTrackerMixin");
         LOG.info("1.21.1 performance mixins selected {}", selected);
     }

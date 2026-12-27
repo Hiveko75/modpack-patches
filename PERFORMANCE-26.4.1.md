@@ -21,6 +21,7 @@ Each key below starts with `performance.` and defaults to true once the master s
 | Key suffix | Scope and behavior |
 |---|---|
 | `sodium` | On successful explicit free, retire the exact phantom key that Sodium registered for that native buffer. Preserve its leak handling. Also gates the two drain fixes and the Iris guard. |
+| `nativeBuffer` | Under `sodium`: gates only the native buffer change, after the same checks. Off: 17 of the 18 mixins stay and nothing else changes, for comparing that one change alone. In all six files. |
 | `readiness` | Short-circuit Sodium's block and light readiness scan when the result cannot change. Retain the original ready and unready branches. |
 | `touch` | Store the entity on its own living render state for Touch ’n Motion. A shallow copy fails the identity check. Non-state callers use the original map. |
 | `skylight` | Skip known clear air-to-air edge tests during client chunk packet initialization. Keep the original occlusion test otherwise. |

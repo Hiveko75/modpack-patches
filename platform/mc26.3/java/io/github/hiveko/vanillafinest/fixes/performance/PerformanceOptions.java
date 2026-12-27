@@ -16,7 +16,8 @@ import org.slf4j.LoggerFactory;
  *
  * <p>26.3 has three preloads: flight classes, Sodium's terrain pipelines and the FXAA post chain. Sky Fade has no
  * pipelines of its own here (Presentation Tweaks rewrites the terrain shader itself, so the terrain preload covers it),
- * and Atmospherics for 26.3 has no air haze renderer with a pipeline of its own.
+ * and the 26.4.1 air haze hook has no class to hold on to here. Atmospherics for 26.3 does have a haze pipeline, built
+ * when its mist particle class loads; nothing is preloaded for it until its first draw has been traced.
  */
 public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean floatPass,
         boolean fxaaPreload, boolean cameraSections) {
