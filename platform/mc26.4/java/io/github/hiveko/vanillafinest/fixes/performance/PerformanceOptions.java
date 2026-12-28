@@ -110,7 +110,11 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "E77716D45CDF1815BCA919F034F8B64DAD04862557C854539D4ADED3D2CBD0B6",
                 "net/minecraft/client/renderer/ShaderManager.class",
                 "7F586DE5FD970805027ED637393F8ECC7D0C9A9C8CEC735FBC73332164835DBC")
-                && matches("presentation-tweaks", "1.0.0+mc26.4",
+                // Two builds of Presentation Tweaks 1.0.0 are accepted: the released one, and the experimental bloom
+                // test build (presentation-tweaks, branch experimental/bloom, commit 82d52dd, 28 December 2026). Of
+                // the four classes only Tweaks and FxaaPostEffect differ. With bloom off that build runs the same
+                // FXAA chain as the released one; with bloom on it runs its own chain, which is not preloaded.
+                && matchesEither("presentation-tweaks", "1.0.0+mc26.4", new String[] {
                 "io/github/hiveko/presentationtweaks/Tweaks.class",
                 "118FF5FE7E9F08A05A8D77605744CBD752C9E9549318504D25EE7A652EB1412A",
                 "io/github/hiveko/presentationtweaks/fxaa/Fxaa.class",
@@ -118,7 +122,15 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "io/github/hiveko/presentationtweaks/fxaa/FxaaPostEffect.class",
                 "7A145BCB7EE7C3C2903BCEC9B059555A4A9448478526A237FAB089D7A1E95B7F",
                 "io/github/hiveko/presentationtweaks/fxaa/ShaderPacks.class",
-                "ABD55AF78322D38C304C389981CB69F419AE7B0B6E8D49776B831ABAA4AA2CC7");
+                "ABD55AF78322D38C304C389981CB69F419AE7B0B6E8D49776B831ABAA4AA2CC7" }, new String[] {
+                "io/github/hiveko/presentationtweaks/Tweaks.class",
+                "D3E6BE301B3F664E665A30776A27E0997C57605ECB727B34F81B4E2B69F836DA",
+                "io/github/hiveko/presentationtweaks/fxaa/Fxaa.class",
+                "B3E73BA75CC6280F45300BE47A5529A89E85DD7D3F9739FC6B8AB20278074C6E",
+                "io/github/hiveko/presentationtweaks/fxaa/FxaaPostEffect.class",
+                "A56BB386905F7A0D9EA43675755029A9BCDE5A3AB66A53C87CE11099F32D415B",
+                "io/github/hiveko/presentationtweaks/fxaa/ShaderPacks.class",
+                "ABD55AF78322D38C304C389981CB69F419AE7B0B6E8D49776B831ABAA4AA2CC7" });
         camera = game && camera && matches("minecraft", "26.4.1",
                 "net/minecraft/client/SectionUpdateTracker.class",
                 "E39F4D07E88E51C4971A5D47895D24614D8F8B460F79CBD1CEE8D699184FAA1B",
@@ -131,6 +143,32 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
         terrain = sodium && terrain;
         return new PerformanceOptions(game && flight, terrain, fade, haze,
                 cbbg && (terrain || fade || haze), fxaa, camera);
+    }
+
+    /**
+     * As {@link #matches}, for a mod of which two builds with the same version are accepted. The second set is tried
+     * first and without a warning; if it does not fit, the first is checked the usual way.
+     */
+    static boolean matchesEither(String id, String expected, String[] released, String[] testBuild) {
+        var mod = FabricLoader.getInstance().getModContainer(id).orElse(null);
+        if (mod != null && expected.equals(mod.getMetadata().getVersion().getFriendlyString())) {
+            try {
+                var digest = MessageDigest.getInstance("SHA-256");
+                boolean fits = true;
+                for (int i = 0; fits && i < testBuild.length; i += 2) {
+                    var path = mod.findPath(testBuild[i]);
+                    fits = path.isPresent() && HexFormat.of().formatHex(digest.digest(
+                            Files.readAllBytes(path.get()))).equalsIgnoreCase(testBuild[i + 1]);
+                }
+                if (fits) {
+                    LOG.info("Recognised the test build of {} {}.", id, expected);
+                    return true;
+                }
+            } catch (IOException | NoSuchAlgorithmException | SecurityException e) {
+                // fall through to the usual check, which reports it
+            }
+        }
+        return matches(id, expected, released);
     }
 
     static boolean matches(String id, String expected, String... files) {
