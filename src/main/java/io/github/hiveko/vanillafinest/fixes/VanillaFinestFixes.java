@@ -30,7 +30,7 @@ import org.slf4j.LoggerFactory;
  *       2.6.8's AirHaze particles, which crash the game without them. Mixin only.</li>
  *   <li><b>ImageIO</b> (imageio/, always on): ImageIO's disk cache is turned off at start-up, so mods
  *       reading textures through ImageIO no longer create a temp file per image on the render thread.</li>
- *   <li><b>Button focus</b> (gui/, always on, needs Fabric API): a button or slider clicked with the mouse
+ *   <li><b>Button focus</b> (gui/, fallback without the Presentation Tweaks hook): a button or slider clicked with the mouse
  *       no longer stays highlighted (MC-259387). Off when the mod Button Fix is installed.</li>
  *   <li><b>Voxy</b> (voxy/, 26.2 and 26.3): lets the game stay on Vulkan with Voxy installed and
  *       switches Voxy off for that session. Mixins only.</li>
@@ -103,7 +103,7 @@ public class VanillaFinestFixes implements ClientModInitializer {
             LOGGER.info("Elytra Contrails module active");
         }
 
-        if (check("Touch'n Motion", "touch_n_motion")) {
+        if (!PatchOwners.motion() && check("Touch'n Motion", "touch_n_motion")) {
             LOGGER.info("Touch'n Motion module active");
         }
 

@@ -8,6 +8,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import io.github.hiveko.vanillafinest.fixes.ModuleCheck;
+import io.github.hiveko.vanillafinest.fixes.PatchOwners;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPassLayouts;
@@ -82,14 +83,19 @@ public final class ResourcePreload {
         return !(pack instanceof Optional<?> current) || current.isPresent();
     }
 
-    record FloatPass(Method convert, GpuFormat format) {
-        Subpass variant(Subpass pass) throws ReflectiveOperationException {
-            return (Subpass) convert.invoke(null, pass, format);
-        }
+    @FunctionalInterface
+    interface FloatPass {
+        boolean warm(RenderPipeline pipeline, Subpass base) throws ReflectiveOperationException;
     }
 
     private static FloatPass floatPass(Minecraft mc) {
         try {
+            if (PatchOwners.floatApi()) {
+                Method warm = Class.forName("com.qb20nh.cbbg.api.PipelineWarmUp")
+                        .getMethod("warm", RenderPipeline.class, Subpass.class);
+                return (pipeline, base) -> Boolean.TRUE.equals(warm.invoke(null, pipeline, base));
+            }
+            // Only the fingerprint-checked legacy fork reaches this branch.
             if (Boolean.TRUE.equals(Class.forName("com.qb20nh.cbbg.CbbgClient")
                     .getMethod("isEnabled").invoke(null))) {
                 // The menu framebuffer may still be 8-bit. Ask the same effective-mode
@@ -101,8 +107,12 @@ public final class ResourcePreload {
                 GpuFormat format = resolve.trySetAccessible() && resolve.invoke(null, configured) == mode.getField("b").get(null)
                         ? GpuFormat.RGBA16_FLOAT : mc.gameRenderer.mainRenderTarget().getColorTextureView().texture().getFormat();
                 if (format == GpuFormat.RGBA16_FLOAT || format == GpuFormat.RGBA32_FLOAT) {
-                    return new FloatPass(Class.forName("com.qb20nh.cbbg.render.g")
-                            .getMethod("a", Subpass.class, GpuFormat.class), format);
+                    Method convert = Class.forName("com.qb20nh.cbbg.render.g")
+                            .getMethod("a", Subpass.class, GpuFormat.class);
+                    return (pipeline, base) -> {
+                        Subpass pass = (Subpass) convert.invoke(null, base, format);
+                        return pass != null && RenderSystem.getCompiledPipelineNullable(pipeline, pass) != null;
+                    };
                 }
                 LOG.info("No CBBG float target at load. Main format {}", format);
             } else LOG.info("CBBG disabled");
@@ -110,6 +120,14 @@ public final class ResourcePreload {
             LOG.warn("CBBG pass unavailable", e);
         }
         return null;
+    }
+
+    /** Optional bridge for a newer Sky Fade paired with the old, verified CBBG fork. */
+    public static boolean warmLegacyFloat(RenderPipeline pipeline, Subpass base) throws ReflectiveOperationException {
+        if (!RenderSystem.isOnRenderThread() || PatchOwners.floatApi() || !PerformanceOptions.ACTIVE.floatPass())
+            return false;
+        FloatPass old = floatPass(Minecraft.getInstance());
+        return old != null && old.warm(pipeline, base);
     }
 
     private static boolean mistShader(Minecraft mc) {
@@ -142,8 +160,7 @@ public final class ResourcePreload {
         boolean variant = false;
         if (ready && floats != null) {
             try {
-                Subpass pass = floats.variant(base);
-                variant = pass != null && RenderSystem.getCompiledPipelineNullable(pipeline, pass) != null;
+                variant = floats.warm(pipeline, base);
             } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
                 LOG.warn("Additional float pass unavailable for " + name, e);
             }

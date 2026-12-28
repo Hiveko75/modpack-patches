@@ -32,7 +32,11 @@ final class FlightWarmUp {
     private static void preload(String groups) {
         long start = System.nanoTime();
         var classes = new java.util.ArrayList<String>();
-        FlightClasses.select(groups, ModuleCheck::matches, classes::add);
+        FlightClasses.select(groups, key -> switch (key) {
+            case "emf_compat_core.preload" -> !PatchOwners.core() && ModuleCheck.matches(key);
+            case "touch_n_motion" -> !PatchOwners.motion() && ModuleCheck.matches(key);
+            default -> ModuleCheck.matches(key);
+        }, classes::add);
         int loaded = 0;
         for (String name : classes) {
             try {

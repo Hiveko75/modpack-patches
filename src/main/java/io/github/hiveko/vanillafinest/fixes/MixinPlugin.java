@@ -54,6 +54,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if ("sodium.quadnames".equals(key) && !io.github.hiveko.vanillafinest.fixes.sodium.SodiumQuadNames.oldNamesOnly()) {
             return false; // this Sodium already has the new getter names (every 0.9.3 build reports "0.9.3")
         }
+        if ("touch_n_motion".equals(key) && PatchOwners.motion()) return false;
         return key == null || ModuleCheck.matches(key);
     }
 

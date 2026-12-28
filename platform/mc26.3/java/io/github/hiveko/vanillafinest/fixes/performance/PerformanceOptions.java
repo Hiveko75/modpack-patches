@@ -7,6 +7,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
 import io.github.hiveko.vanillafinest.fixes.FixesSettings;
+import io.github.hiveko.vanillafinest.fixes.PatchOwners;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -71,8 +72,10 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                     "18D5E3DA2D58D9AF72E34AA08FAE62961FEB5814777CF0F9F05F7EE1C2B655FE");
         }
         // Presentation Tweaks rewrites the terrain fragment shader and widens the first bind group, both without
-        // looking at any setting, so a pipeline compiled at load is the one a world compiles. Only this file was read.
-        if (sodium && FabricLoader.getInstance().isModLoaded("presentation-tweaks")) {
+        // looking at any setting. The declaration covers the base terrain programs. Presentation Tweaks
+        // separately prepares bloom variants for marked frames. Keep the hashes for older jars.
+        if (sodium && FabricLoader.getInstance().isModLoaded("presentation-tweaks")
+                && !PatchOwners.sharedTerrain()) {
             sodium = matches("presentation-tweaks", "1.0.0+mc26.3",
                     "io/github/hiveko/presentationtweaks/skyfade/ShaderPatch.class",
                     "C7093ED23F4E183BA9A23132BF9D8884C670321DF055F4CB7A37E2F874FA8B8E",
@@ -102,7 +105,8 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "84F3C215070C9BF4BF5C8CE3714A8C43B0AB1010293AF4AFCF2639D67AF85172",
                 "com/qb20nh/cbbg/render/k.class",
                 "65BFFFA54696384D8E325A1385176B9E032D410B638B7E2F0A1354C48593F260");
-        fxaa = game && fxaa && FabricLoader.getInstance().isModLoaded("presentation-tweaks")
+        fxaa = game && fxaa && !PatchOwners.presentation("mixin/fxaa/FxaaPreloadMixin")
+                && FabricLoader.getInstance().isModLoaded("presentation-tweaks")
                 && matches("minecraft", "26.3",
                 "net/minecraft/client/renderer/PostChain.class",
                 "7827EEF60356243AFCAEFAF3CAFD3CAF07663E76D8336440288F3C43B592937D",

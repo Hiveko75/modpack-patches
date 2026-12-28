@@ -7,6 +7,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
 import io.github.hiveko.vanillafinest.fixes.FixesSettings;
+import io.github.hiveko.vanillafinest.fixes.PatchOwners;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,8 +47,8 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "032BC606893B95AA0335EF5C34FC8D37547D1E405B419D28404D2E266F539305",
                 "com/mojang/blaze3d/pipeline/PipelineCache.class",
                 "949951894EC2926D64A4A567CADCE582116B33A9D16578277061D0E2EF65E0B8");
-        boolean cbbg = game && (terrain || fade || haze)
-                && FabricLoader.getInstance().isModLoaded("cbbg") && matches("cbbg", "1.5.0+mc26.4-fabric",
+        boolean cbbg = game && (terrain || fade || haze) && FabricLoader.getInstance().isModLoaded("cbbg")
+                && (PatchOwners.floatApi() || matches("cbbg", "1.5.0+mc26.4-fabric",
                 "com/qb20nh/cbbg/mixin/PipelineCacheMixin.class",
                 "1998BDC0C6DD38A394EA3255E317393A2519619B46B379B6CD4CBF830BAE3391",
                 "com/qb20nh/cbbg/render/g.class",
@@ -59,7 +60,7 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "com/qb20nh/cbbg/render/h.class",
                 "D1FF01EA3716515D04BA5314A78137F53601BD6B8FD65734E143605ED8E2CD34",
                 "com/qb20nh/cbbg/CbbgClient.class",
-                "52F6F8D378B2F69D87ABC69E169349E49007D5915DE55E78787325A3AA265AD1");
+                "52F6F8D378B2F69D87ABC69E169349E49007D5915DE55E78787325A3AA265AD1"));
         // This version of Atmospherics owns the layer. There is no public registration map.
         boolean ambient = game && haze
                 && FabricLoader.getInstance().isModLoaded("atmospherics") && matches("atmospherics", "2.6.9",
@@ -87,7 +88,10 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "0F16663D97DB3EB5D6F99F0A9F358C01792EAC16479F3CA8167D9942D5CAF6DD",
                 "net/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkMeshFormats.class",
                 "5356997C910505DAF002DC72D203EF7BB2DF487BA7035DBE2DD2F0818A278F8C");
-        fade = sodium && fade && FabricLoader.getInstance().isModLoaded("presentation-tweaks")
+        // Retain the checked legacy path only for old Presentation Tweaks jars.
+        boolean nativeFade = PatchOwners.presentation("skyfade/TerrainFadePreload");
+        boolean allowFloat = cbbg && (sodium && (terrain || fade) || haze);
+        fade = sodium && fade && !nativeFade && FabricLoader.getInstance().isModLoaded("presentation-tweaks")
                 && matches("presentation-tweaks", "1.0.0+mc26.4",
                 "io/github/hiveko/presentationtweaks/Overlaps.class",
                 "E533CE00C707D799FD8A3696E18B3C695548357A1068499A20F116AF369C8DB0",
@@ -101,7 +105,8 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "448EACB22B5EA79E590CA8E9D5A342E55AC3280F135D23EB9850BC26939433C9",
                 "io/github/hiveko/presentationtweaks/skyfade/mixin/TerrainPipelineMixin.class",
                 "C5EF62802FD437D731D712D650A447EBD49F4221075634408643EA05BD8E4897");
-        fxaa = game && fxaa && matches("minecraft", "26.4.1",
+        fxaa = game && fxaa && !PatchOwners.presentation("mixin/fxaa/FxaaPreloadMixin")
+                && matches("minecraft", "26.4.1",
                 "net/minecraft/client/renderer/PostChain.class",
                 "17C7A6B2DBA784A5A2620288CF7B4C495BA207155EE4CBC8A7DD7162162E87EB",
                 "net/minecraft/client/renderer/ShaderManager$Configs.class",
@@ -142,7 +147,7 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "4CEAF219202470EBACDF7AA1BB2F884E7EF5DC9B18A8B376AE46AF7B2F8048E5");
         terrain = sodium && terrain;
         return new PerformanceOptions(game && flight, terrain, fade, haze,
-                cbbg && (terrain || fade || haze), fxaa, camera);
+                allowFloat, fxaa, camera);
     }
 
     /**

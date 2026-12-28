@@ -1,5 +1,6 @@
 package io.github.hiveko.vanillafinest.fixes.gui;
 
+import io.github.hiveko.vanillafinest.fixes.PatchOwners;
 import io.github.hiveko.vanillafinest.fixes.Platform;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.ComponentPath;
@@ -9,7 +10,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 
 /**
- * Button focus (always on, every version): since 1.19.4 a button or slider clicked with the mouse keeps the
+ * Button focus (legacy fallback, every version): since 1.19.4 a button or slider clicked with the mouse keeps the
  * keyboard focus, so it stays drawn highlighted until something else takes the focus (MC-259387). After a
  * mouse click on a button, and after the mouse is released from a slider, the screen's focus is cleared, so
  * the widget looks normal again. Keyboard navigation (Tab, arrow keys) is not touched. This module
@@ -18,10 +19,11 @@ import net.minecraft.client.gui.screens.Screen;
 public final class ButtonFocus {
     private ButtonFocus() {}
 
-    /** Starts the module; false when Fabric API is missing or Button Fix itself is installed. */
+    /** Starts the module; fallback for packs without the Presentation Tweaks implementation. */
     public static boolean init() {
         FabricLoader loader = FabricLoader.getInstance();
-        if (loader.isModLoaded("buttonfix") || !loader.isModLoaded("fabric-api")) {
+        if (PatchOwners.presentation("gui/ButtonFocus")
+                || loader.isModLoaded("buttonfix") || !loader.isModLoaded("fabric-api")) {
             return false;
         }
         Platform.registerScreenMouseHooks();

@@ -4,6 +4,7 @@ import static io.github.hiveko.vanillafinest.fixes.performance.PerformanceOption
 import static io.github.hiveko.vanillafinest.fixes.performance.PerformanceOptions.flag;
 import io.github.hiveko.vanillafinest.fixes.FixesSettings;
 import io.github.hiveko.vanillafinest.fixes.MixinPlugin;
+import io.github.hiveko.vanillafinest.fixes.PatchOwners;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import net.fabricmc.loader.api.FabricLoader;
@@ -112,6 +113,7 @@ public final class PerformancePlugin extends MixinPlugin {
                     "B07F25E264D8B0A0F2C6B664909BE297EDAAD3F6E008D615189B301E374851CC")
                 && verifiedSmokeTick();
         boolean touch = flag("touch", true)
+                && !PatchOwners.motion()
                 && matches("touch_n_motion", "1.0.5+26.4",
                     "strm/touchnmotion/interaction/DrawnEntities.class",
                     "363A816E39A3B00DDBD74D70165C587B443E04A4A91715F87A1DA92D478E5867",

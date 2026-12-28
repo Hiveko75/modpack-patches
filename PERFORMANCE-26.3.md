@@ -11,6 +11,15 @@ while `vf_frame_trials` is installed.
 In the log: `26.3 performance mixins selected`, then `Applied performance patch` as the classes load, and for the
 preloads `Flight preload resolved`, `Warm FXAA` and `Warm terrain`.
 
+### Optional bloom support
+
+With updated Presentation Tweaks, that mod owns FXAA, bloom and their loading times.
+The 26.3 bridge in ResourcePreload only performs the existing checked CBBG lookup.
+It asks the game's cache for each base before requesting the 16-bit variant, using
+the current world view as a format reference. It requires the terrain and FXAA preload
+switches, an exact CBBG match and a 16-bit world view. A 32-bit world or missing bridge
+leaves those passes to first use. Neither case changes how the picture is drawn.
+
 ## The fifteen on 26.3
 
 | # | Key | 26.3 | Bound to | Difference from 26.4.1 |

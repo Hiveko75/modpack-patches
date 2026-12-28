@@ -37,7 +37,7 @@ part of the mod's version (`1.6.10` for `1.6.10-26.3`):
   new version and added to the list.
 - Modules that only read a mod's settings by name accept the same minor version: the Iris
   transparency restore (for example Iris 1.11.x) and Better Clouds (for example 1.15.x).
-- ImageIO and Button focus aren't tied to a mod and are always on (Button focus needs Fabric API).
+- ImageIO is always on. Button focus is a fallback for older versions of Presentation Tweaks.
 
 | Minecraft | Iris | glint fix | Better Clouds | Voxy | Elytra Contrails | Touch'n Motion | Atmospherics | Ench. Sodium Options | Head Browser | Cull Leaves |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -193,6 +193,10 @@ versions).
 
 ## Touch'n Motion module (needs Touch'n Motion)
 
+The updated 26.4 fork handles seated facing, state lookup and mount preloading. The packaged older
+versions keep their existing fixes. EMF Compat Core can independently take over its own pose preload.
+An installed owner takes precedence even if its optimization is switched off.
+
 Touch'n Motion 1.0.5 turns a seated player's head (riding a horse, in a minecart, leaning on a fence, in
 a cockpit) towards the camera's direction. With Leawind's Third Person the camera moves around the
 player freely, so the rider looked in the wrong direction, and it looked wrong with shoulder cameras
@@ -237,7 +241,9 @@ frame hitches (about 10% of the slow frames). Modpack Patches turns that cache o
 images through ImageIO, so it isn't tied to one mod; block textures are tiny, so memory use doesn't
 change noticeably.
 
-## Button focus module (always on, needs Fabric API)
+## Button focus fallback
+
+Presentation Tweaks handles this on all six versions. This copy runs only when its mouse hook is absent.
 
 Since Minecraft 1.19.4 a button or slider clicked with the mouse keeps the keyboard focus, so it stays
 drawn highlighted (white outline, or the resource pack's focused look) until another widget takes the

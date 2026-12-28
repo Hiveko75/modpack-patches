@@ -5,6 +5,8 @@ import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+import io.github.hiveko.vanillafinest.fixes.PreloadPolicy;
 import io.github.hiveko.vanillafinest.fixes.ModuleCheck;
 import java.util.List;
 import java.util.Optional;
@@ -93,7 +95,20 @@ public final class ResourcePreload {
         return null;
     }
 
-    static void warm(String name, RenderPipeline pipeline,
+    /**
+     * Optional 26.3 bridge for fixed 16-bit post passes. CBBG keys the variant on colour formats
+     * only. The caller supplies the existing world view, even when FXAA shows its own result.
+     * This constructs a descriptor only. Nothing binds, writes or retains the view.
+     */
+    public static boolean warmPost16(RenderPipeline pipeline, GpuTextureView view) {
+        if (!RenderSystem.isOnRenderThread() || pipeline == null || view == null
+                || view.texture().getFormat() != GpuFormat.RGBA16_FLOAT
+                || "false".equalsIgnoreCase(System.getProperty("cbbg.floatPipelineWarmUp"))
+                || !new PreloadPolicy().test("fxaaPreload") || !PerformanceOptions.ACTIVE.floatPass()) return false;
+        return warm("bloom", pipeline, List.of(new RenderPassDescriptor.Attachment<>(view, Optional.empty())));
+    }
+
+    static boolean warm(String name, RenderPipeline pipeline,
                      List<RenderPassDescriptor.Attachment<Optional<org.joml.Vector4fc>>> floats) {
         long start = System.nanoTime();
         // The lookup a draw makes: the current cache compiles on a miss and keeps the result.
@@ -112,6 +127,7 @@ public final class ResourcePreload {
         }
         LOG.info("Warm {} id={} key={} base={} float={} us={}", name, pipeline.getLocation(),
                 System.identityHashCode(pipeline), base != null, variant, (System.nanoTime() - start) / 1000);
+        return variant;
     }
 
     // Same non-initializing lookup as FlightWarmUp. Never preload generated lambda names.

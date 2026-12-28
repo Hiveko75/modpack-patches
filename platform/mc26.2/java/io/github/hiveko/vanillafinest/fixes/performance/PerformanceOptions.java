@@ -7,6 +7,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
 import io.github.hiveko.vanillafinest.fixes.FixesSettings;
+import io.github.hiveko.vanillafinest.fixes.PatchOwners;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -95,8 +96,9 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
         }
         // Presentation Tweaks rewrites the terrain fragment shader as the game hands it out and widens the first bind
         // group when Sodium's class loads, both without looking at any setting, so a pipeline compiled at load is the
-        // one a world compiles. Only this file was read.
-        if (sodium && FabricLoader.getInstance().isModLoaded("presentation-tweaks")) {
+        // one a world compiles. Use hashes for older jars without the shared-terrain declaration.
+        if (sodium && FabricLoader.getInstance().isModLoaded("presentation-tweaks")
+                && !PatchOwners.sharedTerrain()) {
             sodium = matches("presentation-tweaks", "1.0.0+mc26.2",
                     "io/github/hiveko/presentationtweaks/skyfade/ShaderPatch.class",
                     "C7093ED23F4E183BA9A23132BF9D8884C670321DF055F4CB7A37E2F874FA8B8E",

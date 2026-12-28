@@ -13,6 +13,7 @@
   "icon": "assets/modpack-patches/icon.png",
   "environment": "client",
   "entrypoints": {
+    "hiveko:preload_policy_v1": ["io.github.hiveko.vanillafinest.fixes.PreloadPolicy"],
     "client": ["io.github.hiveko.vanillafinest.fixes.VanillaFinestFixes"]
   },
   "mixins": [

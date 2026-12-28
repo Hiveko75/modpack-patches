@@ -34,7 +34,7 @@ Each key below starts with `performance.` and defaults to true once the master s
 | `skyFadePipelines` | Ask Presentation Tweaks for its six Sodium Sky Fade variants when improved fog and Sky Fade are active and no overlap is detected. |
 | `airHazePipeline` | Prepare the Atmospherics air haze pipeline outside worlds if enabled and its shader is present. |
 | `fxaaPreload` | Prepare the active Presentation Tweaks FXAA post chain outside worlds. Skip altered resources, cached chains and recovery. |
-| `terrainPipelines` | Prepare Sodium solid, cutout and translucent terrain pipelines with and without the mask, using the current format and fog settings. |
+| `terrainPipelines` | Prepare Sodium terrain with both mask settings. Presentation Tweaks also prepares the marked solid and cutout pipelines when bloom is active. The combined fade and bloom variants require both terrain and fade preparation. |
 | `flightClasses` | Resolve up to nine classes without initialization at the first resource load. Skip unavailable classes and unsupported Contrails versions. |
 
 The simplified Iris guard requires the Sodium group and matching Sodium and Iris classes. It works with either or both drain fixes disabled. Set `performance.irisBatchGuard=false` and restart to disable only the guard.
@@ -43,9 +43,18 @@ These are separate from pre-existing patches such as the Touch ’n Motion camer
 
 ## Preloads
 
-These five switches work independently. All five share one render-thread callback after resources load. With all five off the core omits this callback. The existing `flight.preload`, `flight.etf_directories` and Elytra Contrails warm-ups retain their own settings.
+The optional Fabric entrypoint hiveko:preload_policy_v1 is a Predicate of the feature name.
+It keeps the existing performance.enabled, performance.touch, performance.fxaaPreload and
+performance.skyFadePipelines choices and excludes Frame Trials. The separate flight.preload
+groups emf and motion still control the pose and mount classes. Each new owner skips only its
+own old fallback. The other flight groups and shader-pack particle rules are unchanged.
 
-Pipeline preparation requires Vulkan or OpenGL, Improved Transparency off and no active Iris shader pack. Unknown render state skips pipeline work. Terrain and Sky Fade require Sodium 0.9.4+mc26.4. Both can run independently. Sky Fade uses the underlying Sodium descriptors even if base terrain preparation is off. Sky Fade and FXAA target Presentation Tweaks 1.0.0+mc26.4. Air haze targets Atmospherics 2.6.9. With verified, enabled CBBG 1.5.0+mc26.4-fabric and a float target, only the requested terrain, Sky Fade and haze variants get a float lookup. The base lookups also work without CBBG.
+These five switches work independently. Presentation Tweaks with its own FXAA or Sky Fade preload
+handles that switch directly. The old guarded copies only cover previous jars. With all local work
+off, Patches omits its resource-load callback. The updated CBBG port supplies the dynamic float
+lookup. Older CBBG versions still need the exact checks below. The existing `flight.preload`, `flight.etf_directories` and Elytra Contrails warm-ups retain their own settings.
+
+Pipeline preparation requires Vulkan or OpenGL, Improved Transparency off and no active Iris shader pack. Unknown render state skips pipeline work. Terrain and Sky Fade require Sodium 0.9.4+mc26.4. Both can run independently. Sky Fade uses the underlying Sodium descriptors even if base terrain preparation is off. The fallback paths target Presentation Tweaks 1.0.0+mc26.4. Air haze targets Atmospherics 2.6.9. With verified, enabled CBBG 1.5.0+mc26.4-fabric and a float target, only the requested terrain, Sky Fade and haze variants get a float lookup. The base lookups also work without CBBG.
 
 These preloads can add startup or resource reload time. Check the log for `Flight preload resolved`, `Warm FXAA`, `Warm air haze`, `Warm terrain` and `Warm Sky Fade` where applicable. Verification of a cached result requires observing subsequent use.
 
