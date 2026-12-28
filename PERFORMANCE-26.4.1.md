@@ -4,7 +4,7 @@ These are client-side ports of gameplay changes exercised in the private Frame T
 
 ## Activation
 
-Use the 26.4 build of Modpack Patches on Minecraft 26.4.1. All 15 core optimizations are on with matching builds; no file is needed. To change something, merge the desired keys into `config/modpack-patches.properties` with the game closed, preserving unrelated keys. Restart after changes. To switch all 15 off, set only this key.
+Use the 26.4 build of Modpack Patches on Minecraft 26.4.1. The core optimizations are on with matching builds; no file is needed. To change something, merge the desired keys into `config/modpack-patches.properties` with the game closed, preserving unrelated keys. Restart after changes. To switch the module off, set only this key.
 
 ```properties
 performance.enabled=false
@@ -21,7 +21,7 @@ Each key below starts with `performance.` and defaults to true once the master s
 | Key suffix | Scope and behavior |
 |---|---|
 | `sodium` | On successful explicit free, retire the exact phantom key that Sodium registered for that native buffer. Preserve its leak handling. Also gates the two drain fixes and the Iris guard. |
-| `nativeBuffer` | Under `sodium`: gates only the native buffer change, after the same checks. Off: 17 of the 18 mixins stay and nothing else changes, for comparing that one change alone. In all six files. |
+| `nativeBuffer` | Under `sodium`: gates only the native buffer change, after the same checks. Disable this key to isolate the buffer change. In all six files. |
 | `readiness` | Short-circuit Sodium's block and light readiness scan when the result cannot change. Retain the original ready and unready branches. |
 | `touch` | Store the entity on its own living render state for Touch ’n Motion. A shallow copy fails the identity check. Non-state callers use the original map. |
 | `skylight` | Skip known clear air-to-air edge tests during client chunk packet initialization. Keep the original occlusion test otherwise. |
@@ -36,10 +36,27 @@ Each key below starts with `performance.` and defaults to true once the master s
 | `fxaaPreload` | Prepare the active Presentation Tweaks FXAA post chain outside worlds. Skip altered resources, cached chains and recovery. |
 | `terrainPipelines` | Prepare Sodium terrain with both mask settings. Presentation Tweaks also prepares the marked solid and cutout pipelines when bloom is active. The combined fade and bloom variants require both terrain and fade preparation. |
 | `flightClasses` | Resolve up to nine classes without initialization at the first resource load. Skip unavailable classes and unsupported Contrails versions. |
+| `lightCopyPages` | Reuse unchanged pages of client block and sky light storage on 26.4.1. |
 
 The simplified Iris guard requires the Sodium group and matching Sodium and Iris classes. It works with either or both drain fixes disabled. Set `performance.irisBatchGuard=false` and restart to disable only the guard.
 
 These are separate from pre-existing patches such as the Touch ’n Motion camera fix and LambDynamicLights first-person option. Sodium readiness has its own independent switch.
+
+## Client light storage
+
+`performance.lightCopyPages=true` is the default. Only client render-thread publication uses paged
+snapshots. The updating map stays writable. Set, copy and removal operations record dirty section
+keys. A new snapshot shares untouched pages and clones a changed page before its first edit.
+The separate sky column index still uses the original clone. Server storage keeps the vanilla path.
+
+Use `performance.lightCopyPages=verify` for a correctness check. It compares every key and layer
+identity and publishes the vanilla copy. Exclude these runs from timing comparisons. An unsupported
+map, an unexpected writer, a missed clone hook or a detected mismatch disables paging for that
+storage. Set the key to `false` to disable all three mixins. Restart after changing it.
+
+Test both light layers across chunk unloads, lighting changes, respawns and dimension switches.
+Check the log for a fallback. A Frame Trials Extra jar with its own `LightCloneMixin` takes priority.
+The newer timing-only hooks can run alongside the production implementation.
 
 ## Preloads
 
@@ -64,4 +81,4 @@ The 26.4 client config extends the existing plugin for this package only. The ne
 
 No Apple-specific reserves, memory sensors, telemetry, particle scheduling changes, wing-tip diagnostics, registry experiment, duplicate pose bypass or disabled Voxy and sorting trials are included. ETF rule and NBT changes, the EMF arm correction and resource pack model overlays remain separate. The repository's removal of the obsolete AsyncParticles GPU format workaround is preserved.
 
-The remaining experiments cover light-map snapshots, city classes, the full CBBG cache scan, ETF directory lookups and terrain placement and retirement policies. They are outside the core.
+The 26.4.1 module leaves the full CBBG cache scan, extra city classes, ETF directory lookups and terrain placement and retirement policies outside the core. The direct air haze lookup uses a different object from AsyncParticles GPU mist. The 26.4.5.1-alpha.2 draw path also uses the active subpass. Check the actual cache and subpass on first draw before adding any GPU mist preload.

@@ -38,6 +38,7 @@
     "performance.PacketLightMixin",
     "performance.SkyLightMixin",
     "performance.ChunkTrackerMixin",
+    "performance.VoxelIngestMixin",
     "performance.SectionCenterAccessor",
     "performance.CameraSectionsMixin",
     "performance.ShelfSlotsMixin",

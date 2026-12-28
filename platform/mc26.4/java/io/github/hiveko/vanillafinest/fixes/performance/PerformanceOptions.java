@@ -21,6 +21,11 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
         return Boolean.parseBoolean(FixesSettings.get("performance." + name, Boolean.toString(fallback)).trim());
     }
 
+    // Verification compares the candidate with a real clone and always publishes vanilla's result.
+    private static final String LIGHT_PAGES = FixesSettings.get("performance.lightCopyPages", "true").trim();
+    public static final boolean VERIFY_LIGHT_PAGES = "verify".equalsIgnoreCase(LIGHT_PAGES);
+    static final boolean LIGHT_PAGES_ENABLED = VERIFY_LIGHT_PAGES || Boolean.parseBoolean(LIGHT_PAGES);
+
     public static final PerformanceOptions ACTIVE = read();
 
     boolean preload() {

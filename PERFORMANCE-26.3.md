@@ -20,11 +20,11 @@ the current world view as a format reference. It requires the terrain and FXAA p
 switches, an exact CBBG match and a 16-bit world view. A 32-bit world or missing bridge
 leaves those passes to first use. Neither case changes how the picture is drawn.
 
-## The fifteen on 26.3
+## Performance switches on 26.3
 
 | # | Key | 26.3 | Bound to | Difference from 26.4.1 |
 |---|---|---|---|---|
-| 1 | `sodium` | on | Sodium 0.9.3-beta.1 | none: `NativeBuffer` and its reference class are the same files as in 0.9.4. `performance.nativeBuffer=false` leaves out this change alone (17 of the 18 mixins stay) |
+| 1 | `sodium` | on | Sodium 0.9.3-beta.1 | none: `NativeBuffer` and its reference class are the same files as in 0.9.4. `performance.nativeBuffer=false` leaves out this change alone |
 | 2 | `readiness` | on | Sodium 0.9.3-beta.1 | none: `ChunkTracker` and `ChunkStatus` are the same files |
 | 3 | `touch` | on | Touch'n Motion 1.0.5 for 26.3 | none: the two classes are the same files; 26.3 also makes a new render state for every entity on every frame |
 | 4 | `skylight` | on | Minecraft 26.3 | none in the code. `ChunkSkyLightSources` is the same file; `LevelChunk` and `ChunkAccess` differ in other methods, and the packet method calls `initializeLightSources` once, as on 26.4.1 |
@@ -39,6 +39,25 @@ leaves those passes to first use. Neither case changes how the picture is drawn.
 | 13 | `fxaaPreload` | on | Minecraft 26.3, Presentation Tweaks 1.0.0 (27 Dec) | the same loader call. The resource check names 26.3's effect file and its vertex shader (`minecraft:core/screenquad`) |
 | 14 | `terrainPipelines` | on, written for 26.3 | Sodium 0.9.3-beta.1, and when installed Iris 1.11.7, Presentation Tweaks 1.0.0, CBBG 1.5.0 | see below |
 | 15 | `flightClasses` | on | Minecraft 26.3 | none: all nine class names exist (Elytra Contrails 1.6.12) |
+| 16 | `voxy` | on | Voxy 0.2.20-beta | Shorten only the light probe before ingestion. |
+| 17 | `cbbgAll` | off | CBBG 1.5.0, OpenGL | Prepare eligible float variants from the active pipeline cache at the menu. |
+
+## Voxy and CBBG on 26.3
+
+- `performance.voxy` stops the first search once a block or sky light section meets Voxy's
+  `LIGHT_AND_DATA` condition. The original follow-up scan, copying, queue and renderer stay intact.
+  A changed instruction layout leaves the method untouched.
+- Set `performance.cbbgAll=true` and restart to try the full menu pass. It runs independently of
+  Sodium terrain preparation. It takes a snapshot of the active cache keys and asks CBBG for the
+  float variant of each compiled pipeline with one RGBA8_UNORM colour target. Only CBBG manages
+  the new entries. The pass requires an enabled 16-bit or 32-bit float target. It skips in-world
+  reloads, shader packs, Improved Transparency and unknown configurations. The CBBG float warm-up
+  system property can also disable it. See `CBBG preload` in the log for counts and duration.
+- The full pass trades menu time and cache space for fewer first-use compilations. Leave it off
+  until appearance, memory use and reloads have been checked. Check 16-bit and 32-bit modes,
+  disabled CBBG, the first flight and a second load with another resource pack.
+- Older Frame Trials Extra jars containing `VoxelIngestMixin` own both trials. These two patches
+  stand down together for those jars. The original Frame Trials still disables the entire module.
 
 ## Terrain preload on 26.3
 
@@ -68,14 +87,12 @@ Corrected on 27 December (evening); the first version of this page said the haze
   bind that object. `GpuParticlePipelines.draw` takes the layer's pipeline and asks `GpuParticlePipelines.of` for a
   copy with AsyncParticles' own vertex format, kept in a map of its own. The game's pipeline cache goes by the object,
   so the copy is compiled separately, at the first draw that uses it.
-- So there may be a first-use stall here, but nothing measured says there is one, or which of the two objects it
-  would be. Whether the mist goes through the GPU route in a given scene was also not traced.
+- The older 26.3.2.4 trial caught a first-flight compilation of the GPU mist variant and its float
+  counterpart. The 26.3.5.1-alpha.1 build selects different caches according to Iris support and
+  shader state. Do not initialize the mist class or reuse a pipeline from another cache here.
+  Trace a first draw and a resource reload on the alpha before proposing a separate warm-up.
 
-No preload was added. Loading `AmbientMistParticle` early would also register its pipeline early, which changes when
-the game's list of required pipelines sees it. What is needed first is a trace of the first mist draw in the game: the
-time the class loads, which object is bound, whether CBBG swaps it, and how long the compile takes.
-
-## What was checked
+## Checks before adding Voxy and the full CBBG pass
 
 - All 73 class checksums and the three FXAA resource checksums against the files of the 26.3 pack (downloaded by the
   pack's own `.pw.toml` files).

@@ -135,6 +135,15 @@ public final class PerformancePlugin extends MixinPlugin {
                     CHUNK + "map/ChunkStatus.class",
                     "263596654D95FD8692FD94DFDD547A32EF953C657B63E8D5B2AD3C62342B5ABD");
 
+        boolean voxy = flag("voxy", true) && loader.isModLoaded("voxy") && !PerformanceOptions.legacyExtra()
+                && matches("voxy", "0.2.20-beta",
+                    "me/cortex/voxy/common/world/service/VoxelIngestService.class",
+                    "2DF55927019DBE440D4605E7D2AA9C6C4AEC1F3ACA167EC61AD936735BB3F0E5")
+                && matches("minecraft", "26.3",
+                    "net/minecraft/world/level/lighting/LevelLightEngine.class",
+                    "4C3D60552B9A224207DE0E873151B9F092B6BED1E37B32D343FC04F638754AA9");
+
+        add(voxy, "VoxelIngestMixin");
         add(slots, "ShelfSlotsMixin", "CampfireSlotsMixin");
         // A switch of its own under the Sodium one, so this change can be compared alone: off, everything else stays.
         add(sodium && flag("nativeBuffer", true), "NativeBufferMixin");
@@ -171,6 +180,7 @@ public final class PerformancePlugin extends MixinPlugin {
             case "IrisGeometryMixin" -> IrisHooks.install(node);
             case "ShelfSlotsMixin" -> FlightHooks.slots(node, "Shelf", 3);
             case "CampfireSlotsMixin" -> FlightHooks.slots(node, "Campfire", 4);
+            case "VoxelIngestMixin" -> LoopGuards.voxy(node);
             case "ChunkTrackerMixin" -> LoopGuards.readiness(node);
             default -> true;
         };

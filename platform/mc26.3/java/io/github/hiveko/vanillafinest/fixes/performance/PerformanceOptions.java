@@ -15,13 +15,13 @@ import org.slf4j.LoggerFactory;
 /**
  * Checked at mixin selection. No optional library classes in the selection path.
  *
- * <p>26.3 has three preloads: flight classes, Sodium's terrain pipelines and the FXAA post chain. Sky Fade has no
+ * <p>26.3 prepares flight classes, Sodium terrain, FXAA and optional CBBG float variants. Sky Fade has no
  * pipelines of its own here (Presentation Tweaks rewrites the terrain shader itself, so the terrain preload covers it),
  * and the 26.4.1 air haze hook has no class to hold on to here. Atmospherics for 26.3 does have a haze pipeline, built
- * when its mist particle class loads; nothing is preloaded for it until its first draw has been traced.
+ * when its mist particle class loads. This pass never forces that registration.
  */
 public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean floatPass,
-        boolean fxaaPreload, boolean cameraSections) {
+        boolean fxaaPreload, boolean cameraSections, boolean cbbgAll) {
     private static final Logger LOG = LoggerFactory.getLogger("Modpack Patches");
 
     static boolean flag(String name, boolean fallback) {
@@ -31,7 +31,7 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
     public static final PerformanceOptions ACTIVE = read();
 
     boolean preload() {
-        return flightClasses || terrain || fxaaPreload;
+        return flightClasses || terrain || fxaaPreload || cbbgAll;
     }
 
     private static PerformanceOptions read() {
@@ -86,7 +86,9 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
         }
         // CBBG swaps in a float variant when a pass binds a pipeline (FrontendRenderPassMixin -> render.e.a).
         // The preload asks that same method, so these are the classes on that path.
-        boolean cbbg = sodium && FabricLoader.getInstance().isModLoaded("cbbg")
+        // The bulk pass works independently of Sodium. Only the terrain pass depends on Sodium.
+        boolean all = flag("cbbgAll", false) && !legacyExtra();
+        boolean cbbg = game && (sodium || all) && FabricLoader.getInstance().isModLoaded("cbbg")
                 && matches("minecraft", "26.3",
                 "com/mojang/renderpearl/api/commands/RenderPassDescriptor$Attachment.class",
                 "7C0FD7A6CCB29F64A59F68B7EFB7AE721BE49E4EE3E3FD5FE3E141862B09730C",
@@ -146,7 +148,14 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "2FDD7BACB4898BFBAD8B7CE0FC8DC4DAC385FD7480BD2834EB75539C170BD94B",
                 "net/minecraft/client/RotatingSectionStorage$Node.class",
                 "4CEAF219202470EBACDF7AA1BB2F884E7EF5DC9B18A8B376AE46AF7B2F8048E5");
-        return new PerformanceOptions(game && flight, sodium, cbbg, fxaa, camera);
+        return new PerformanceOptions(game && flight, sodium, sodium && cbbg, fxaa, camera, all && cbbg);
+    }
+
+    // Earlier Extra jars contain both the ingestion hook and the full cache scan.
+    static boolean legacyExtra() {
+        return FabricLoader.getInstance().getModContainer("vf_frame_trials_extra")
+                .map(mod -> mod.findPath("io/github/hiveko/frametrials/mixin/VoxelIngestMixin.class").isPresent())
+                .orElse(false);
     }
 
     /**

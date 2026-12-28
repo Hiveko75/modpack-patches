@@ -1,5 +1,6 @@
 package io.github.hiveko.vanillafinest.fixes.performance;
 
+import com.mojang.blaze3d.pipeline.PipelineCache;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
@@ -8,7 +9,9 @@ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import io.github.hiveko.vanillafinest.fixes.PreloadPolicy;
 import io.github.hiveko.vanillafinest.fixes.ModuleCheck;
+import java.lang.reflect.InvocationTargetException;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -42,7 +45,9 @@ public final class ResourcePreload {
                 "net.minecraft.util.HashOps$MapHashBuilder",
                 "net.minecraft.core.component.DataComponentPatch$SplitResult",
                 "com.google.common.primitives.Shorts"));
-        if (!plan.terrain() && !plan.fxaaPreload()) return;
+        // Only scan during menu loads. Never do the bulk work on an in-world refresh.
+        boolean bulk = plan.cbbgAll() && mc.level == null;
+        if (!plan.terrain() && !plan.fxaaPreload() && !bulk) return;
         try {
             String backend = RenderSystem.getDevice().getDeviceInfo().backendName();
             if (!("Vulkan".equalsIgnoreCase(backend) || "OpenGL".equalsIgnoreCase(backend))
@@ -54,6 +59,7 @@ public final class ResourcePreload {
             LOG.warn("Cannot verify current render mode. Skipping warm-up", e);
             return;
         }
+        if (bulk) preloadAll(mc);
         if (plan.fxaaPreload() && mc.level == null) {
             try {
                 FxaaWarmup.run(mc);
@@ -67,6 +73,60 @@ public final class ResourcePreload {
             } catch (LinkageError | RuntimeException e) {
                 LOG.warn("Skipping terrain warm-up", e);
             }
+        }
+    }
+
+    private static void preloadAll(Minecraft mc) {
+        long start = System.nanoTime();
+        try {
+            if (!"OpenGL".equals(RenderSystem.getDevice().getDeviceInfo().backendName())
+                    || mc.options.improvedTransparency().get()
+                    || "false".equalsIgnoreCase(System.getProperty("cbbg.floatPipelineWarmUp"))) return;
+            // floatTarget checks CBBG's effective mode and the live attachment format.
+            var floats = floatTarget(mc);
+            if (floats == null) {
+                LOG.info("Skipping CBBG preload. No active float target");
+                return;
+            }
+
+            // Read only the active cache, never the fallback. Both field owners are
+            // fingerprinted. No new mixins or per-frame callbacks are needed.
+            var lookup = Class.forName("com.qb20nh.cbbg.render.e")
+                    .getMethod("a", CompiledRenderPipeline.class, List.class);
+            var current = RenderSystem.class.getDeclaredField("currentPipelineCache");
+            var entries = PipelineCache.class.getDeclaredField("cache");
+            if (!current.trySetAccessible() || !entries.trySetAccessible()
+                    || !(current.get(null) instanceof PipelineCache cache)
+                    || !(entries.get(cache) instanceof Map<?, ?> live)) {
+                LOG.warn("Skipping CBBG preload. Active pipeline cache unavailable");
+                return;
+            }
+
+            // CBBG adds entries to this same map during lookup. Snapshot keys by
+            // identity, since two different pipelines may have the same location.
+            Object[] keys = live.keySet().toArray();
+            int eligible = 0, ready = 0, failed = 0;
+            for (Object key : keys) {
+                if (!(key instanceof RenderPipeline pipeline)
+                        || !(live.get(key) instanceof CompiledRenderPipeline base)) continue;
+                try {
+                    var targets = pipeline.getColorTargetStates();
+                    if (targets.size() != 1 || targets.getFirst() == null
+                            || targets.getFirst().format() != GpuFormat.RGBA8_UNORM) continue;
+                    eligible++;
+                    Object variant = lookup.invoke(null, base, floats);
+                    if (variant instanceof CompiledRenderPipeline && variant != base
+                            && live.containsValue(variant)) ready++;
+                } catch (InvocationTargetException | LinkageError | RuntimeException e) {
+                    if (e.getCause() instanceof VirtualMachineError fatal) throw fatal;
+                    if (++failed <= 3) LOG.warn("CBBG preload skipped " + pipeline.getLocation(), e);
+                }
+            }
+            LOG.info("CBBG preload cache={} snapshot={} eligible={} ready={} added={} errors={} elapsedUs={}",
+                    System.identityHashCode(cache), keys.length, eligible, ready, live.size() - keys.length,
+                    failed, (System.nanoTime() - start) / 1000);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            LOG.warn("CBBG preload stopped. Normal draw path still active", e);
         }
     }
 

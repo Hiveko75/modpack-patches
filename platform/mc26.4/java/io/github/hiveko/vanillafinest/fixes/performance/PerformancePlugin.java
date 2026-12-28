@@ -134,6 +134,26 @@ public final class PerformancePlugin extends MixinPlugin {
                     CHUNK + "map/ChunkStatus.class",
                     "263596654D95FD8692FD94DFDD547A32EF953C657B63E8D5B2AD3C62342B5ABD");
 
+        // Old Extra jars redirect the same clone. Newer diagnostics-only hooks can coexist.
+        boolean lightPages = PerformanceOptions.LIGHT_PAGES_ENABLED
+                && loader.getModContainer("vf_frame_trials_extra")
+                    .map(mod -> mod.findPath("io/github/hiveko/frametrials/mixin/LightCloneMixin.class").isEmpty())
+                    .orElse(true)
+                && matches("minecraft", "26.4.1",
+                "net/minecraft/world/level/lighting/BlockLightSectionStorage$BlockDataLayerStorageMap.class",
+                "D7199CF409D1071B3146E060838B5AAA7C2DE77FCF07169F61117B79DC7CA435",
+                "net/minecraft/world/level/lighting/DataLayerStorageMap.class",
+                "ED9F00378ED284141823079BC844840432D5A34E86CB121DD7583D28C0B2CF97",
+                "net/minecraft/world/level/lighting/LayerLightSectionStorage.class",
+                "3F06CFD12E680B25522DB599203703218A6FA32D5546DD4A54E3A6EBFAF491ED",
+                "net/minecraft/world/level/lighting/SkyLightSectionStorage$SkyDataLayerStorageMap.class",
+                "8F208949F8F14B6BF9D0B9C253B4539704D9E06BDCA9DE79296033D0292B43BD",
+                "net/minecraft/world/level/lighting/BlockLightSectionStorage.class",
+                "A732289C111D6E5913E7C8C1D44C176B52B22697433E5E667404BB01D6524505",
+                "net/minecraft/world/level/lighting/SkyLightSectionStorage.class",
+                "65673A1E5696E44DFA9606E6243653B244C076A5A156AEE0794401DD7F4B3090");
+
+        add(lightPages, "LightMapMixin", "LightCloneMixin", "LightCopyMixin");
         add(slots, "ShelfSlotsMixin", "CampfireSlotsMixin");
         // A switch of its own under the Sodium one, so this change can be compared alone: off, everything else stays.
         add(sodium && flag("nativeBuffer", true), "NativeBufferMixin");

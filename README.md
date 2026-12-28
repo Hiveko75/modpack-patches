@@ -3,7 +3,9 @@
 The [26.4.1 performance module](PERFORMANCE-26.4.1.md) is on in the 26.4 file, its [26.3 port](PERFORMANCE-26.3.md) in
 the 26.3 file, and the files for [26.2 and older](PERFORMANCE-26.2-and-older.md) have those of its changes that fit
 their mods (26.2 also two preload pilots that are off by default). `performance.enabled=false` in
-`config/modpack-patches.properties` switches it off. Its hooks stay off when Frame Trials is installed.
+`config/modpack-patches.properties` switches it off. The original Frame Trials disables the module. With older Frame Trials Extra builds,
+only the overlapping changes stay with Extra. See the version guides for `performance.voxy` and the optional
+`performance.cbbgAll` on 26.3 and `performance.lightCopyPages` on 26.4.1.
 
 This mod was called Vanilla Finest Fixes (id `vanilla-finest-fixes`) until 24 December 2026. It takes over the old
 settings on the first start, and Fabric Loader leaves the old jar out when both are in the mods folder.
