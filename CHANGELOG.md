@@ -1,15 +1,14 @@
 # Changelog
 
-## Unreleased
-
-- 26.3 can stop Voxy's initial light search as soon as it finds a qualifying section.
-- 26.3 can prepare additional CBBG float pipelines at the menu with `performance.cbbgAll=true`.
-  This optional pass can increase loading time and cache size.
-- 26.4.1 reuses unchanged pages when publishing client light data. Set `performance.lightCopyPages=false`
-  to use vanilla copies or `verify` to compare both paths while keeping the vanilla result.
-
 ## 1.1.0
 
+- **Three performance changes** (28 Dec, evening; the 1.1.0 files were replaced; reviewed by reading, not tried in the
+  game).
+  - 26.3 can stop Voxy's initial light search as soon as it finds a qualifying section.
+  - 26.3 can prepare additional CBBG float pipelines at the menu with `performance.cbbgAll=true`.
+    This optional pass can increase loading time and cache size.
+  - 26.4.1 reuses unchanged pages when publishing client light data. Set `performance.lightCopyPages=false`
+    to use vanilla copies or `verify` to compare both paths while keeping the vanilla result.
 - **Performance module, after Codex's review of the ports** (27 Dec, evening; read and checked against the packs'
   files, not tried in the game, not built).
   - `performance.nativeBuffer` (all six files, on by default): a switch of its own under `performance.sodium` for the
