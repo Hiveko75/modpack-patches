@@ -91,7 +91,7 @@ public final class ResourcePreload {
     private static FloatPass floatPass(Minecraft mc) {
         try {
             if (PatchOwners.floatApi()) {
-                Method warm = Class.forName("com.qb20nh.cbbg.api.PipelineWarmUp")
+                Method warm = Class.forName("com.qb20nh.cbbg.compat.PipelineWarmUp")
                         .getMethod("warm", RenderPipeline.class, Subpass.class);
                 return (pipeline, base) -> Boolean.TRUE.equals(warm.invoke(null, pipeline, base));
             }

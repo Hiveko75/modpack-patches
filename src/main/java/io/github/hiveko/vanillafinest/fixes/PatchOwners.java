@@ -32,6 +32,6 @@ public final class PatchOwners {
     }
 
     public static boolean floatApi() {
-        return has("cbbg", "com/qb20nh/cbbg/api/PipelineWarmUp.class");
+        return has("cbbg", "com/qb20nh/cbbg/compat/PipelineWarmUp.class");
     }
 }
