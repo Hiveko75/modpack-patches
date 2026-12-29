@@ -23,7 +23,10 @@ public final class LightPages<V> {
     }
 
     private boolean available() {
-        if (disabled) return false;
+        if (disabled) {
+            releaseOnOwner();
+            return false;
+        }
         if (Thread.currentThread() == owner) return true;
         disable("unexpected writer thread");
         return false;
@@ -31,11 +34,16 @@ public final class LightPages<V> {
 
     private void disable(String why) {
         disabled = true;
-        if (Thread.currentThread() == owner) {
-            previous = null;
-            dirty.clear();
-        }
+        releaseOnOwner();
         LOG.warn("Light pages {} disabled for this storage ({}). Using vanilla copies.", layer, why);
+    }
+
+    // A foreign writer can disable the journal, but only its owner can discard the state.
+    private void releaseOnOwner() {
+        if (Thread.currentThread() != owner) return;
+        armed = false;
+        previous = null;
+        dirty.clear();
     }
 
     public void changed(long key) {
@@ -49,7 +57,8 @@ public final class LightPages<V> {
     }
 
     public void finish() {
-        if (!disabled && armed) disable("copy hook missing");
+        if (disabled) releaseOnOwner();
+        else if (armed) disable("copy hook missing");
     }
 
     /** Only the clone reached from the armed swap is eligible. The sky column clone stays vanilla. */

@@ -53,6 +53,8 @@ leaves those passes to first use. Neither case changes how the picture is drawn.
   the new entries. The pass requires an enabled 16-bit or 32-bit float target. It skips in-world
   reloads, shader packs, Improved Transparency and unknown configurations. The CBBG float warm-up
   system property can also disable it. See `CBBG preload` in the log for counts and duration.
+  Pressing F3+T in a world resets the pipeline cache. Since the menu pass skips this reload,
+  CBBG may compile float variants again on first use.
 - The full pass trades menu time and cache space for fewer first-use compilations. Leave it off
   until appearance, memory use and reloads have been checked. Check 16-bit and 32-bit modes,
   disabled CBBG, the first flight and a second load with another resource pack.

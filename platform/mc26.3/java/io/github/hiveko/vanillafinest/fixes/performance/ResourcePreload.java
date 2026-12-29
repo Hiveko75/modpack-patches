@@ -48,8 +48,9 @@ public final class ResourcePreload {
         // Only scan during menu loads. Never do the bulk work on an in-world refresh.
         boolean bulk = plan.cbbgAll() && mc.level == null;
         if (!plan.terrain() && !plan.fxaaPreload() && !bulk) return;
+        String backend;
         try {
-            String backend = RenderSystem.getDevice().getDeviceInfo().backendName();
+            backend = RenderSystem.getDevice().getDeviceInfo().backendName();
             if (!("Vulkan".equalsIgnoreCase(backend) || "OpenGL".equalsIgnoreCase(backend))
                     || mc.gameRenderer.useImprovedTransparency() || shaders()) {
                 LOG.info("Skipping pipeline warm-up for {} or current shader/transparency settings", backend);
@@ -59,7 +60,7 @@ public final class ResourcePreload {
             LOG.warn("Cannot verify current render mode. Skipping warm-up", e);
             return;
         }
-        if (bulk) preloadAll(mc);
+        if (bulk) preloadAll(mc, backend);
         if (plan.fxaaPreload() && mc.level == null) {
             try {
                 FxaaWarmup.run(mc);
@@ -76,12 +77,21 @@ public final class ResourcePreload {
         }
     }
 
-    private static void preloadAll(Minecraft mc) {
+    private static void preloadAll(Minecraft mc, String backend) {
         long start = System.nanoTime();
         try {
-            if (!"OpenGL".equals(RenderSystem.getDevice().getDeviceInfo().backendName())
-                    || mc.options.improvedTransparency().get()
-                    || "false".equalsIgnoreCase(System.getProperty("cbbg.floatPipelineWarmUp"))) return;
+            if (!"OpenGL".equalsIgnoreCase(backend)) {
+                LOG.info("Skipping CBBG preload. Requires OpenGL, current backend is {}", backend);
+                return;
+            }
+            if (mc.options.improvedTransparency().get()) {
+                LOG.info("Skipping CBBG preload. Improved Transparency is enabled");
+                return;
+            }
+            if ("false".equalsIgnoreCase(System.getProperty("cbbg.floatPipelineWarmUp"))) {
+                LOG.info("Skipping CBBG preload. cbbg.floatPipelineWarmUp=false");
+                return;
+            }
             // floatTarget checks CBBG's effective mode and the live attachment format.
             var floats = floatTarget(mc);
             if (floats == null) {
