@@ -5,13 +5,20 @@ import static io.github.hiveko.vanillafinest.fixes.performance.PerformanceOption
 import io.github.hiveko.vanillafinest.fixes.FixesSettings;
 import io.github.hiveko.vanillafinest.fixes.MixinPlugin;
 import io.github.hiveko.vanillafinest.fixes.PatchOwners;
+import java.lang.reflect.Modifier;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.InsnList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+import org.spongepowered.asm.mixin.injection.InjectionPoint;
+import org.spongepowered.asm.mixin.injection.points.BeforeInvoke;
+import org.spongepowered.asm.mixin.injection.struct.InjectionPointData;
+import org.spongepowered.asm.mixin.refmap.IMixinContext;
 
 /** 26.4 client config only. Delegate the existing Modpack Patches modules unchanged. */
 public final class PerformancePlugin extends MixinPlugin {
@@ -35,6 +42,40 @@ public final class PerformancePlugin extends MixinPlugin {
         return matches("asyncparticles", version,
                     "fun/qu_an/minecraft/asyncparticles/client/core/particle/tick/TickParticleRecursiveAction.class",
                     "45E85276F1CF7B08ACC0793A6A7BE964F6AD512767EC487E8BF791B7AC95196D");
+    }
+
+    // Optional match counts cannot protect against a failure while Mixin parses the point.
+    private static boolean supportsLightCopyPoint() {
+        try {
+            var data = InjectionPointData.class;
+            if (data.isInterface() || !IMixinContext.class.isInterface()) {
+                throw new ReflectiveOperationException("Unexpected Mixin context or injection data type");
+            }
+            BeforeInvoke.class.getConstructor(data);
+            checkLightMethod(BeforeInvoke.class, "find", boolean.class, String.class, InsnList.class, Collection.class);
+            checkLightMethod(data, "get", boolean.class, String.class, boolean.class);
+            checkLightMethod(data, "getMixin", IMixinContext.class);
+            checkLightMethod(IMixinContext.class, "getTargetClassRef", String.class);
+
+            // Resolve the same name as @At without initializing the point during plugin setup.
+            Class.forName(LightCopyInvoke.ID, false, PerformancePlugin.class.getClassLoader())
+                    .asSubclass(InjectionPoint.class).getConstructor(data);
+            return true;
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException failure) {
+            LOG.warn("Skipping light pages. Incompatible Mixin injection point ({}). Using vanilla copies.",
+                    failure.toString());
+            return false;
+        }
+    }
+
+    private static void checkLightMethod(Class<?> owner, String name, Class<?> result, Class<?>... parameters)
+            throws NoSuchMethodException {
+        var method = owner.getMethod(name, parameters);
+        int flags = method.getModifiers();
+        if (!Modifier.isPublic(owner.getModifiers()) || method.getReturnType() != result || Modifier.isStatic(flags)
+                || (!owner.isInterface() && Modifier.isAbstract(flags))) {
+            throw new NoSuchMethodException(owner.getName() + "." + name);
+        }
     }
 
     @Override public void onLoad(String mixinPackage) {
@@ -153,7 +194,7 @@ public final class PerformancePlugin extends MixinPlugin {
                 "net/minecraft/world/level/lighting/SkyLightSectionStorage.class",
                 "65673A1E5696E44DFA9606E6243653B244C076A5A156AEE0794401DD7F4B3090");
 
-        add(lightPages, "LightMapMixin", "LightCloneMixin", "LightCopyMixin");
+        add(lightPages && supportsLightCopyPoint(), "LightMapMixin", "LightCloneMixin", "LightCopyMixin");
         add(slots, "ShelfSlotsMixin", "CampfireSlotsMixin");
         // A switch of its own under the Sodium one, so this change can be compared alone: off, everything else stays.
         add(sodium && flag("nativeBuffer", true), "NativeBufferMixin");
