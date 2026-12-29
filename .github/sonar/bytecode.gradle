@@ -1,0 +1,18 @@
+// Analysis only. Keep the six Loom classpaths and outputs separate.
+gradle.beforeProject { p ->
+    if (p != p.rootProject || !p.hasProperty('analysisTarget')) return
+    p.plugins.withId('java') {
+        def output = new File(System.getenv('GITHUB_WORKSPACE'), "build/sonar/${p.analysisTarget}")
+        def main = p.tasks.named('compileJava', JavaCompile)
+        main.configure {
+            destinationDirectory.set(new File(output, 'main'))
+        }
+        p.tasks.register('analysisBytecode') {
+            dependsOn main
+            doLast {
+                def jars = main.get().classpath.files.findAll { it.isFile() && it.name.endsWith('.jar') }
+                new File(output, 'libraries').text = jars.join(',')
+            }
+        }
+    }
+}

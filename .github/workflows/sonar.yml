@@ -1,0 +1,52 @@
+name: SonarQube
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: sonar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    if: github.repository == 'Hiveko75/modpack-patches' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+      - name: Prepare isolated analysis bytecode for all six targets
+        run: |
+          chmod +x gradlew
+          init="$PWD/.github/sonar/bytecode.gradle"
+          for mc in 1.21.1 1.21.11 26.1.2 26.2 26.3 26.4; do
+            echo "::group::Minecraft $mc"
+            args=(-I "$init" "-PanalysisTarget=$mc" analysisBytecode)
+            if [[ -d "mc$mc" ]]; then
+              ./gradlew -p "mc$mc" "${args[@]}"
+            else
+              bash .github/mc-gradle.sh "$mc" "-Pmc=$mc" "${args[@]}"
+            fi
+            echo "::endgroup::"
+          done
+      - name: Map version-specific classpaths to tracked sources
+        run: python3 .github/sonar/analysis.py configure
+      - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
+      - uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+      - name: Verify Java and Python paths, classifications and revision
+        run: python3 .github/sonar/analysis.py verify
