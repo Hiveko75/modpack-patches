@@ -1,5 +1,6 @@
 package io.github.hiveko.vanillafinest.fixes.mixin.performance;
 
+import io.github.hiveko.vanillafinest.fixes.performance.LightCopyInvoke;
 import io.github.hiveko.vanillafinest.fixes.performance.LightPageSource;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.world.level.chunk.DataLayer;
@@ -13,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 }, remap = false)
 abstract class LightCloneMixin {
     // The bridge copy() simply calls the typed copy(). Only the latter invokes this clone.
-    @Redirect(method = "copy", require = 0, allow = 1, at = @At(value = "INVOKE",
+    @Redirect(method = "copy", require = 0, at = @At(value = LightCopyInvoke.ID, args = "typedCopy=true",
             target = "Lit/unimi/dsi/fastutil/longs/Long2ObjectOpenHashMap;clone()Lit/unimi/dsi/fastutil/longs/Long2ObjectOpenHashMap;"))
     private Long2ObjectOpenHashMap<DataLayer> vfpPerf$cloneSections(Long2ObjectOpenHashMap<DataLayer> map) {
         var writer = ((LightPageSource) (Object) this).vfpPerf$writer();

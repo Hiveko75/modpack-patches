@@ -55,7 +55,13 @@ map, an unexpected writer, a missed clone hook or a detected mismatch disables p
 storage. Set the key to `false` to disable all three mixins. Restart after changing it.
 
 Test both light layers across chunk unloads, lighting changes, respawns and dimension switches.
-Check the log for a fallback. A Frame Trials Extra jar with its own `LightCloneMixin` takes priority.
+Look for `Light pages BLOCK mode=active` and `Light pages SKY mode=active` in the log, or
+`mode=verify` during verification. Use a dimension with skylight to check both layers.
+If a layer has no snapshot entry, its activation is unconfirmed. A missing or ambiguous
+copy call can leave vanilla copying in place without a warning. Check for later
+`disabled for this storage` warnings even after a successful first snapshot.
+
+A Frame Trials Extra jar with its own `LightCloneMixin` takes priority.
 The newer timing-only hooks can run alongside the production implementation.
 
 ## Preloads

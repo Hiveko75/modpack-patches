@@ -1,6 +1,7 @@
 package io.github.hiveko.vanillafinest.fixes.mixin.performance;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import io.github.hiveko.vanillafinest.fixes.performance.LightCopyInvoke;
 import io.github.hiveko.vanillafinest.fixes.performance.LightPageSource;
 import io.github.hiveko.vanillafinest.fixes.performance.PerformanceOptions;
 import net.minecraft.client.multiplayer.ClientChunkCache;
@@ -22,7 +23,7 @@ abstract class LightCopyMixin {
     @Shadow @Final protected DataLayerStorageMap<?> updatingSectionData;
 
     // One virtual invocation per copy, regardless of the concrete map's bridge method.
-    @Inject(method = "swapSectionMap()V", require = 0, allow = 1, at = @At(value = "INVOKE",
+    @Inject(method = "swapSectionMap()V", require = 0, at = @At(value = LightCopyInvoke.ID,
             target = "Lnet/minecraft/world/level/lighting/DataLayerStorageMap;copy()Lnet/minecraft/world/level/lighting/DataLayerStorageMap;"))
     private void vfpPerf$copyStart(CallbackInfo ci) {
         if (chunkSource instanceof ClientChunkCache
@@ -31,7 +32,7 @@ abstract class LightCopyMixin {
         }
     }
 
-    @Inject(method = "swapSectionMap()V", require = 0, allow = 1, at = @At(value = "INVOKE", shift = At.Shift.AFTER,
+    @Inject(method = "swapSectionMap()V", require = 0, at = @At(value = LightCopyInvoke.ID, shift = At.Shift.AFTER,
             target = "Lnet/minecraft/world/level/lighting/DataLayerStorageMap;copy()Lnet/minecraft/world/level/lighting/DataLayerStorageMap;"))
     private void vfpPerf$copyEnd(CallbackInfo ci) {
         if (updatingSectionData instanceof LightPageSource source) {
