@@ -5,6 +5,16 @@ import org.junit.jupiter.api.Test;
 
 class VersionTest {
     @Test
+    void wildcardBoundaries() {
+        assertTrue(ModuleCheck.matchesVersion("*", "beta"));
+        assertTrue(ModuleCheck.matchesVersion("4.05, 4.06", "4.6-fabric"));
+        assertTrue(ModuleCheck.matchesVersion("1.11.*", "1.11.0003+build"));
+        assertFalse(ModuleCheck.matchesVersion("1.11.*", "1.111.3"));
+        assertFalse(ModuleCheck.matchesVersion("1.11.*", "1.11"));
+        assertFalse(ModuleCheck.matchesVersion(" ,4.05", "4.6"));
+    }
+
+    @Test
     void numericPrefix() {
         for (String value : new String[]{"", ".4", "v4.0", "1", "01.004", "1.11.9"}) {
             assertEquals(value, ModuleCheck.numberPart(value));

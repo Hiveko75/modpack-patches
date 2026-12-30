@@ -111,16 +111,30 @@ public final class ShaderParticles {
     private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
 
     private static volatile boolean disabled;
-    /** True while a shader pack is in use and the module is on: only then is the particle looked at. */
+
     // A worker finishing an old lookup can only write to its own generation.
     static final class Rules {
-        final Set<String> ids;
+        private final Set<String> ids;
         final boolean hiding;
-        final Map<Object, Boolean> known = new ConcurrentHashMap<>();
+        private final Map<Object, Boolean> known = new ConcurrentHashMap<>();
 
         Rules(Set<String> ids, boolean active) {
             this.ids = Set.copyOf(ids);
             hiding = active && !ids.isEmpty();
+        }
+
+        boolean hides(String id) {
+            return hiding && ids.contains(id);
+        }
+
+        Boolean cached(Object type) {
+            return known.get(type);
+        }
+
+        boolean remember(Object type, String id) {
+            boolean listed = hides(id);
+            known.put(type, listed);
+            return listed;
         }
     }
 
@@ -129,7 +143,6 @@ public final class ShaderParticles {
     private static volatile boolean checkedOnce;
     private static boolean loggedActive;
     private static boolean loggedHiding;
-    /** Particle type -> listed or not; emptied at every check, because a resource reload makes new types. */
 
     private static Object irisApi;
     private static Method packInUse;
@@ -151,7 +164,7 @@ public final class ShaderParticles {
         long now = System.nanoTime();
         if (!checkedOnce || now - checkedAt >= CHECK_NANOS) check(now);
         Rules rules = current;
-        return rules.hiding && rules.ids.contains(id);
+        return rules.hides(id);
     }
 
     /**
@@ -186,10 +199,9 @@ public final class ShaderParticles {
         if (!rules.hiding) return false;
         Object type = particle.getType();
         if (type == null) return false;
-        Boolean listed = rules.known.get(type);
+        Boolean listed = rules.cached(type);
         if (listed == null) {
-            listed = rules.ids.contains(String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(particle.getType())));
-            rules.known.put(type, listed);
+            listed = rules.remember(type, String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(particle.getType())));
         }
         if (listed && !loggedHiding) {
             loggedHiding = true;

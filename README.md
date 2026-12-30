@@ -214,8 +214,7 @@ drawing could walk the list while it grew, and the game crashed with a Concurren
 in `extractAirHaze`). The constructor locks the lookup and insertion separately because 2.6.9 retains each
 profile list. The same lock protects each complete walk. Every operation releases its own hold even when it
 throws. An interrupted worker waits for safe access and keeps its interrupt flag. In-game verification is pending.
-The
-26.3 build of 2.6.9 has no air haze drawing and does not need it. The log says "Atmospherics module active (its mist
+The 26.3 build of 2.6.9 has no air haze drawing and does not need it. The log says "Atmospherics module active (its mist
 particle list is locked ...)".
 
 ## Atmospherics module (26.3, Atmospherics 2.6.8 and 2.6.9)

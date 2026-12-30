@@ -53,7 +53,11 @@ public final class ModuleCheck {
         String expected = spec().getProperty(key);
         Optional<ModContainer> mod = FabricLoader.getInstance().getModContainer(modId(key));
         if (expected == null || mod.isEmpty()) return false;
-        String found = plain(numberPart(mod.get().getMetadata().getVersion().getFriendlyString()));
+        return matchesVersion(expected, mod.get().getMetadata().getVersion().getFriendlyString());
+    }
+
+    static boolean matchesVersion(String expected, String version) {
+        String found = plain(numberPart(version));
         for (String pattern : expected.split(",")) {
             pattern = plain(pattern.trim());
             if (pattern.isEmpty()) continue;

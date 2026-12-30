@@ -1,6 +1,7 @@
 """Exercise scanner configuration and inventory verification without contacting SonarCloud."""
 
 import importlib.util
+import io
 import os
 from pathlib import Path
 import tempfile
@@ -28,10 +29,16 @@ class ScannerTest(unittest.TestCase):
         self.enterContext(patch.object(analysis.subprocess, "check_output",
                                        return_value="A.java\0tests/a.py\0experiments/B.java\0docs.md\0"))
         self.latest = {"key": "new", "revision": "head"}
+        self.real_api = analysis.api
         self.api = self.enterContext(patch.object(analysis, "api", return_value={"analyses": []}))
         analysis.configure()
         self.rows = [("java", "A.java", "FIL"), ("py", "tests/a.py", "UTS"),
                      ("java", "experiments/B.java", "UTS")]
+
+    def test_endpoint(self):
+        with patch.object(analysis, "urlopen", return_value=io.BytesIO(b'{"analyses": []}')) as request:
+            self.assertEqual(self.real_api("project_analyses/search", project="a b"), {"analyses": []})
+            request.assert_called_once_with("https://sonarcloud.io/api/project_analyses/search?project=a+b", timeout=30)
 
     def test_mapping(self):
         self.assertEqual((analysis.OUTPUT / "previous").read_text(), "")

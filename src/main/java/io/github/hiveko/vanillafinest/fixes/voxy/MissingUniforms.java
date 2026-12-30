@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 
 import java.util.Arrays;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -39,10 +40,10 @@ public final class MissingUniforms {
     );
 
     /** The uniform list of the shader pack's Voxy patch, captured when Voxy reads it. */
-    private static volatile String[] requested;
+    private static volatile List<String> requested;
 
     public static void setRequested(String[] names) {
-        requested = names == null ? null : names.clone();
+        requested = names == null ? null : Arrays.stream(names).toList();
     }
 
     private static final Set<String> LOGGED = ConcurrentHashMap.newKeySet();
@@ -60,8 +61,8 @@ public final class MissingUniforms {
     public static String patch(Object pipelineData, String source) {
         if (disabled || source == null) return null;
         Set<String> names = new LinkedHashSet<>();
-        String[] listed = requested;
-        if (listed != null) names.addAll(Arrays.asList(listed));
+        List<String> listed = requested;
+        if (listed != null) names.addAll(listed);
         names.addAll(KNOWN_DEFAULTS.keySet());
         try {
             Object layout = pipelineData.getClass().getMethod("getUniforms").invoke(pipelineData);
@@ -78,7 +79,7 @@ public final class MissingUniforms {
             if (added.isEmpty()) {
                 if (CHECKED.add(source.length())) {
                     LOGGER.info("Voxy shader fix: nothing to add ({} uniforms listed by the pack; inIceCaves used: {}, in Voxy's uniforms: {}, declared: {})",
-                            listed == null ? "no" : listed.length, uses(source, "inIceCaves"), inBlock(block, "inIceCaves"), declares(source, "inIceCaves"));
+                            listed == null ? "no" : listed.size(), uses(source, "inIceCaves"), inBlock(block, "inIceCaves"), declares(source, "inIceCaves"));
                 }
                 return null;
             }

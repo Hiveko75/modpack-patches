@@ -16,6 +16,7 @@ public class UniformTest {
         try {
             assertTrue(MissingUniforms.patch(this, "x = packOnly;").contains("const float packOnly = 0.0;"));
             assertNull(MissingUniforms.patch(this, "x = changed;"));
+            assertNull(MissingUniforms.patch(this, "float packOnly;"));
         } finally {
             MissingUniforms.setRequested(null);
         }

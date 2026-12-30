@@ -12,11 +12,13 @@ class ParticleTest {
         var old = new ShaderParticles.Rules(ids, true);
         ids.clear();
         var next = new ShaderParticles.Rules(Set.of("b"), true);
-        old.known.put("type", old.ids.contains("a"));
-        assertTrue(old.known.get("type"));
-        assertTrue(next.known.isEmpty());
-        assertTrue(next.hiding);
-        assertFalse(new ShaderParticles.Rules(next.ids, false).hiding);
+        assertNull(next.cached("type"));
+        assertFalse(next.remember("type", "a"));
+        assertTrue(old.remember("type", "a"));
+        assertTrue(old.cached("type"));
+        assertFalse(next.cached("type"));
+        assertTrue(next.hides("b"));
+        assertFalse(new ShaderParticles.Rules(Set.of("b"), false).hides("b"));
         assertFalse(new ShaderParticles.Rules(ids, true).hiding);
     }
 }
