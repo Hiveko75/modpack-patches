@@ -44,10 +44,7 @@ final class LoopGuards {
 
     static boolean readiness(ClassNode target) {
         var c = code(target, "updateMerged", "(II)V", 71);
-        if (c == null || !c.local(8, ISTORE, 5)
-                || !c.jump(13, IF_ICMPGT, 36) || !c.jump(18, IF_ICMPGT, 34)
-                || !c.local(19, ILOAD, 5) || !c.local(22, ILOAD, 6) || !c.local(25, ILOAD, 7)
-                || c.op(30).getOpcode() != IAND || !c.local(31, ISTORE, 5)
+        if (c == null || invalidReadinessLoop(c)
                 || !(c.op(32) instanceof IincInsnNode inc) || inc.var != 7 || inc.incr != 1
                 || !c.jump(33, GOTO, 16) || !c.local(36, ILOAD, 5)
                 || c.op(37).getOpcode() != ICONST_3 || !c.jump(38, IF_ICMPNE, 55)) return false;
@@ -69,5 +66,12 @@ final class LoopGuards {
         c.method.instructions.insertBefore(c.op(32), next);
         c.method.instructions.insertBefore(c.op(19), guard);
         return true;
+    }
+
+    private static boolean invalidReadinessLoop(Code c) {
+        return !c.local(8, ISTORE, 5)
+                || !c.jump(13, IF_ICMPGT, 36) || !c.jump(18, IF_ICMPGT, 34)
+                || !c.local(19, ILOAD, 5) || !c.local(22, ILOAD, 6) || !c.local(25, ILOAD, 7)
+                || c.op(30).getOpcode() != IAND || !c.local(31, ISTORE, 5);
     }
 }

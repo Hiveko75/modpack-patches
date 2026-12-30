@@ -50,6 +50,10 @@ public final class IrisBatchGuard {
         int n = map.size();
         if (n == 0) return true;
         if (n > 3) return false;
+        return onlyEmptyPasses(map, n);
+    }
+
+    private static boolean onlyEmptyPasses(Map<?,?> map, int n) {
         var passes = DefaultTerrainRenderPasses.ALL;
         if (passes.length != 3 || passes[0] == passes[1] || passes[0] == passes[2] || passes[1] == passes[2]) return false;
         for (var pass : passes) {

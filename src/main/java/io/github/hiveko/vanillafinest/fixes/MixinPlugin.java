@@ -36,17 +36,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         String key = moduleKey(mixinClassName);
         if ("elytratrails.players".equals(key)) {
-            // Keep the existing first-person and entry hooks on their normal version checks.
-            // Only independent player trials need this extra bridge guard.
-            var loader = FabricLoader.getInstance();
-            if ((loader.isModLoaded("emf_compat_essential") || loader.isModLoaded("essential_emf_compat"))
-                    && (loader.isModLoaded("essential-container") || loader.isModLoaded("essential"))
-                    && !supportsAllPlayerTrials(ModuleCheck.numberPart(ModuleCheck.installedVersion("elytratrails"))))
-                return false;
-            // Each experiment has its own package and startup switch. None apply by default.
-            int end = mixinClassName.lastIndexOf('.');
-            String trial = mixinClassName.substring(mixinClassName.lastIndexOf('.', end - 1) + 1, end);
-            return ModuleCheck.matches(key) && PlayerTrials.ENABLED.contains(trial);
+            return playerTrialEnabled(key, mixinClassName);
         }
         if ("flashback".equals(key) && FabricLoader.getInstance().isModLoaded("flashback-settings")) {
             return false; // Flashback Settings moves the replay button itself
@@ -58,6 +48,20 @@ public class MixinPlugin implements IMixinConfigPlugin {
         return key == null || ModuleCheck.matches(key);
     }
 
+    private static boolean playerTrialEnabled(String key, String mixinClassName) {
+        // Keep the existing first-person and entry hooks on their normal version checks.
+        // Only independent player trials need this extra bridge guard.
+        var loader = FabricLoader.getInstance();
+        if ((loader.isModLoaded("emf_compat_essential") || loader.isModLoaded("essential_emf_compat"))
+                && (loader.isModLoaded("essential-container") || loader.isModLoaded("essential"))
+                && !supportsAllPlayerTrials(ModuleCheck.numberPart(ModuleCheck.installedVersion("elytratrails"))))
+            return false;
+        // Each experiment has its own package and startup switch. None apply by default.
+        int end = mixinClassName.lastIndexOf('.');
+        String trial = mixinClassName.substring(mixinClassName.lastIndexOf('.', end - 1) + 1, end);
+        return ModuleCheck.matches(key) && PlayerTrials.ENABLED.contains(trial);
+    }
+
     private static boolean supportsAllPlayerTrials(String version) {
         return "1.6.11".equals(version) || "1.6.12".equals(version);
     }
@@ -66,6 +70,21 @@ public class MixinPlugin implements IMixinConfigPlugin {
     private static final class PlayerTrials {
         private static final List<String> MODES = List.of("flight", "settings", "snap", "extract", "emitters", "wing");
         private static final Set<String> ENABLED = read();
+
+        private static void readSelector(Set<String> selected, System.Logger log) {
+            var file = FabricLoader.getInstance().getConfigDir().resolve("contrails-test.txt");
+            try {
+                String mode = java.nio.file.Files.readString(file).replace("\uFEFF", "")
+                        .strip().toLowerCase(java.util.Locale.ROOT);
+                if (MODES.contains(mode)) selected.add(mode);
+                else if (!mode.equals("baseline"))
+                    log.log(System.Logger.Level.WARNING, "Unknown contrails-test.txt mode. Using baseline.");
+            } catch (java.nio.file.NoSuchFileException absent) {
+                // Baseline also works without a selector file.
+            } catch (java.io.IOException e) {
+                log.log(System.Logger.Level.WARNING, "Cannot read contrails-test.txt. Using baseline.", e);
+            }
+        }
 
         private static Set<String> read() {
             var log = System.getLogger("VanillaFinestFixes");
@@ -76,20 +95,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
                 override |= System.getProperty(property) != null;
                 if (Boolean.getBoolean(property)) selected.add(mode);
             }
-            if (!override) {
-                var file = FabricLoader.getInstance().getConfigDir().resolve("contrails-test.txt");
-                try {
-                    String mode = java.nio.file.Files.readString(file).replace("\uFEFF", "")
-                            .strip().toLowerCase(java.util.Locale.ROOT);
-                    if (MODES.contains(mode)) selected.add(mode);
-                    else if (!mode.equals("baseline"))
-                        log.log(System.Logger.Level.WARNING, "Unknown contrails-test.txt mode. Using baseline.");
-                } catch (java.nio.file.NoSuchFileException absent) {
-                    // Baseline also works without a selector file.
-                } catch (java.io.IOException e) {
-                    log.log(System.Logger.Level.WARNING, "Cannot read contrails-test.txt. Using baseline.", e);
-                }
-            }
+            if (!override) readSelector(selected, log);
             // Never report an optimization active if its mixins are absent from this game version.
             String version = ModuleCheck.numberPart(ModuleCheck.installedVersion("elytratrails"));
             Set<String> supported = supportsAllPlayerTrials(version) ? Set.copyOf(MODES) : switch (version) {
@@ -116,6 +122,23 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     /** The {@link ModuleCheck} key a mixin belongs to, or null for mixins that always apply. */
     static String moduleKey(String mixinClassName) {
+        String key = shaderAndTrailKey(mixinClassName);
+        if (key != null) return key;
+        key = integrationKey(mixinClassName);
+        if (key != null) return key;
+        key = appearanceKey(mixinClassName);
+        if (key != null) return key;
+        if (mixinClassName.endsWith(".mixin.polytone.GpuParticlesMixin")
+                || mixinClassName.endsWith(".mixin.polytone.LevelRendererGpuParticlesMixin")) return "polytone.gpu";
+        if (mixinClassName.endsWith(".mixin.polytone.PlayerEmittersWorldFrameMixin")) return "polytone.player_emitters";
+        if (mixinClassName.contains(".mixin.polytone.")) return "polytone";
+        if (mixinClassName.contains(".mixin.esm.")) return "extremesoundmuffler";
+        if (mixinClassName.endsWith(".mixin.weather.SodiumWeatherRangeMixin")) return "sodium.weather";
+        if (mixinClassName.endsWith(".mixin.sodium.QuadGetterNamesMixin")) return "sodium.quadnames";
+        return null;
+    }
+
+    private static String shaderAndTrailKey(String mixinClassName) {
         if (mixinClassName.endsWith(".mixin.iris.GlintTexturesMixin")) return "iris.glint";
         if (mixinClassName.endsWith(".mixin.iris.PipPrepareMixin") || mixinClassName.endsWith(".mixin.iris.IrisPipDepthMixin")) return "iris.pipdepth";
         if (mixinClassName.contains(".mixin.iris.")) return "iris";
@@ -123,6 +146,10 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith(".mixin.elytratrails.TrailPipelinesMixin")) return "elytratrails.pipelines";
         if (mixinClassName.contains(".mixin.elytratrails.players.")) return "elytratrails.players";
         if (mixinClassName.contains(".mixin.elytratrails.")) return "elytratrails";
+        return null;
+    }
+
+    private static String integrationKey(String mixinClassName) {
         if (mixinClassName.contains(".mixin.touchnmotion.")) return "touch_n_motion";
         if (mixinClassName.contains(".mixin.notenoughanimations.")) return "notenoughanimations";
         if (mixinClassName.contains(".mixin.voxy.")) return "voxy";
@@ -133,19 +160,16 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".mixin.immersivestorms.")) return "immersive-storms";
         if (mixinClassName.contains(".mixin.betterclouds.")) return "betterclouds";
         if (mixinClassName.contains(".mixin.flashback.")) return "flashback";
+        return null;
+    }
+
+    private static String appearanceKey(String mixinClassName) {
         if (mixinClassName.endsWith(".mixin.skinshuffle.EmfHeadAnglesMixin")
                 || mixinClassName.endsWith(".mixin.skinshuffle.PictureInPictureRendererMixin")
                 || mixinClassName.endsWith(".mixin.skinshuffle.OpenCarouselButtonMixin")) return "skinshuffle.preview";
         if (mixinClassName.contains(".mixin.skinshuffle.PreviewClock")) return "skinshuffle.clock";
         if (mixinClassName.contains(".mixin.skinshuffle.")) return "skinshuffle";
         if (mixinClassName.contains(".mixin.cullleaves.")) return "cullleaves";
-        if (mixinClassName.endsWith(".mixin.polytone.GpuParticlesMixin")
-                || mixinClassName.endsWith(".mixin.polytone.LevelRendererGpuParticlesMixin")) return "polytone.gpu";
-        if (mixinClassName.endsWith(".mixin.polytone.PlayerEmittersWorldFrameMixin")) return "polytone.player_emitters";
-        if (mixinClassName.contains(".mixin.polytone.")) return "polytone";
-        if (mixinClassName.contains(".mixin.esm.")) return "extremesoundmuffler";
-        if (mixinClassName.endsWith(".mixin.weather.SodiumWeatherRangeMixin")) return "sodium.weather";
-        if (mixinClassName.endsWith(".mixin.sodium.QuadGetterNamesMixin")) return "sodium.quadnames";
         return null;
     }
 

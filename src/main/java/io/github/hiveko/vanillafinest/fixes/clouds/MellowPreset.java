@@ -117,16 +117,20 @@ final class MellowPreset {
             if (!KEY.equals(key(current)) && !(sorted && restorePreset != null)) restorePreset = current;
             selectedPreset.setInt(config, index);
         } else if (KEY.equals(key(current))) {
-            int index = restorePreset != null ? list.indexOf(restorePreset) : -1;
-            if (index < 0) index = indexOfKey(list, "default");
-            if (index < 0) {
-                for (int i = 0; i < list.size(); i++) {
-                    if (!KEY.equals(key(list.get(i)))) { index = i; break; }
-                }
-            }
-            if (index >= 0) selectedPreset.setInt(config, index);
+            restoreSelection(config, list);
         }
         return true;
+    }
+
+    private static void restoreSelection(Object config, List<Object> list) throws ReflectiveOperationException {
+        int index = restorePreset != null ? list.indexOf(restorePreset) : -1;
+        if (index < 0) index = indexOfKey(list, "default");
+        if (index < 0) {
+            for (int i = 0; i < list.size(); i++) {
+                if (!KEY.equals(key(list.get(i)))) { index = i; break; }
+            }
+        }
+        if (index >= 0) selectedPreset.setInt(config, index);
     }
 
     /** A copy of the Default preset (or the first one) with the Mellow values above. */

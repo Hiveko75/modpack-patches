@@ -35,16 +35,7 @@ public final class ResourcePreload {
         var plan = PerformanceOptions.ACTIVE;
         boolean initial = firstLoad;
         firstLoad = false;
-        if (initial && plan.flightClasses()) resolve("Flight", List.of(
-                "net.minecraft.client.particle.FireworkParticles",
-                "io.github.hiveko.vanillafinest.fixes.elytratrails.UnfoldingWings",
-                "dbrighthd.elytratrails.rendering.WingTipSampler$EmfInfo",
-                "dbrighthd.elytratrails.rendering.Trail$Point",
-                "net.minecraft.client.resources.metadata.texture.PaletteMetadataSection",
-                "com.google.common.base.CaseFormat$1",
-                "net.minecraft.util.HashOps$MapHashBuilder",
-                "net.minecraft.core.component.DataComponentPatch$SplitResult",
-                "com.google.common.primitives.Shorts"));
+        if (initial) resolveFlightClasses(plan);
         // Only scan during menu loads. Never do the bulk work on an in-world refresh.
         boolean bulk = plan.cbbgAll() && mc.level == null;
         if (!plan.terrain() && !plan.fxaaPreload() && !bulk) return;
@@ -61,6 +52,23 @@ public final class ResourcePreload {
             return;
         }
         if (bulk) preloadAll(mc, backend);
+        warmPipelines(mc, plan);
+    }
+
+    private static void resolveFlightClasses(PerformanceOptions plan) {
+        if (plan.flightClasses()) resolve("Flight", List.of(
+                "net.minecraft.client.particle.FireworkParticles",
+                "io.github.hiveko.vanillafinest.fixes.elytratrails.UnfoldingWings",
+                "dbrighthd.elytratrails.rendering.WingTipSampler$EmfInfo",
+                "dbrighthd.elytratrails.rendering.Trail$Point",
+                "net.minecraft.client.resources.metadata.texture.PaletteMetadataSection",
+                "com.google.common.base.CaseFormat$1",
+                "net.minecraft.util.HashOps$MapHashBuilder",
+                "net.minecraft.core.component.DataComponentPatch$SplitResult",
+                "com.google.common.primitives.Shorts"));
+    }
+
+    private static void warmPipelines(Minecraft mc, PerformanceOptions plan) {
         if (plan.fxaaPreload() && mc.level == null) {
             try {
                 FxaaWarmup.run(mc);
@@ -112,32 +120,36 @@ public final class ResourcePreload {
                 return;
             }
 
-            // CBBG adds entries to this same map during lookup. Snapshot keys by
-            // identity, since two different pipelines may have the same location.
-            Object[] keys = live.keySet().toArray();
-            int eligible = 0, ready = 0, failed = 0;
-            for (Object key : keys) {
-                if (!(key instanceof RenderPipeline pipeline)
-                        || !(live.get(key) instanceof CompiledRenderPipeline base)) continue;
-                try {
-                    var targets = pipeline.getColorTargetStates();
-                    if (targets.size() != 1 || targets.getFirst() == null
-                            || targets.getFirst().format() != GpuFormat.RGBA8_UNORM) continue;
-                    eligible++;
-                    Object variant = lookup.invoke(null, base, floats);
-                    if (variant instanceof CompiledRenderPipeline && variant != base
-                            && live.containsValue(variant)) ready++;
-                } catch (InvocationTargetException | LinkageError | RuntimeException e) {
-                    if (e.getCause() instanceof VirtualMachineError fatal) throw fatal;
-                    if (++failed <= 3) LOG.warn("CBBG preload skipped " + pipeline.getLocation(), e);
-                }
-            }
-            LOG.info("CBBG preload cache={} snapshot={} eligible={} ready={} added={} errors={} elapsedUs={}",
-                    System.identityHashCode(cache), keys.length, eligible, ready, live.size() - keys.length,
-                    failed, (System.nanoTime() - start) / 1000);
+            warmCachedPipelines(cache, live, lookup, floats, start);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             LOG.warn("CBBG preload stopped. Normal draw path still active", e);
         }
+    }
+
+    private static void warmCachedPipelines(PipelineCache cache, Map<?, ?> live, java.lang.reflect.Method lookup, List<?> floats, long start) throws IllegalAccessException {
+        // CBBG adds entries to this same map during lookup. Snapshot keys by
+        // identity, since two different pipelines may have the same location.
+        Object[] keys = live.keySet().toArray();
+        int eligible = 0, ready = 0, failed = 0;
+        for (Object key : keys) {
+            if (!(key instanceof RenderPipeline pipeline)
+                    || !(live.get(key) instanceof CompiledRenderPipeline base)) continue;
+            try {
+                var targets = pipeline.getColorTargetStates();
+                if (targets.size() != 1 || targets.getFirst() == null
+                        || targets.getFirst().format() != GpuFormat.RGBA8_UNORM) continue;
+                eligible++;
+                Object variant = lookup.invoke(null, base, floats);
+                if (variant instanceof CompiledRenderPipeline && variant != base
+                        && live.containsValue(variant)) ready++;
+            } catch (InvocationTargetException | LinkageError | RuntimeException e) {
+                if (e.getCause() instanceof VirtualMachineError fatal) throw fatal;
+                if (++failed <= 3) LOG.warn("CBBG preload skipped " + pipeline.getLocation(), e);
+            }
+        }
+        LOG.info("CBBG preload cache={} snapshot={} eligible={} ready={} added={} errors={} elapsedUs={}",
+                System.identityHashCode(cache), keys.length, eligible, ready, live.size() - keys.length,
+                failed, (System.nanoTime() - start) / 1000);
     }
 
     private static boolean shaders() throws ReflectiveOperationException {

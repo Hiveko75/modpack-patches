@@ -28,31 +28,44 @@ public final class WingReuse {
         var dispatcher = mc.getEntityRenderDispatcher();
         var skinRenderer = dispatcher.getRenderer(player);
         var state = FRAME.get().take(mc.level, player, skinRenderer, partial);
-        if (state == null || state.getClass() != AvatarRenderState.class
-                || blank.getClass() != AvatarRenderState.class || renderer.getClass() != AvatarRenderer.class
-                || mc.player != player || player.level() != mc.level || mc.getCameraEntity() != player
-                || state.id != player.getId() || !state.isFallFlying || !mc.player.isFallFlying()
-                || state.isPassenger || state.isSpectator || state.leashStates != null
+        if (invalidRenderTypes(state, blank, renderer) || invalidFlight(mc, player, state)
                 || ModStatuses.CPM_LOADED || FlashBackUtil.isInReplay()
                 // Contrails starts with a blank slim state. Submission uses the actual skin.
                 || skinRenderer == null || skinRenderer.getClass() != AvatarRenderer.class
                 || dispatcher.getRenderer(state) != skinRenderer
                 || !(state instanceof WingCopy source)) {
-            if (Counts.ON) Counts.recordWingMiss();
-            return null;
+            return miss();
         }
         if (!Cosmetics.available()) {
-            if (Counts.ON) Counts.recordWingMiss();
-            return null;
+            return miss();
         }
         var copy = source.vf$copyForWing();
-        if (copy == null || copy == state
-                || !WingAttachments.detach(copy)
-                || !TextureState.initialize(copy, player)) {
-            if (Counts.ON) Counts.recordWingMiss();
-            return null;
+        if (invalidCopy(copy, state, player)) {
+            return miss();
         }
         return copy;
+    }
+
+    private static AvatarRenderState miss() {
+        if (Counts.ON) Counts.recordWingMiss();
+        return null;
+    }
+
+    private static boolean invalidCopy(AvatarRenderState copy, AvatarRenderState state, Entity player) {
+        return copy == null || copy == state
+                || !WingAttachments.detach(copy)
+                || !TextureState.initialize(copy, player);
+    }
+
+    private static boolean invalidRenderTypes(AvatarRenderState state, EntityRenderState blank, EntityRenderer<?, ?> renderer) {
+        return state == null || state.getClass() != AvatarRenderState.class
+                || blank.getClass() != AvatarRenderState.class || renderer.getClass() != AvatarRenderer.class;
+    }
+
+    private static boolean invalidFlight(Minecraft mc, Entity player, AvatarRenderState state) {
+        return mc.player != player || player.level() != mc.level || mc.getCameraEntity() != player
+                || state.id != player.getId() || !state.isFallFlying || !mc.player.isFallFlying()
+                || state.isPassenger || state.isSpectator || state.leashStates != null;
     }
 
     private static boolean reported;

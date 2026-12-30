@@ -52,7 +52,32 @@ public final class PerformancePlugin extends MixinPlugin {
         if (!Boolean.parseBoolean(FixesSettings.get("performance.enabled", "true").trim())) return;
 
         PerformanceOptions plan = PerformanceOptions.ACTIVE;
-        boolean slots = flag("bbeSlots", true) && matches("betterblockentities", "1.4.0+mc26.2",
+        boolean slots = supportsSlots();
+        boolean sodium = supportsSodium();
+        boolean smoke = supportsSmoke();
+        boolean touch = supportsTouch();
+        // ScalableLux replaces the light engine: it leaves a chunk's sky light sources empty and skips the scan
+        // this change shortens. Beside it the two hooks would only sit on the same methods and do nothing.
+        boolean lux = loader.isModLoaded("scalablelux");
+        if (lux && flag("skylight", true)) LOG.info("Sky light change left out: ScalableLux replaces that scan");
+        boolean skylight = supportsSkylight(lux);
+        boolean readiness = supportsReadiness();
+
+        add(slots, "ShelfSlotsMixin", "CampfireSlotsMixin");
+        // A switch of its own under the Sodium one, so this change can be compared alone: off, everything else stays.
+        add(sodium && flag("nativeBuffer", true), "NativeBufferMixin");
+        add(touch, "LivingStateMixin", "DrawnEntitiesMixin");
+        add(skylight, "PacketLightMixin", "SkyLightMixin");
+        add(readiness, "ChunkTrackerMixin");
+        add(plan.cameraSections(), "CameraSectionsMixin", "SectionCenterAccessor");
+        add(smoke, "CampfireSmokeLightMixin");
+        add(plan.preload(), "ResourcePreloadMixin");
+        LOG.info("26.2 performance mixins selected {}", selected);
+        LOG.info("26.2 preload and camera options {}", plan);
+    }
+
+    private static boolean supportsSlots() {
+        return flag("bbeSlots", true) && matches("betterblockentities", "1.4.0+mc26.2",
                 BBE + "ShelfManager.class", "5749B50AA321DA3AF17881FBE69EDAA74B0E9D2968ED181E0B5A3D9084D27579",
                 BBE + "CampfireManager.class", "A306595BDC2887D99EBB33F02B6461058738941EC0A5548174DC64F645E13447")
                 && matches("minecraft", "26.2",
@@ -61,13 +86,19 @@ public final class PerformancePlugin extends MixinPlugin {
                 "5FBCE38CEC9059118E40F2F7D3AD7DC267827EE63E52534CFE35A9A34183B9E7",
                 "net/minecraft/world/level/block/entity/CampfireBlockEntity.class",
                 "23965733553196DD5E4A5D01E75DE355B35B776AA4A976C32800740B38CD9E89");
-        boolean sodium = flag("sodium", true)
+    }
+
+    private static boolean supportsSodium() {
+        return flag("sodium", true)
                 && matches("sodium", SODIUM,
                     "net/caffeinemc/mods/sodium/client/util/NativeBuffer.class",
                     "95FE96D3E351C4EA48225A9EA3096A8AC22D098717DAB7A559D145530FE37ABC",
                     "net/caffeinemc/mods/sodium/client/util/NativeBuffer$BufferReference.class",
                     "2FD3B9180DF380D3E005473A583F9F8B9878F802603675E3F0A267FFBD24EC1A");
-        boolean smoke = flag("campfireSmokeLightFilter", true)
+    }
+
+    private static boolean supportsSmoke() {
+        return flag("campfireSmokeLightFilter", true)
                 && matches("lambdynlights", "4.12.5+26.2",
                     "dev/lambdaurora/lambdynlights/LambDynLights.class",
                     "CFCE2A7A3F4CFCCA7E344436C5DB8920A0D6C4E2BA5E6FA54A849CB0AB69513E",
@@ -85,7 +116,10 @@ public final class PerformancePlugin extends MixinPlugin {
                     "net/minecraft/client/particle/ParticleGroup.class",
                     "B07F25E264D8B0A0F2C6B664909BE297EDAAD3F6E008D615189B301E374851CC")
                 && verifiedSmokeTick();
-        boolean touch = flag("touch", true)
+    }
+
+    private static boolean supportsTouch() {
+        return flag("touch", true)
                 && matches("touch_n_motion", "1.0.5",
                     "strm/touchnmotion/interaction/DrawnEntities.class",
                     "363A816E39A3B00DDBD74D70165C587B443E04A4A91715F87A1DA92D478E5867",
@@ -94,11 +128,10 @@ public final class PerformancePlugin extends MixinPlugin {
                 && matches("minecraft", "26.2",
                     "net/minecraft/client/renderer/entity/state/LivingEntityRenderState.class",
                     "4FFDDE1A9B918A0A7FCB3F4951A82789CBF1AB1AEF297D9D49917A80DE7FFD96");
-        // ScalableLux replaces the light engine: it leaves a chunk's sky light sources empty and skips the scan
-        // this change shortens. Beside it the two hooks would only sit on the same methods and do nothing.
-        boolean lux = loader.isModLoaded("scalablelux");
-        if (lux && flag("skylight", true)) LOG.info("Sky light change left out: ScalableLux replaces that scan");
-        boolean skylight = !lux && flag("skylight", true)
+    }
+
+    private static boolean supportsSkylight(boolean lux) {
+        return !lux && flag("skylight", true)
                 && matches("minecraft", "26.2",
                     "net/minecraft/world/level/lighting/ChunkSkyLightSources.class",
                     "864A79485E08CF347286F81CF12A05FDF9F64A579AFE140E7CD854CFECC37229",
@@ -106,24 +139,15 @@ public final class PerformancePlugin extends MixinPlugin {
                     "5D5D2D1EEEADED3FF42AC00C6C177E1962156D277D75C2B23F1CDEE0DADF42E4",
                     "net/minecraft/world/level/chunk/ChunkAccess.class",
                     "E105198E160EDABA51F5C2D22B6A1F473DCAAEE10EE2141F772BDDF33BC4B49E");
-        boolean readiness = flag("readiness", true)
+    }
+
+    private static boolean supportsReadiness() {
+        return flag("readiness", true)
                 && matches("sodium", SODIUM,
                     CHUNK + "map/ChunkTracker.class",
                     "4D213A5D14FC44A07F5AACCA9CF8E71E50ADB2BA96C788DCB0D3C0F6E728B3C4",
                     CHUNK + "map/ChunkStatus.class",
                     "263596654D95FD8692FD94DFDD547A32EF953C657B63E8D5B2AD3C62342B5ABD");
-
-        add(slots, "ShelfSlotsMixin", "CampfireSlotsMixin");
-        // A switch of its own under the Sodium one, so this change can be compared alone: off, everything else stays.
-        add(sodium && flag("nativeBuffer", true), "NativeBufferMixin");
-        add(touch, "LivingStateMixin", "DrawnEntitiesMixin");
-        add(skylight, "PacketLightMixin", "SkyLightMixin");
-        add(readiness, "ChunkTrackerMixin");
-        add(plan.cameraSections(), "CameraSectionsMixin", "SectionCenterAccessor");
-        add(smoke, "CampfireSmokeLightMixin");
-        add(plan.preload(), "ResourcePreloadMixin");
-        LOG.info("26.2 performance mixins selected {}", selected);
-        LOG.info("26.2 preload and camera options {}", plan);
     }
 
     private void add(boolean enabled, String... names) {

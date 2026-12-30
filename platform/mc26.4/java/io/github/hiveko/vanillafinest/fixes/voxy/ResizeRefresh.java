@@ -136,53 +136,61 @@ public final class ResizeRefresh {
         }
         try {
             if (ticksLeft >= 0) {
-                if (ticksLeft > 0) {
-                    ticksLeft--;
-                    return;
-                }
-                // The ticks are over. Without a frame at the other size nothing has been resized yet, so wait
-                // for Voxy's frames (see the class comment), but not for ever.
-                if (!windowMode && framesSeen < framesNeeded && mc.level != null && waited++ < GIVE_UP_TICKS) {
-                    return;
-                }
-                ticksLeft = -1;
-                back(mc);
+                restoreWhenReady(mc);
                 return;
             }
             if (!requested) {
                 return;
             }
-            requested = false;
-            String mode = mode();
-            if (mc.level == null || "off".equals(mode)) {
-                return;
-            }
-            windowMode = "window".equals(mode);
-            int ticks = number(TICKS_KEY, windowMode ? 10 : 1, 1, 200);
-            if (windowMode) {
-                ((MinecraftInvoker) mc).vanillaFinest$toggleFullscreen();
-                VanillaFinestFixes.LOGGER.info("Voxy resize refresh: fullscreen toggled, toggling back in {} tick(s)", ticks);
-            } else {
-                Window window = mc.getWindow();
-                Window.FramebufferSize real = window.queryFramebufferSize();
-                int height = Math.max(1, real.height() - number(PIXELS_KEY, 1, 1, 100_000));
-                if (height == real.height()) {
-                    return;     // a framebuffer one pixel high: there is no other height to report
-                }
-                heightBefore = voxyHeight;
-                framesNeeded = number(FRAMES_KEY, 3, 0, 1000);
-                report(window, real.width(), height);
-                VanillaFinestFixes.LOGGER.info("Voxy resize refresh: buffers at {}x{} instead of {}x{} for {} tick(s) and {} frame(s)",
-                        real.width(), height, real.width(), real.height(), ticks, framesNeeded);
-            }
-            framesSeen = 0;
-            waited = 0;
-            ticksLeft = ticks - 1;
+            beginRefresh(mc);
         } catch (RuntimeException | LinkageError e) {
             failed = true;
             ticksLeft = -1;
             VanillaFinestFixes.LOGGER.warn("Voxy resize refresh failed; it is off until the game is restarted", e);
         }
+    }
+
+    private static void restoreWhenReady(Minecraft mc) {
+        if (ticksLeft > 0) {
+            ticksLeft--;
+            return;
+        }
+        // The ticks are over. Without a frame at the other size nothing has been resized yet, so wait
+        // for Voxy's frames (see the class comment), but not for ever.
+        if (!windowMode && framesSeen < framesNeeded && mc.level != null && waited++ < GIVE_UP_TICKS) {
+            return;
+        }
+        ticksLeft = -1;
+        back(mc);
+    }
+
+    private static void beginRefresh(Minecraft mc) {
+        requested = false;
+        String mode = mode();
+        if (mc.level == null || "off".equals(mode)) {
+            return;
+        }
+        windowMode = "window".equals(mode);
+        int ticks = number(TICKS_KEY, windowMode ? 10 : 1, 1, 200);
+        if (windowMode) {
+            ((MinecraftInvoker) mc).vanillaFinest$toggleFullscreen();
+            VanillaFinestFixes.LOGGER.info("Voxy resize refresh: fullscreen toggled, toggling back in {} tick(s)", ticks);
+        } else {
+            Window window = mc.getWindow();
+            Window.FramebufferSize real = window.queryFramebufferSize();
+            int height = Math.max(1, real.height() - number(PIXELS_KEY, 1, 1, 100_000));
+            if (height == real.height()) {
+                return;     // a framebuffer one pixel high: there is no other height to report
+            }
+            heightBefore = voxyHeight;
+            framesNeeded = number(FRAMES_KEY, 3, 0, 1000);
+            report(window, real.width(), height);
+            VanillaFinestFixes.LOGGER.info("Voxy resize refresh: buffers at {}x{} instead of {}x{} for {} tick(s) and {} frame(s)",
+                    real.width(), height, real.width(), real.height(), ticks, framesNeeded);
+        }
+        framesSeen = 0;
+        waited = 0;
+        ticksLeft = ticks - 1;
     }
 
     private static void back(Minecraft mc) {

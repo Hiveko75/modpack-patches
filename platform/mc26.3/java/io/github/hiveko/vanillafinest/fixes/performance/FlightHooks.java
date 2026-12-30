@@ -50,20 +50,10 @@ final class FlightHooks {
                 + "Lnet/minecraft/client/renderer/blockentity/state/BlockEntityRenderState;");
         var ops = code(method);
         if (ops.size() != 25 || (method.access & ACC_STATIC) == 0
-                || !local(ops.get(0), ALOAD, 0) || !call(ops.get(1), entity, "getItems", "()L" + LIST + ";")
-                || !call(ops.get(2), LIST, "iterator", "()Ljava/util/Iterator;")
-                || !local(ops.get(3), ASTORE, 5) || !local(ops.get(4), ALOAD, 5)
-                || !call(ops.get(5), "java/util/Iterator", "hasNext", "()Z")
+                || invalidIterator(ops, entity)
                 || !(ops.get(6) instanceof JumpInsnNode empty) || empty.getOpcode() != IFEQ
-                || destination(empty) != ops.get(23) || !local(ops.get(7), ALOAD, 5)
-                || !call(ops.get(8), "java/util/Iterator", "next", "()Ljava/lang/Object;")
-                || !(ops.get(12) instanceof FieldInsnNode f) || !f.name.equals("EMPTY")
-                || !f.owner.equals("net/minecraft/world/item/ItemStack")
-                || !(ops.get(13) instanceof JumpInsnNode skip) || skip.getOpcode() != IF_ACMPEQ
-                || destination(skip) != ops.get(22) || ops.get(14).getOpcode() != INVOKESTATIC
-                || !(ops.get(20) instanceof MethodInsnNode dispatch) || !dispatch.name.equals("tryExtractRenderState")
-                || ops.get(21).getOpcode() != ARETURN || ops.get(23).getOpcode() != ACONST_NULL
-                || ops.get(24).getOpcode() != ARETURN) return false;
+                || destination(empty) != ops.get(23) || invalidStackCheck(ops)
+                || invalidDispatch(ops)) return false;
 
         // Reuse the original dispatcher and null return. Slot 5 is unused until the iterator store.
         var occupied = new LabelNode();
@@ -83,5 +73,27 @@ final class FlightHooks {
         method.instructions.insertBefore(ops.get(14), occupied);
         method.instructions.insertBefore(ops.get(2), scan);
         return true;
+    }
+
+    private static boolean invalidIterator(List<AbstractInsnNode> ops, String entity) {
+        return !local(ops.get(0), ALOAD, 0) || !call(ops.get(1), entity, "getItems", "()L" + LIST + ";")
+                || !call(ops.get(2), LIST, "iterator", "()Ljava/util/Iterator;")
+                || !local(ops.get(3), ASTORE, 5) || !local(ops.get(4), ALOAD, 5)
+                || !call(ops.get(5), "java/util/Iterator", "hasNext", "()Z");
+    }
+
+    private static boolean invalidStackCheck(List<AbstractInsnNode> ops) {
+        return !local(ops.get(7), ALOAD, 5)
+                || !call(ops.get(8), "java/util/Iterator", "next", "()Ljava/lang/Object;")
+                || !(ops.get(12) instanceof FieldInsnNode f) || !f.name.equals("EMPTY")
+                || !f.owner.equals("net/minecraft/world/item/ItemStack");
+    }
+
+    private static boolean invalidDispatch(List<AbstractInsnNode> ops) {
+        return !(ops.get(13) instanceof JumpInsnNode skip) || skip.getOpcode() != IF_ACMPEQ
+                || destination(skip) != ops.get(22) || ops.get(14).getOpcode() != INVOKESTATIC
+                || !(ops.get(20) instanceof MethodInsnNode dispatch) || !dispatch.name.equals("tryExtractRenderState")
+                || ops.get(21).getOpcode() != ARETURN || ops.get(23).getOpcode() != ACONST_NULL
+                || ops.get(24).getOpcode() != ARETURN;
     }
 }

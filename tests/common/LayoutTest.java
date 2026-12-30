@@ -1,0 +1,91 @@
+package io.github.hiveko.vanillafinest.fixes.performance;
+
+import org.junit.jupiter.api.Test;
+import org.objectweb.asm.tree.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.objectweb.asm.Opcodes.*;
+
+/** Synthetic instruction lists for matching only. No Minecraft classes are loaded. */
+class LayoutTest {
+    private static ClassNode iris() {
+        var node = new ClassNode();
+        node.name = "Fixture";
+        for (String name : new String[]{"cachedBatches", "regularCachedBatches", "shadowCachedBatches"}) {
+            node.fields.add(new FieldNode(0, name, "Ljava/util/Map;", null, null));
+        }
+        node.fields.add(new FieldNode(0, "iris$shadowRenderListActive", "Z", null, null));
+        var method = new MethodNode(0, "onGeometrySegmentChange", "(I)V", null, null);
+        node.methods.add(method);
+        var ops = method.instructions;
+        ops.add(new MethodInsnNode(INVOKEVIRTUAL, node.name, "onVertexSegmentChanged", "(I)V", false));
+        ops.add(new VarInsnNode(ALOAD, 0));
+        ops.add(new VarInsnNode(ASTORE, 2));
+        ops.add(new VarInsnNode(ALOAD, 0));
+        ops.add(new VarInsnNode(ALOAD, 2));
+        ops.add(new MethodInsnNode(INVOKEVIRTUAL, node.name, "handler$iris$clearAllBatchesAfterGeometryChange",
+                "(LFixture;)V", false));
+        return node;
+    }
+
+    @Test
+    void irisKeepsOriginalCallAndRejectsChangedLayouts() {
+        var valid = iris();
+        var ops = valid.methods.getFirst().instructions;
+        var clear = ops.getLast();
+        assertTrue(IrisHooks.install(valid));
+        assertInstanceOf(LabelNode.class, clear.getNext());
+        assertEquals(5, valid.methods.getFirst().maxStack);
+
+        var changed = iris();
+        ops = changed.methods.getFirst().instructions;
+        ((VarInsnNode) ops.get(4)).var = 3;
+        var before = ops.toArray();
+        assertFalse(IrisHooks.install(changed));
+        assertArrayEquals(before, ops.toArray());
+
+        var duplicate = iris();
+        ops = duplicate.methods.getFirst().instructions;
+        ops.add(ops.getLast().clone(null));
+        assertFalse(IrisHooks.install(duplicate));
+        assertEquals(7, ops.size());
+    }
+
+    private static ClassNode readiness(int increment) {
+        var node = new ClassNode();
+        var method = new MethodNode(0, "updateMerged", "(II)V", null, null);
+        node.methods.add(method);
+        var labels = new LabelNode[71];
+        for (int i = 0; i < labels.length; i++) labels[i] = new LabelNode();
+        for (int i = 0; i < labels.length; i++) {
+            method.instructions.add(labels[i]);
+            method.instructions.add(new InsnNode(NOP));
+        }
+        var ops = method.instructions;
+        var original = ops.toArray();
+        for (int site : new int[]{8, 31}) ops.set(original[2 * site + 1], new VarInsnNode(ISTORE, 5));
+        ops.set(original[2 * 13 + 1], new JumpInsnNode(IF_ICMPGT, labels[36]));
+        ops.set(original[2 * 18 + 1], new JumpInsnNode(IF_ICMPGT, labels[34]));
+        for (int site : new int[]{19, 36}) ops.set(original[2 * site + 1], new VarInsnNode(ILOAD, 5));
+        ops.set(original[2 * 22 + 1], new VarInsnNode(ILOAD, 6));
+        ops.set(original[2 * 25 + 1], new VarInsnNode(ILOAD, 7));
+        ops.set(original[2 * 30 + 1], new InsnNode(IAND));
+        ops.set(original[2 * 32 + 1], new IincInsnNode(7, increment));
+        ops.set(original[2 * 33 + 1], new JumpInsnNode(GOTO, labels[16]));
+        ops.set(original[2 * 37 + 1], new InsnNode(ICONST_3));
+        ops.set(original[2 * 38 + 1], new JumpInsnNode(IF_ICMPNE, labels[55]));
+        return node;
+    }
+
+    @Test
+    void readinessIgnoresLabelsButRequiresTheExactLoop() {
+        var valid = readiness(1);
+        assertTrue(LoopGuards.readiness(valid));
+        assertEquals(152, valid.methods.getFirst().instructions.size());
+        var invalid = readiness(2);
+        var ops = invalid.methods.getFirst().instructions;
+        var before = ops.toArray();
+        assertFalse(LoopGuards.readiness(invalid));
+        assertArrayEquals(before, ops.toArray());
+    }
+}

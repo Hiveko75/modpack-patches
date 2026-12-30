@@ -50,14 +50,18 @@ final class LoopGuards {
                 || !lightTest(c, 71) || !lightTest(c, 77)
                 || !c.jump(80, GOTO, 83) || c.op(81).getOpcode() != ICONST_1
                 || !c.local(82, ISTORE, 4) || !c.jump(84, GOTO, 37)
-                || !c.local(85, ILOAD, 6) || !c.jump(86, IFEQ, 164)
-                || !c.local(87, ILOAD, 4) || !c.jump(88, IFNE, 164)
-                || !c.local(164, ILOAD, 4) || !c.jump(165, IFNE, 168)) return false;
+                || invalidLightExit(c)) return false;
 
         // Both light layers set the same flag. Once true, the all-air result
         // is immaterial. Exit only the probe, before the original second pass.
         c.method.instructions.insert(c.op(82), new JumpInsnNode(GOTO, c.target(39)));
         return true;
+    }
+
+    private static boolean invalidLightExit(Code c) {
+        return !c.local(85, ILOAD, 6) || !c.jump(86, IFEQ, 164)
+                || !c.local(87, ILOAD, 4) || !c.jump(88, IFNE, 164)
+                || !c.local(164, ILOAD, 4) || !c.jump(165, IFNE, 168);
     }
 
     private static boolean lightTest(Code c, int i) {
@@ -72,10 +76,7 @@ final class LoopGuards {
 
     static boolean readiness(ClassNode target) {
         var c = code(target, "updateMerged", "(II)V", 71);
-        if (c == null || !c.local(8, ISTORE, 5)
-                || !c.jump(13, IF_ICMPGT, 36) || !c.jump(18, IF_ICMPGT, 34)
-                || !c.local(19, ILOAD, 5) || !c.local(22, ILOAD, 6) || !c.local(25, ILOAD, 7)
-                || c.op(30).getOpcode() != IAND || !c.local(31, ISTORE, 5)
+        if (c == null || invalidReadinessLoop(c)
                 || !(c.op(32) instanceof IincInsnNode inc) || inc.var != 7 || inc.incr != 1
                 || !c.jump(33, GOTO, 16) || !c.local(36, ILOAD, 5)
                 || c.op(37).getOpcode() != ICONST_3 || !c.jump(38, IF_ICMPNE, 55)) return false;
@@ -97,5 +98,12 @@ final class LoopGuards {
         c.method.instructions.insertBefore(c.op(32), next);
         c.method.instructions.insertBefore(c.op(19), guard);
         return true;
+    }
+
+    private static boolean invalidReadinessLoop(Code c) {
+        return !c.local(8, ISTORE, 5)
+                || !c.jump(13, IF_ICMPGT, 36) || !c.jump(18, IF_ICMPGT, 34)
+                || !c.local(19, ILOAD, 5) || !c.local(22, ILOAD, 6) || !c.local(25, ILOAD, 7)
+                || c.op(30).getOpcode() != IAND || !c.local(31, ISTORE, 5);
     }
 }

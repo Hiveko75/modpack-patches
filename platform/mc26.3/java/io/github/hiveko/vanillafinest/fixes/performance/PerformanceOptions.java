@@ -50,21 +50,7 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "E44E0514FD881E360666A30C6338DF2BB47E8EB88810379549207F6A42383C3F");
         // The same bytecode check as the other Sodium patches. The terrain preload uses Sodium's own
         // ShaderChunkRenderer.compileProgram, so the pipelines are the objects the world then draws with.
-        boolean sodium = game && terrain && matches("sodium", "0.9.3-beta.1+mc26.3",
-                "net/caffeinemc/mods/sodium/client/render/chunk/ChunkRenderer.class",
-                "442213E7B32D2F7D6AE109C6BCD102C289D90B5A230CABA009F1C3007CE240CB",
-                "net/caffeinemc/mods/sodium/client/render/chunk/DefaultChunkRenderer.class",
-                "E83545A59EDE6438A5FB9E6F2615FF7BDEA505B8ACFBD3BBF1D34E2303134B55",
-                "net/caffeinemc/mods/sodium/client/render/chunk/ShaderChunkRenderer.class",
-                "D8F347E89B4B35EB30418AE5D6227703E8C87446C58EF1483D31AD5787E907B0",
-                "net/caffeinemc/mods/sodium/client/render/chunk/RenderSectionManager.class",
-                "E6649305507D88355B694A673FCD2BC200444DC166B774BA4A65AAFA1F9440CC",
-                "net/caffeinemc/mods/sodium/client/render/chunk/terrain/DefaultTerrainRenderPasses.class",
-                "0F16663D97DB3EB5D6F99F0A9F358C01792EAC16479F3CA8167D9942D5CAF6DD",
-                "net/caffeinemc/mods/sodium/client/render/chunk/terrain/TerrainRenderPass.class",
-                "9711D563D3C57A4F15F7895B649A3E98158D9ABCA2C2DB9946474F0F02320583",
-                "net/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkMeshFormats.class",
-                "5356997C910505DAF002DC72D203EF7BB2DF487BA7035DBE2DD2F0818A278F8C");
+        boolean sodium = supportsSodium(terrain, game);
         // Iris reads the vertex format through its own redirect in createShader. Only this version was read.
         if (sodium && FabricLoader.getInstance().isModLoaded("iris")) {
             sodium = matches("iris", "1.11.7+mc26.3",
@@ -88,7 +74,32 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
         // The preload asks that same method, so these are the classes on that path.
         // The bulk pass works independently of Sodium. Only the terrain pass depends on Sodium.
         boolean all = flag("cbbgAll", false) && !legacyExtra();
-        boolean cbbg = game && (sodium || all) && FabricLoader.getInstance().isModLoaded("cbbg")
+        boolean cbbg = supportsCbbg(game, sodium, all);
+        fxaa = supportsFxaa(fxaa, game);
+        camera = supportsCamera(camera);
+        return new PerformanceOptions(game && flight, sodium, sodium && cbbg, fxaa, camera, all && cbbg);
+    }
+
+    private static boolean supportsSodium(boolean terrain, boolean game) {
+        return game && terrain && matches("sodium", "0.9.3-beta.1+mc26.3",
+                "net/caffeinemc/mods/sodium/client/render/chunk/ChunkRenderer.class",
+                "442213E7B32D2F7D6AE109C6BCD102C289D90B5A230CABA009F1C3007CE240CB",
+                "net/caffeinemc/mods/sodium/client/render/chunk/DefaultChunkRenderer.class",
+                "E83545A59EDE6438A5FB9E6F2615FF7BDEA505B8ACFBD3BBF1D34E2303134B55",
+                "net/caffeinemc/mods/sodium/client/render/chunk/ShaderChunkRenderer.class",
+                "D8F347E89B4B35EB30418AE5D6227703E8C87446C58EF1483D31AD5787E907B0",
+                "net/caffeinemc/mods/sodium/client/render/chunk/RenderSectionManager.class",
+                "E6649305507D88355B694A673FCD2BC200444DC166B774BA4A65AAFA1F9440CC",
+                "net/caffeinemc/mods/sodium/client/render/chunk/terrain/DefaultTerrainRenderPasses.class",
+                "0F16663D97DB3EB5D6F99F0A9F358C01792EAC16479F3CA8167D9942D5CAF6DD",
+                "net/caffeinemc/mods/sodium/client/render/chunk/terrain/TerrainRenderPass.class",
+                "9711D563D3C57A4F15F7895B649A3E98158D9ABCA2C2DB9946474F0F02320583",
+                "net/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkMeshFormats.class",
+                "5356997C910505DAF002DC72D203EF7BB2DF487BA7035DBE2DD2F0818A278F8C");
+    }
+
+    private static boolean supportsCbbg(boolean game, boolean sodium, boolean all) {
+        return game && (sodium || all) && FabricLoader.getInstance().isModLoaded("cbbg")
                 && matches("minecraft", "26.3",
                 "com/mojang/renderpearl/api/commands/RenderPassDescriptor$Attachment.class",
                 "7C0FD7A6CCB29F64A59F68B7EFB7AE721BE49E4EE3E3FD5FE3E141862B09730C",
@@ -107,7 +118,10 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "84F3C215070C9BF4BF5C8CE3714A8C43B0AB1010293AF4AFCF2639D67AF85172",
                 "com/qb20nh/cbbg/render/k.class",
                 "65BFFFA54696384D8E325A1385176B9E032D410B638B7E2F0A1354C48593F260");
-        fxaa = game && fxaa && !PatchOwners.presentation("mixin/fxaa/FxaaPreloadMixin")
+    }
+
+    private static boolean supportsFxaa(boolean fxaa, boolean game) {
+        return game && fxaa && !PatchOwners.presentation("mixin/fxaa/FxaaPreloadMixin")
                 && FabricLoader.getInstance().isModLoaded("presentation-tweaks")
                 && matches("minecraft", "26.3",
                 "net/minecraft/client/renderer/PostChain.class",
@@ -139,7 +153,10 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "A56BB386905F7A0D9EA43675755029A9BCDE5A3AB66A53C87CE11099F32D415B",
                 "io/github/hiveko/presentationtweaks/fxaa/ShaderPacks.class",
                 "ABD55AF78322D38C304C389981CB69F419AE7B0B6E8D49776B831ABAA4AA2CC7" });
-        camera = camera && matches("minecraft", "26.3",
+    }
+
+    private static boolean supportsCamera(boolean camera) {
+        return camera && matches("minecraft", "26.3",
                 "net/minecraft/client/SectionUpdateTracker.class",
                 "E39F4D07E88E51C4971A5D47895D24614D8F8B460F79CBD1CEE8D699184FAA1B",
                 "net/minecraft/client/SectionUpdateTracker$SectionDirtyState.class",
@@ -148,7 +165,6 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "2FDD7BACB4898BFBAD8B7CE0FC8DC4DAC385FD7480BD2834EB75539C170BD94B",
                 "net/minecraft/client/RotatingSectionStorage$Node.class",
                 "4CEAF219202470EBACDF7AA1BB2F884E7EF5DC9B18A8B376AE46AF7B2F8048E5");
-        return new PerformanceOptions(game && flight, sodium, sodium && cbbg, fxaa, camera, all && cbbg);
     }
 
     // Earlier Extra jars contain both the ingestion hook and the full cache scan.

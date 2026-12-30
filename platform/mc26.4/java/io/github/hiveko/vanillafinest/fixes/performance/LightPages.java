@@ -74,21 +74,30 @@ public final class LightPages<V> {
         try {
             LightSnapshot<V> next = previous == null ? LightSnapshot.seed(source)
                     : previous.update(source, dirty);
-            if (next.size() != source.size() || (verify && !next.identical(vanilla))) {
+            if (snapshotMismatch(next, source, vanilla)) {
                 disable("snapshot mismatch");
             } else if (!disabled) {
-                previous = next;
-                dirty.clear();
-                copies++;
-                if (copies == 1 || (verify && copies % 1000 == 0)) {
-                    LOG.info("Light pages {} mode={} snapshots={} sections={}", layer,
-                            verify ? "verify" : "active", copies, next.size());
-                }
+                publishSnapshot(next);
                 return verify ? vanilla : next;
             }
         } catch (RuntimeException failure) {
             disable(failure.toString());
         }
         return verify ? vanilla : source.clone();
+    }
+
+    private boolean snapshotMismatch(LightSnapshot<V> next, Long2ObjectOpenHashMap<V> source,
+                                     Long2ObjectOpenHashMap<V> vanilla) {
+        return next.size() != source.size() || (verify && !next.identical(vanilla));
+    }
+
+    private void publishSnapshot(LightSnapshot<V> next) {
+        previous = next;
+        dirty.clear();
+        copies++;
+        if (copies == 1 || (verify && copies % 1000 == 0)) {
+            LOG.info("Light pages {} mode={} snapshots={} sections={}", layer,
+                    verify ? "verify" : "active", copies, next.size());
+        }
     }
 }

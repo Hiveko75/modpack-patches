@@ -63,6 +63,13 @@ public class VanillaFinestFixes implements ClientModInitializer {
             LOGGER.info("Button focus module off: Button Fix is installed and does the same");
         }
 
+        initializeIris(loader);
+        initializeCloudsAndLights(loader);
+        reportRenderingModules();
+        reportClientModules();
+    }
+
+    private static void initializeIris(FabricLoader loader) {
         // Atmosphere Tweaks draws its haze and rain rings itself; it asks the shader particle rules about them.
         if (loader.isModLoaded("atmosphere-tweaks") && loader.isModLoaded("iris") && ModuleCheck.matches("iris")) {
             Platform.linkShaderParticles();
@@ -80,7 +87,9 @@ public class VanillaFinestFixes implements ClientModInitializer {
                 LOGGER.info("Iris module active");
             }
         }
+    }
 
+    private static void initializeCloudsAndLights(FabricLoader loader) {
         if (check("Better Clouds", "betterclouds")) {
             if (loader.isModLoaded("fabric-api")) {
                 CloudsToggle.init();
@@ -98,7 +107,9 @@ public class VanillaFinestFixes implements ClientModInitializer {
                 LOGGER.warn("LambDynamicLights and Iris are installed but Fabric API is not; the LambDynamicLights module is off");
             }
         }
+    }
 
+    private static void reportRenderingModules() {
         if (check("Elytra Contrails", "elytratrails")) {
             LOGGER.info("Elytra Contrails module active");
         }
@@ -127,7 +138,9 @@ public class VanillaFinestFixes implements ClientModInitializer {
         if (check("Voxy", "voxy")) {
             LOGGER.info("Voxy module active");
         }
+    }
 
+    private static void reportClientModules() {
         if (check("Immersive Storms", "immersive-storms")) {
             LOGGER.info("Immersive Storms module active (smaller sandstorm grains)");
         }
@@ -154,7 +167,6 @@ public class VanillaFinestFixes implements ClientModInitializer {
         if (check("Enchanted's Sodium Options", "enchanteds_sodium_options")) {
             LOGGER.info("Enchanted's Sodium Options module active (its tooltips are drawn as normal tooltips)");
         }
-
     }
 
     /**

@@ -69,13 +69,7 @@ public final class MissingUniforms {
             String block = layout == null ? "" : String.valueOf(layout.getClass().getMethod("layout").invoke(layout));
             StringBuilder declarations = new StringBuilder();
             Set<String> added = new TreeSet<>();
-            for (String name : names) {
-                if (name == null || !IDENTIFIER.matcher(name).matches()) continue;
-                if (inBlock(block, name) || !uses(source, name) || declares(source, name)) continue;
-                declarations.append("const float ").append(name).append(" = ")
-                        .append(KNOWN_DEFAULTS.getOrDefault(name, "0.0")).append(";\n");
-                added.add(name);
-            }
+            appendDefaults(names, block, source, declarations, added);
             if (added.isEmpty()) {
                 if (CHECKED.add(source.length())) {
                     LOGGER.info("Voxy shader fix: nothing to add ({} uniforms listed by the pack; inIceCaves used: {}, in Voxy's uniforms: {}, declared: {})",
@@ -92,6 +86,16 @@ public final class MissingUniforms {
             disabled = true;
             LOGGER.warn("Voxy shader uniform fix turned off: this Voxy version is not compatible", e);
             return null;
+        }
+    }
+
+    private static void appendDefaults(Set<String> names, String block, String source, StringBuilder declarations, Set<String> added) {
+        for (String name : names) {
+            if (name == null || !IDENTIFIER.matcher(name).matches()) continue;
+            if (inBlock(block, name) || !uses(source, name) || declares(source, name)) continue;
+            declarations.append("const float ").append(name).append(" = ")
+                    .append(KNOWN_DEFAULTS.getOrDefault(name, "0.0")).append(";\n");
+            added.add(name);
         }
     }
 

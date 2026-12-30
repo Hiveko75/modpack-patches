@@ -30,16 +30,7 @@ public final class ResourcePreload {
         var plan = PerformanceOptions.ACTIVE;
         boolean initial = firstLoad;
         firstLoad = false;
-        if (initial && plan.flightClasses()) resolve("Flight", List.of(
-                "net.minecraft.client.particle.FireworkParticles",
-                "io.github.hiveko.vanillafinest.fixes.elytratrails.UnfoldingWings",
-                "dbrighthd.elytratrails.rendering.WingTipSampler$EmfInfo",
-                "dbrighthd.elytratrails.rendering.Trail$Point",
-                "net.minecraft.client.resources.metadata.texture.PaletteMetadataSection",
-                "com.google.common.base.CaseFormat$1",
-                "net.minecraft.util.HashOps$MapHashBuilder",
-                "net.minecraft.core.component.DataComponentPatch$SplitResult",
-                "com.google.common.primitives.Shorts"));
+        if (initial) resolveFlightClasses(plan);
         if (!plan.terrain() && !plan.skyFade() && !plan.airHaze() && !plan.fxaaPreload()) return;
         try {
             String backend = RenderSystem.getDevice().getDeviceInfo().backendName();
@@ -52,6 +43,23 @@ public final class ResourcePreload {
             LOG.warn("Cannot verify current render mode. Skipping warm-up", e);
             return;
         }
+        warmPipelines(mc, plan);
+    }
+
+    private static void resolveFlightClasses(PerformanceOptions plan) {
+        if (plan.flightClasses()) resolve("Flight", List.of(
+                "net.minecraft.client.particle.FireworkParticles",
+                "io.github.hiveko.vanillafinest.fixes.elytratrails.UnfoldingWings",
+                "dbrighthd.elytratrails.rendering.WingTipSampler$EmfInfo",
+                "dbrighthd.elytratrails.rendering.Trail$Point",
+                "net.minecraft.client.resources.metadata.texture.PaletteMetadataSection",
+                "com.google.common.base.CaseFormat$1",
+                "net.minecraft.util.HashOps$MapHashBuilder",
+                "net.minecraft.core.component.DataComponentPatch$SplitResult",
+                "com.google.common.primitives.Shorts"));
+    }
+
+    private static void warmPipelines(Minecraft mc, PerformanceOptions plan) {
         if (plan.fxaaPreload() && mc.level == null) {
             try {
                 FxaaWarmup.run(mc);

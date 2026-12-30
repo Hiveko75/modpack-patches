@@ -75,18 +75,7 @@ public abstract class PlayerEmittersWorldFrameMixin {
             }
             Object id = vanillaFinest$getId.invoke(state);
             if (!(id instanceof Integer i) || i != mc.player.getId()) return;
-            List<Object> out = null;
-            for (int n = 0; n < records.size(); n++) {
-                Object rec = records.get(n);
-                Object emitter = vanillaFinest$emitter.invoke(rec);
-                Object bone = vanillaFinest$bone.invoke(emitter);
-                if (!(bone instanceof String s) || !s.isEmpty()) continue;
-                if (out == null) out = new ArrayList<>(records);
-                // the same frame Polytone builds without a model: a translation to the entity's position
-                PoseStack world = new PoseStack();
-                world.translate(state.x, state.y, state.z);
-                out.set(n, vanillaFinest$record.newInstance(new Matrix4f(world.last().pose()), emitter));
-            }
+            List<Object> out = vf$worldEmitters(records, state);
             if (out != null) {
                 if (!vanillaFinest$logged) {
                     vanillaFinest$logged = true;
@@ -98,5 +87,22 @@ public abstract class PlayerEmittersWorldFrameMixin {
             vanillaFinest$failed = true;
             VANILLA_FINEST$LOGGER.warn("Polytone player emitters fix turned itself off: {}", e.toString());
         }
+    }
+
+    @Unique
+    private static List<Object> vf$worldEmitters(List<Object> records, EntityRenderState state) throws ReflectiveOperationException {
+        List<Object> out = null;
+        for (int n = 0; n < records.size(); n++) {
+            Object rec = records.get(n);
+            Object emitter = vanillaFinest$emitter.invoke(rec);
+            Object bone = vanillaFinest$bone.invoke(emitter);
+            if (!(bone instanceof String s) || !s.isEmpty()) continue;
+            if (out == null) out = new ArrayList<>(records);
+            // the same frame Polytone builds without a model: a translation to the entity's position
+            PoseStack world = new PoseStack();
+            world.translate(state.x, state.y, state.z);
+            out.set(n, vanillaFinest$record.newInstance(new Matrix4f(world.last().pose()), emitter));
+        }
+        return out;
     }
 }

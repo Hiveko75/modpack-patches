@@ -47,11 +47,7 @@ public final class TrailWarmUp {
             // "all" is a value of the same key on 26.4; there is nothing more to prepare for it here.
             if (!trailOnly && !"true".equalsIgnoreCase(mode) && !"all".equalsIgnoreCase(mode)) return;
 
-            var config = ElytraTrailsClient.getConfig();
-            if (config == null || !config.enableAllTrails) return;
-            var local = config.clientPlayerConfig;
-            if (local == null || !local.enableTrail || !local.translucentTrails
-                    || local.wireframeTrails || local.glowingTrails) return;
+            if (!usesTranslucentTrails()) return;
             if (ShaderChecksUtil.isUsingShaders() || shaderPackLoaded()) {
                 LOG.info("Contrails pipeline warm-up skipped for shaders");
                 return;
@@ -68,6 +64,15 @@ public final class TrailWarmUp {
         } catch (ReflectiveOperationException | LinkageError | RuntimeException failure) {
             LOG.warn("Skipping remaining Contrails pipeline preparation. Normal rendering stays active.", failure);
         }
+    }
+
+    private static boolean usesTranslucentTrails() {
+        var config = ElytraTrailsClient.getConfig();
+        if (config == null || !config.enableAllTrails) return false;
+        var local = config.clientPlayerConfig;
+        if (local == null || !local.enableTrail || !local.translucentTrails
+                || local.wireframeTrails || local.glowingTrails) return false;
+        return true;
     }
 
     // Iris' API reports no pack in use before a world exists. Its "shaders enabled" setting does not help either: it is

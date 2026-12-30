@@ -52,7 +52,24 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "032BC606893B95AA0335EF5C34FC8D37547D1E405B419D28404D2E266F539305",
                 "com/mojang/blaze3d/pipeline/PipelineCache.class",
                 "949951894EC2926D64A4A567CADCE582116B33A9D16578277061D0E2EF65E0B8");
-        boolean cbbg = game && (terrain || fade || haze) && FabricLoader.getInstance().isModLoaded("cbbg")
+        boolean cbbg = supportsCbbg(terrain, fade, haze, game);
+        // This version of Atmospherics owns the layer. There is no public registration map.
+        boolean ambient = supportsAmbientLayer(haze, game);
+        haze = supportsHaze(haze, ambient);
+        boolean sodium = supportsSodium(terrain, fade, game);
+        // Retain the checked legacy path only for old Presentation Tweaks jars.
+        boolean nativeFade = PatchOwners.presentation("skyfade/TerrainFadePreload");
+        boolean allowFloat = cbbg && (sodium && (terrain || fade) || haze);
+        fade = supportsFade(fade, sodium, nativeFade);
+        fxaa = supportsFxaa(fxaa, game);
+        camera = supportsCamera(camera, game);
+        terrain = sodium && terrain;
+        return new PerformanceOptions(game && flight, terrain, fade, haze,
+                allowFloat, fxaa, camera);
+    }
+
+    private static boolean supportsCbbg(boolean terrain, boolean fade, boolean haze, boolean game) {
+        return game && (terrain || fade || haze) && FabricLoader.getInstance().isModLoaded("cbbg")
                 && (PatchOwners.floatApi() || matches("cbbg", "1.5.0+mc26.4-fabric",
                 "com/qb20nh/cbbg/mixin/PipelineCacheMixin.class",
                 "1998BDC0C6DD38A394EA3255E317393A2519619B46B379B6CD4CBF830BAE3391",
@@ -66,21 +83,29 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "D1FF01EA3716515D04BA5314A78137F53601BD6B8FD65734E143605ED8E2CD34",
                 "com/qb20nh/cbbg/CbbgClient.class",
                 "52F6F8D378B2F69D87ABC69E169349E49007D5915DE55E78787325A3AA265AD1"));
-        // This version of Atmospherics owns the layer. There is no public registration map.
-        boolean ambient = game && haze
+    }
+
+    private static boolean supportsAmbientLayer(boolean haze, boolean game) {
+        return game && haze
                 && FabricLoader.getInstance().isModLoaded("atmospherics") && matches("atmospherics", "2.6.9",
                 "com/beash/atmospherics/particle/AmbientMistParticle.class",
                 "B4F9803E2F4A0CC4925AB0DDCD8C5F1D985268D045019E50F7C5E4D560DF53A1",
                 "com/beash/atmospherics/particle/AmbientMistProfile.class",
                 "2CFDC8EDB097D7DA484E05294EF23A55A2CBD4C1B37A48821EB42B0C5C0B70FF");
-        haze = ambient && haze && matches("atmospherics", "2.6.9",
+    }
+
+    private static boolean supportsHaze(boolean haze, boolean ambient) {
+        return ambient && haze && matches("atmospherics", "2.6.9",
                 "com/beash/atmospherics/AtmosphericsClient.class",
                 "A21979BED4988E05854B3FDC41253AB35ECBAE19BFFCD753E16B6AF1EF072F0A",
                 "com/beash/atmospherics/config/FogConfig.class",
                 "206588E719C56BD3BC4791924D510CB487199A95CEDE74107169406B6B1B22DF",
                 "com/beash/atmospherics/particle/AirHazeRenderer.class",
                 "DC0C158454EAE778D1E5A725B835482804B7AA955372161AF4E949587D2D82D8");
-        boolean sodium = game && (terrain || fade) && matches("sodium", "0.9.4+mc26.4",
+    }
+
+    private static boolean supportsSodium(boolean terrain, boolean fade, boolean game) {
+        return game && (terrain || fade) && matches("sodium", "0.9.4+mc26.4",
                 "net/caffeinemc/mods/sodium/client/render/chunk/DefaultChunkRenderer.class",
                 "C2656775733E5A08A300126F2D84E610CC4EDD35E16A4746058B18841EC3F538",
                 "net/caffeinemc/mods/sodium/client/render/chunk/ShaderChunkRenderer.class",
@@ -93,10 +118,10 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "0F16663D97DB3EB5D6F99F0A9F358C01792EAC16479F3CA8167D9942D5CAF6DD",
                 "net/caffeinemc/mods/sodium/client/render/chunk/vertex/format/ChunkMeshFormats.class",
                 "5356997C910505DAF002DC72D203EF7BB2DF487BA7035DBE2DD2F0818A278F8C");
-        // Retain the checked legacy path only for old Presentation Tweaks jars.
-        boolean nativeFade = PatchOwners.presentation("skyfade/TerrainFadePreload");
-        boolean allowFloat = cbbg && (sodium && (terrain || fade) || haze);
-        fade = sodium && fade && !nativeFade && FabricLoader.getInstance().isModLoaded("presentation-tweaks")
+    }
+
+    private static boolean supportsFade(boolean fade, boolean sodium, boolean nativeFade) {
+        return sodium && fade && !nativeFade && FabricLoader.getInstance().isModLoaded("presentation-tweaks")
                 && matches("presentation-tweaks", "1.0.0+mc26.4",
                 "io/github/hiveko/presentationtweaks/Overlaps.class",
                 "E533CE00C707D799FD8A3696E18B3C695548357A1068499A20F116AF369C8DB0",
@@ -110,7 +135,10 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "448EACB22B5EA79E590CA8E9D5A342E55AC3280F135D23EB9850BC26939433C9",
                 "io/github/hiveko/presentationtweaks/skyfade/mixin/TerrainPipelineMixin.class",
                 "C5EF62802FD437D731D712D650A447EBD49F4221075634408643EA05BD8E4897");
-        fxaa = game && fxaa && !PatchOwners.presentation("mixin/fxaa/FxaaPreloadMixin")
+    }
+
+    private static boolean supportsFxaa(boolean fxaa, boolean game) {
+        return game && fxaa && !PatchOwners.presentation("mixin/fxaa/FxaaPreloadMixin")
                 && matches("minecraft", "26.4.1",
                 "net/minecraft/client/renderer/PostChain.class",
                 "17C7A6B2DBA784A5A2620288CF7B4C495BA207155EE4CBC8A7DD7162162E87EB",
@@ -141,7 +169,10 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "A56BB386905F7A0D9EA43675755029A9BCDE5A3AB66A53C87CE11099F32D415B",
                 "io/github/hiveko/presentationtweaks/fxaa/ShaderPacks.class",
                 "ABD55AF78322D38C304C389981CB69F419AE7B0B6E8D49776B831ABAA4AA2CC7" });
-        camera = game && camera && matches("minecraft", "26.4.1",
+    }
+
+    private static boolean supportsCamera(boolean camera, boolean game) {
+        return game && camera && matches("minecraft", "26.4.1",
                 "net/minecraft/client/SectionUpdateTracker.class",
                 "E39F4D07E88E51C4971A5D47895D24614D8F8B460F79CBD1CEE8D699184FAA1B",
                 "net/minecraft/client/SectionUpdateTracker$SectionDirtyState.class",
@@ -150,9 +181,6 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "2FDD7BACB4898BFBAD8B7CE0FC8DC4DAC385FD7480BD2834EB75539C170BD94B",
                 "net/minecraft/client/RotatingSectionStorage$Node.class",
                 "4CEAF219202470EBACDF7AA1BB2F884E7EF5DC9B18A8B376AE46AF7B2F8048E5");
-        terrain = sodium && terrain;
-        return new PerformanceOptions(game && flight, terrain, fade, haze,
-                allowFloat, fxaa, camera);
     }
 
     /**

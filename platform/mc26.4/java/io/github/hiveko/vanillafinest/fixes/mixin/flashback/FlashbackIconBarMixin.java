@@ -77,6 +77,11 @@ public abstract class FlashbackIconBarMixin extends Screen {
         List<AbstractWidget> bar = vanillaFinest$findBar(icons);
         if (bar == null) return;
 
+        vf$placeReplayButton(replayButton, bar);
+    }
+
+    @Unique
+    private static void vf$placeReplayButton(AbstractWidget replayButton, List<AbstractWidget> bar) {
         int size = bar.get(0).getWidth();
         int rowY = bar.get(0).getY();
         int gap = bar.get(1).getX() - bar.get(0).getRight();

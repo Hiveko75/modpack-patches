@@ -13,6 +13,14 @@ final class FlightClasses {
     static void select(String groups, Predicate<String> matches, Consumer<String> load) {
         Set<String> enabled = Arrays.stream(groups.split(",")).map(String::strip).collect(Collectors.toSet());
         Predicate<String> on = name -> enabled.contains("all") || enabled.contains(name);
+        vanillaClasses(on, matches, load);
+        entityClasses(on, matches, load);
+        renderingClasses(on, matches, load);
+        modelClasses(on, matches, load);
+        animationAndSoundClasses(on, matches, load);
+    }
+
+    private static void vanillaClasses(Predicate<String> on, Predicate<String> matches, Consumer<String> load) {
         if (on.test("vanilla")) {
             load.accept("com.mojang.serialization.JavaOps$FixedMapBuilder");
             // Loom remaps these class literals on the older clients. They do not initialize the classes.
@@ -33,6 +41,9 @@ final class FlightClasses {
                     load.accept("net.minecraft.client.resources.metadata.texture.PaletteMetadataSection");
             }
         }
+    }
+
+    private static void entityClasses(Predicate<String> on, Predicate<String> matches, Consumer<String> load) {
         if (on.test("armorstands") && matches.test("armorstands.preload")) {
             load.accept("me.roundaround.armorstands.client.network.ClientNetworking");
             load.accept("me.roundaround.armorstands.client.gui.screen.ArmorStandRotateScreen");
@@ -52,6 +63,9 @@ final class FlightClasses {
                     load.accept("dbrighthd.elytratrails.compat.emf.EmfWingTipHooks");
             }
         }
+    }
+
+    private static void renderingClasses(Predicate<String> on, Predicate<String> matches, Consumer<String> load) {
         if (on.test("asyncparticles") && matches.test("asyncparticles.preload") && matches.test("lambdynlights"))
             load.accept("fun.qu_an.minecraft.asyncparticles.client.compat.lambdynlights.LambDynLightsCompat");
         if (on.test("moreculling") && matches.test("moreculling.preload")) {
@@ -64,6 +78,9 @@ final class FlightClasses {
             if (matches.test("minecraft.submit"))
                 load.accept("net.caffeinemc.mods.sodium.client.render.vertex.VertexFormatOffsetCache");
         }
+    }
+
+    private static void modelClasses(Predicate<String> on, Predicate<String> matches, Consumer<String> load) {
         if (on.test("etf") && matches.test("entity_texture_features.preload")) {
             load.accept("traben.entity_texture_features.features.texture_handlers.ETFDirectory");
             load.accept("traben.entity_texture_features.features.texture_handlers.ETFTexture");
@@ -76,6 +93,9 @@ final class FlightClasses {
                 load.accept("strm.emfcompat.core.PoseInterpolator");
             }
         }
+    }
+
+    private static void animationAndSoundClasses(Predicate<String> on, Predicate<String> matches, Consumer<String> load) {
         if (on.test("motion") && matches.test("touch_n_motion")) {
             load.accept("strm.touchnmotion.ride.MountShape");
             load.accept("strm.touchnmotion.ride.MountShapes");

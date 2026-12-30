@@ -33,15 +33,7 @@ public final class ResourcePreload {
         boolean initial = firstLoad;
         firstLoad = false;
         // The names of the newer versions' list that exist in this version.
-        if (initial && plan.flightClasses()) resolve("Flight", List.of(
-                "net.minecraft.client.particle.FireworkParticles",
-                "io.github.hiveko.vanillafinest.fixes.elytratrails.UnfoldingWings",
-                "dbrighthd.elytratrails.rendering.WingTipSampler$EmfInfo",
-                "dbrighthd.elytratrails.rendering.Trail$Point",
-                "com.google.common.base.CaseFormat$1",
-                "net.minecraft.util.HashOps$MapHashBuilder",
-                "net.minecraft.core.component.DataComponentPatch$SplitResult",
-                "com.google.common.primitives.Shorts"));
+        if (initial) resolveFlightClasses(plan);
         if (!plan.terrain() && !plan.fxaaPreload()) return;
         boolean vulkan;
         try {
@@ -57,6 +49,22 @@ public final class ResourcePreload {
             LOG.warn("Cannot verify current render mode. Skipping warm-up", e);
             return;
         }
+        warmPipelines(mc, plan, vulkan);
+    }
+
+    private static void resolveFlightClasses(PerformanceOptions plan) {
+        if (plan.flightClasses()) resolve("Flight", List.of(
+                "net.minecraft.client.particle.FireworkParticles",
+                "io.github.hiveko.vanillafinest.fixes.elytratrails.UnfoldingWings",
+                "dbrighthd.elytratrails.rendering.WingTipSampler$EmfInfo",
+                "dbrighthd.elytratrails.rendering.Trail$Point",
+                "com.google.common.base.CaseFormat$1",
+                "net.minecraft.util.HashOps$MapHashBuilder",
+                "net.minecraft.core.component.DataComponentPatch$SplitResult",
+                "com.google.common.primitives.Shorts"));
+    }
+
+    private static void warmPipelines(Minecraft mc, PerformanceOptions plan, boolean vulkan) {
         if (plan.fxaaPreload() && mc.level == null) {
             try {
                 FxaaWarmup.run(mc);
