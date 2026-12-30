@@ -60,7 +60,8 @@ public final class WorldEntryWarmUp {
      * field reads on every other frame.
      */
     public static boolean due(Minecraft minecraft) {
-        if (done) return false;
+        // A worker gathering trails must not consume the client's one decision for this player.
+        if (!minecraft.isSameThread() || done) return false;
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.level == null || decidedFor.get() == player) return false;
         decidedFor = new WeakReference<>(player);

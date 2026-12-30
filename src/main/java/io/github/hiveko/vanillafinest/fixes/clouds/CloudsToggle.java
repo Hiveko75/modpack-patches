@@ -38,6 +38,8 @@ public final class CloudsToggle {
         toggleKey = Platform.registerKey("key." + MOD_ID + ".toggle", MOD_ID, "keys");
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            // Own the key queue, reflection cache and Mellow selection together on the client thread.
+            if (!client.isSameThread()) return;
             while (toggleKey.consumeClick()) {
                 toggle(client);
             }

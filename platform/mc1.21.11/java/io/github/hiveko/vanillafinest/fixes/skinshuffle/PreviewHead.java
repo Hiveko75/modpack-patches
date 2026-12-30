@@ -2,6 +2,7 @@ package io.github.hiveko.vanillafinest.fixes.skinshuffle;
 
 import java.lang.reflect.Method;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.gui.render.state.pip.GuiEntityRenderState;
@@ -33,6 +34,8 @@ public final class PreviewHead {
 
     /** Called before a picture-in-picture element is drawn. */
     public static void begin(Object pipState) {
+        // Only the picture renderer owns the preview and its optional ETF lookup.
+        if (!RenderSystem.isOnRenderThread()) return;
         current = null;
         if (pipState instanceof GuiEntityRenderState gui
                 && gui.renderState() instanceof LivingEntityRenderState living
@@ -43,20 +46,20 @@ public final class PreviewHead {
 
     /** Called after it was drawn. */
     public static void end() {
-        current = null;
+        if (RenderSystem.isOnRenderThread()) current = null;
     }
 
     /** True while a preview without an entity is being drawn. */
     public static boolean active() {
-        return current != null;
+        return RenderSystem.isOnRenderThread() && current != null;
     }
 
     public static float yaw() {
-        return current == null ? 0f : Mth.wrapDegrees(current.yRot);
+        return active() ? Mth.wrapDegrees(current.yRot) : 0f;
     }
 
     public static float pitch() {
-        return current == null ? 0f : current.xRot;
+        return active() ? current.xRot : 0f;
     }
 
     /**

@@ -60,6 +60,7 @@ final class MellowPreset {
 
     private MellowPreset() {}
 
+    // Called only by CloudsToggle's guarded end tick. Keep resolve, selection and restore in one pass.
     static void tick() {
         if (disabled || ++ticks % CHECK_INTERVAL_TICKS != 0) return;
         try {

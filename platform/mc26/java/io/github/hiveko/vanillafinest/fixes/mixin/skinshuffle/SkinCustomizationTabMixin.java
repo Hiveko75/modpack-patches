@@ -2,6 +2,7 @@ package io.github.hiveko.vanillafinest.fixes.mixin.skinshuffle;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import io.github.hiveko.vanillafinest.fixes.skinshuffle.PresetKeys;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
@@ -34,6 +35,7 @@ public abstract class SkinCustomizationTabMixin {
             @At(value = "INVOKE", target = CREATE_26_4, remap = false)},
             require = 0, remap = false)
     private CycleButton<?> vanillaFinest$showKeyOnly(CycleButton<?> button) {
+        if (!Minecraft.getInstance().isSameThread()) return button;
         button.active = false;
         // the skin's own number: Skin Shuffle starts the button at "None" whatever the skin has
         button.setMessage(PresetKeys.buttonText(PresetKeys.idOf(this)));

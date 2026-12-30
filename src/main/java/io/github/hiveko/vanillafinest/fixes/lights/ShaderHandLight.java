@@ -48,7 +48,10 @@ public final class ShaderHandLight {
     private ShaderHandLight() {}
 
     public static void init() {
-        ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            // Resolve and use the optional APIs on the same thread that owns the light setting.
+            if (client.isSameThread()) tick();
+        });
     }
 
     private static void tick() {

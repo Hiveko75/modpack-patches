@@ -127,14 +127,11 @@ public final class PresetKeys {
         return Component.literal(String.join(" + ", parts));
     }
 
-    private static Method getAllModifiers;
-
     /** Multi Key Bindings' modifiers for a key binding ("Ctrl", "Alt", "Shift"), by reflection. Empty if unreadable. */
     private static List<String> modifiers(String id) {
         try {
-            if (getAllModifiers == null) {
-                getAllModifiers = Class.forName("us.kenny.ModifierManager").getMethod("getAllModifiers");
-            }
+            // Only used when creating the edit button. Keep the optional lookup local to that screen.
+            Method getAllModifiers = Class.forName("us.kenny.ModifierManager").getMethod("getAllModifiers");
             if (!(getAllModifiers.invoke(null) instanceof Map<?, ?> map) || !(map.get(id) instanceof Collection<?> keys)) {
                 return List.of();
             }
