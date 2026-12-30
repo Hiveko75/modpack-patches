@@ -9,6 +9,7 @@
     "iris.LevelRendererMixin",
     "elytratrails.TrailManagerMixin",
     "elytratrails.players.settings.SettingsMixin",
+    "elytratrails.players.settings.SettingsReloadMixin",
     "touchnmotion.ShoulderCameraMixin",
     "performance.NativeBufferMixin",
     "performance.ChunkTrackerMixin"

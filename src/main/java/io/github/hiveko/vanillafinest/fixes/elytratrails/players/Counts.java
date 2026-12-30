@@ -6,11 +6,25 @@ import org.slf4j.LoggerFactory;
 public final class Counts {
     private Counts() {}
     public static final boolean ON = Boolean.getBoolean("vf.players.stats");
-    public static long grounded, hits, misses, snaps, shared, fallback, emptyTrees, searches;
-    public static long wingHit, wingMiss, wingDraws, bodyDraws, pointPasses, snapPasses;
+    private static long grounded, hits, misses, snaps, shared, fallback, emptyTrees, searches;
+    private static long wingHit, wingMiss, wingDraws, bodyDraws, pointPasses, snapPasses;
     private static long last;
 
-    public static void pass(boolean point) {
+    // Only the opt-in diagnostics take this lock. Reporting and reset share it with increments.
+    public static synchronized void groundedPlayer() { grounded++; }
+    public static synchronized void settingsHit() { hits++; }
+    public static synchronized void settingsMiss() { misses++; }
+    public static synchronized void skippedSpeed() { snaps++; }
+    public static synchronized void sharedState() { shared++; }
+    public static synchronized void fallbackState() { fallback++; }
+    public static synchronized void emptyTree() { emptyTrees++; }
+    public static synchronized void liveSearch() { searches++; }
+    public static synchronized void recordWingHit() { wingHit++; }
+    public static synchronized void recordWingMiss() { wingMiss++; }
+    public static synchronized void wingDraw() { wingDraws++; }
+    public static synchronized void bodyDraw() { bodyDraws++; }
+
+    public static synchronized void pass(boolean point) {
         if (point) pointPasses++; else snapPasses++;
         long now = System.nanoTime();
         if (last == 0) last = now;

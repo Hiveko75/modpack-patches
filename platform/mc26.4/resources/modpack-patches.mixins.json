@@ -18,6 +18,7 @@
     "elytratrails.players.wing.WingSamplerMixin",
     "elytratrails.players.flight.FlightMixin",
     "elytratrails.players.settings.SettingsMixin",
+    "elytratrails.players.settings.SettingsReloadMixin",
     "elytratrails.players.snap.SnapMixin",
     "elytratrails.players.extract.PassMixin",
     "elytratrails.players.extract.FinalizeInvoker",

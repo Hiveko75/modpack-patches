@@ -38,18 +38,18 @@ public final class WingReuse {
                 || skinRenderer == null || skinRenderer.getClass() != AvatarRenderer.class
                 || dispatcher.getRenderer(state) != skinRenderer
                 || !(state instanceof WingCopy source)) {
-            if (Counts.ON) Counts.wingMiss++;
+            if (Counts.ON) Counts.recordWingMiss();
             return null;
         }
         if (!Cosmetics.available()) {
-            if (Counts.ON) Counts.wingMiss++;
+            if (Counts.ON) Counts.recordWingMiss();
             return null;
         }
         var copy = source.vf$copyForWing();
         if (copy == null || copy == state
                 || !WingAttachments.detach(copy)
                 || !TextureState.initialize(copy, player)) {
-            if (Counts.ON) Counts.wingMiss++;
+            if (Counts.ON) Counts.recordWingMiss();
             return null;
         }
         return copy;
@@ -57,7 +57,7 @@ public final class WingReuse {
 
     private static boolean reported;
     public static void submitted() {
-        if (Counts.ON) Counts.wingHit++;
+        if (Counts.ON) Counts.recordWingHit();
         if (!reported) {
             reported = true;
             LoggerFactory.getLogger("Modpack Patches").info("Contrails reused local player state for wing submission");

@@ -21,10 +21,10 @@ public abstract class SearchMixin {
     private List<?> vf$checkTree(ModelPart root, Operation<List<?>> original, Entity entity, float partial) {
         if (entity instanceof Avatar) {
             if (BodyModels.empty(root)) {
-                if (Counts.ON) Counts.emptyTrees++;
+                if (Counts.ON) Counts.emptyTree();
                 return List.of();
             }
-            if (Counts.ON) Counts.searches++;
+            if (Counts.ON) Counts.liveSearch();
         }
         return original.call(root);
     }

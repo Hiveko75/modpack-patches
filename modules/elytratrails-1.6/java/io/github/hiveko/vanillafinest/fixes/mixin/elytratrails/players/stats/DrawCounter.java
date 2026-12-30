@@ -13,11 +13,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class DrawCounter {
     @Inject(method = "extractElytraRenderState", at = @At("HEAD"))
     private void vf$countWing(Avatar player, float partial, CallbackInfoReturnable<?> cir) {
-        Counts.wingDraws++;
+        Counts.wingDraw();
     }
 
     @Inject(method = "extractEntityRenderState", at = @At("HEAD"))
     private void vf$countBody(Entity entity, float partial, CallbackInfoReturnable<?> cir) {
-        if (entity instanceof Avatar) Counts.bodyDraws++;
+        if (entity instanceof Avatar) Counts.bodyDraw();
     }
 }

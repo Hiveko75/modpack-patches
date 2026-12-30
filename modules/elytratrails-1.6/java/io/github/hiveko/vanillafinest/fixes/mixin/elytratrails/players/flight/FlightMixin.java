@@ -40,7 +40,7 @@ public abstract class FlightMixin {
                 !server && FlashBackUtil.isInReplay(), flying)) return true;
         // The original invalid-flight branch does precisely this, even for an already stopped trail.
         ((TrailManager) (Object) this).stopTrail(player.getId());
-        if (Counts.ON) Counts.grounded++;
+        if (Counts.ON) Counts.groundedPlayer();
         return false;
     }
 }

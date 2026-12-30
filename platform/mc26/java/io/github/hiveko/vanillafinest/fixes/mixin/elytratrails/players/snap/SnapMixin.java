@@ -26,7 +26,7 @@ public abstract class SnapMixin {
     private PlayerSpeedData vf$pointData(TrailManager manager, LivingEntity player, ResolvedTrailSettings settings,
                                          Operation<PlayerSpeedData> original, Minecraft mc, boolean recording) {
         if (PlayerRules.needsPointData(recording)) return original.call(manager, player, settings);
-        if (Counts.ON) Counts.snaps++;
+        if (Counts.ON) Counts.skippedSpeed();
         return vf$unused;
     }
 

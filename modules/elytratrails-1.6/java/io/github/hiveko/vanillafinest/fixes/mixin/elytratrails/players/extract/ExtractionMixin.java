@@ -49,10 +49,10 @@ public abstract class ExtractionMixin {
                     // EntityRenderer.createRenderState normally performs this after extraction.
                     // Keep the separate body submission with all layers, including armor, and all animation.
                     finisher.vf$finishState(entity, state);
-                    if (Counts.ON) Counts.shared++;
+                    if (Counts.ON) Counts.sharedState();
                     return state;
                 }
-                if (Counts.ON) Counts.fallback++;
+                if (Counts.ON) Counts.fallbackState();
             }
         }
         return original.call(dispatcher, entity, partial);

@@ -33,8 +33,7 @@ public class MinecraftDeviceMixin {
                 throw e;
             }
         }
-        VoxyDisabler.nonOpenGlBackendActive = !(backend instanceof GlBackend);
-        VoxyDisabler.activeBackendName = backend.getName();
+        VoxyDisabler.deviceCreated(!(backend instanceof GlBackend), backend.getName());
         return device;
     }
 }

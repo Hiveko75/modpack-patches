@@ -15,8 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class VoxyClientMixin {
     @Inject(method = "initVoxyClient", at = @At("HEAD"), cancellable = true, remap = false)
     private static void vanillaFinest$disableOnVulkan(CallbackInfo ci) {
-        if (VoxyDisabler.nonOpenGlBackendActive) {
-            VoxyDisabler.LOGGER.warn("Graphics API is {}; Voxy only supports OpenGL and has been disabled for this session. Switch to OpenGL to use Voxy.", VoxyDisabler.activeBackendName);
+        var backend = VoxyDisabler.backend();
+        if (backend.nonOpenGl()) {
+            VoxyDisabler.LOGGER.warn("Graphics API is {}; Voxy only supports OpenGL and has been disabled for this session. Switch to OpenGL to use Voxy.", backend.name());
             ci.cancel();
         }
     }

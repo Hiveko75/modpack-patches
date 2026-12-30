@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class InnerLeaves {
     private static final Direction[] DIRECTIONS = Direction.values();
+    // Three coordinates only. No level, block state or pack survives a call.
     private static final ThreadLocal<BlockPos.MutableBlockPos> NEIGHBOUR =
             ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
 

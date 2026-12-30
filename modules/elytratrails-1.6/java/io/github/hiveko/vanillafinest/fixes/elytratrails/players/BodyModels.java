@@ -7,13 +7,10 @@ import net.minecraft.client.model.geom.ModelPart;
 /** A reload publishes a fresh cache. Registrations on a worker never mutate the render thread's map. */
 public final class BodyModels {
     private BodyModels() {}
-    private static volatile ThreadLocal<EmptyModels<ModelPart>> trees = fresh();
+    private static final ReloadableCache<EmptyModels<ModelPart>> TREES =
+            new ReloadableCache<>(() -> new EmptyModels<>(
+                    part -> ((PartChildren) (Object) part).vf$children(), SpawnerTest::vf$isEmitter));
 
-    private static ThreadLocal<EmptyModels<ModelPart>> fresh() {
-        return ThreadLocal.withInitial(() -> new EmptyModels<>(
-                part -> ((PartChildren) (Object) part).vf$children(), SpawnerTest::vf$isEmitter));
-    }
-
-    public static boolean empty(ModelPart root) { return trees.get().empty(root); }
-    public static void reload() { trees = fresh(); }
+    public static boolean empty(ModelPart root) { return TREES.get().empty(root); }
+    public static void reload() { TREES.invalidate(); }
 }

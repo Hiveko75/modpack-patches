@@ -2,6 +2,10 @@
 
 ## 1.1.0
 
+- **Pending changes (30 Dec, not built).** The optional Contrails settings and emitter trials release cached
+  data on reload, including on idle workers. Diagnostic counts stay together during reporting. Voxy now
+  checks the graphics API and reads its name from the same device selection.
+
 - **Pending changes (30 Dec, not built).** Mist list operations on 26.4.1 release their lock on failure.
   Extreme Sound Muffler picks up pack swaps with the same number of sounds. Particle filters keep each shader
   pack's cache separate. Voxy keeps a copy of the requested uniforms. Long dotted version numbers are read
