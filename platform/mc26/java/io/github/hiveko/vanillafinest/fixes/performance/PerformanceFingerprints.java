@@ -1,5 +1,7 @@
 package io.github.hiveko.vanillafinest.fixes.performance;
 
+import java.util.Set;
+
 /** Class hashes shared only by targets that explicitly select the same verified group. */
 final class PerformanceFingerprints {
     private PerformanceFingerprints() {}
@@ -7,7 +9,7 @@ final class PerformanceFingerprints {
     record Chunks(String levelChunk, String chunkAccess) {}
     record Sodium(String version, Buffers buffers) {}
     record Smoke(String lambVersion, String lambLights, Particles particles) {}
-    record Slots(String version, Managers managers, BlockEntities entities) {}
+    record Slots(Set<String> versions, Managers managers, BlockEntities entities) {}
     record Arena(String sharedArena, String bufferArena, String aggregator, String renderRegion) {}
     record Iris(String version, String mixinRenderRegion) {}
 
@@ -27,7 +29,7 @@ final class PerformanceFingerprints {
     }
 
     record Managers(String shelf, String campfire) {
-        static final Managers BBE_1_5_1 = new Managers(
+        static final Managers BBE_1_5_1_AND_1_5_2 = new Managers(
                 "317FB28E43647471DD32D054E1699692F089159F925A76AB3C3944D03CD2C740",
                 "A9CBAD38BFEAF2A22A7CB05AA91932F87F98CF134C349D3084FAAC7C1348AD00");
     }

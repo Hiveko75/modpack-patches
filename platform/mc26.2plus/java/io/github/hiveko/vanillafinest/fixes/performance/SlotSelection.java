@@ -13,7 +13,7 @@ abstract class SlotSelection extends Performance26 {
     }
 
     @Override final boolean supportsSlots() {
-        return flag("bbeSlots", true) && matches("betterblockentities", PerformancePins.SLOTS.version(),
+        return flag("bbeSlots", true) && matches("betterblockentities", PerformancePins.SLOTS.versions(),
                 BBE + "ShelfManager.class", PerformancePins.SLOTS.managers().shelf(),
                 BBE + "CampfireManager.class", PerformancePins.SLOTS.managers().campfire())
                 && matches("minecraft", PerformancePins.GAME,

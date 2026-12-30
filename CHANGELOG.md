@@ -2,6 +2,9 @@
 
 ## 1.1.0
 
+- **Pending change (30 Dec, not built).** The faster shelf and campfire slot scans also run with Better Block
+  Entities 1.5.2 on 26.3 and 26.4.1. They stay on with 1.5.1. The two classes they change are the same in both.
+
 - **Pending changes (30 Dec, not built).** The optional Contrails settings and emitter trials release cached
   data on reload, including on idle workers. Diagnostic counts stay together during reporting. Voxy now
   checks the graphics API and reads its name from the same device selection.

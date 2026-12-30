@@ -3,6 +3,7 @@ package io.github.hiveko.vanillafinest.fixes.performance;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -35,6 +36,23 @@ class FingerprintTest extends SelectionFixture {
         assertFalse(PerformanceChecks.matches("example", "1", RELEASED));
         Files.delete(second);
         assertFalse(PerformanceChecks.matches("example", "1", RELEASED));
+    }
+
+    @Test
+    void everyListedVersionNeedsTheSameClasses() throws IOException {
+        var versions = Set.of("1", "2");
+        var file = Files.writeString(config.resolve("shared"), "abc");
+        for (String version : versions) {
+            var mod = installMod("example", version);
+            assertFalse(PerformanceChecks.matches("example", versions, RELEASED));
+            when(mod.findPath("first.class")).thenReturn(Optional.of(file));
+            when(mod.findPath("second.class")).thenReturn(Optional.of(file));
+            assertTrue(PerformanceChecks.matches("example", versions, RELEASED));
+        }
+        var other = installMod("example", "3");
+        when(other.findPath("first.class")).thenReturn(Optional.of(file));
+        when(other.findPath("second.class")).thenReturn(Optional.of(file));
+        assertFalse(PerformanceChecks.matches("example", versions, RELEASED));
     }
 
     @Test

@@ -17,8 +17,8 @@ final class PerformancePins {
             Particles.MC26_2_TO_26_4_1);
     static final Set<String> ASYNC_VERSIONS = Set.of("26.3.5.1-alpha.1");
 
-    static final Slots SLOTS = new Slots("1.5.1+mc26.3",
-            Managers.BBE_1_5_1,
+    static final Slots SLOTS = new Slots(Set.of("1.5.1+mc26.3", "1.5.2+mc26.3"),
+            Managers.BBE_1_5_1_AND_1_5_2,
             BlockEntities.MC26_2_AND_26_3);
 
     static final String TOUCH = "1.0.5";

@@ -83,7 +83,7 @@ These preloads can add startup or resource reload time. Check the log for `Fligh
 
 ## Version and ownership boundaries
 
-The 26.4 client config extends the existing plugin for this package only. The new plugin checks exact installed versions and class digests before touching supported code. Sodium 0.9.4+mc26.4 is a compile-only dependency. The guard targets Iris 1.12.5+mc26.4.1. The smoke filter requires LambDynamicLights 4.14.1+26.4 and the audited AsyncParticles 26.4.5.1 alpha.1 or alpha.2 tick class. The remaining cross-mod hooks have their own pins for BBE 1.5.1 and Touch ’n Motion 1.0.5.
+The 26.4 client config extends the existing plugin for this package only. The new plugin checks exact installed versions and class digests before touching supported code. Sodium 0.9.4+mc26.4 is a compile-only dependency. The guard targets Iris 1.12.5+mc26.4.1. The smoke filter requires LambDynamicLights 4.14.1+26.4 and the audited AsyncParticles 26.4.5.1 alpha.1 or alpha.2 tick class. The remaining cross-mod hooks have their own pins for BBE 1.5.1 or 1.5.2 and Touch ’n Motion 1.0.5.
 
 No Apple-specific reserves, memory sensors, telemetry, particle scheduling changes, wing-tip diagnostics, registry experiment, duplicate pose bypass or disabled Voxy and sorting trials are included. ETF rule and NBT changes, the EMF arm correction and resource pack model overlays remain separate. The repository's removal of the obsolete AsyncParticles GPU format workaround is preserved.
 

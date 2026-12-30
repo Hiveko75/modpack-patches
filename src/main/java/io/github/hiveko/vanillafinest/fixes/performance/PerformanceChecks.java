@@ -5,6 +5,8 @@ import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.Set;
+import java.util.TreeSet;
 
 import io.github.hiveko.vanillafinest.fixes.FixesSettings;
 import net.fabricmc.loader.api.FabricLoader;
@@ -47,9 +49,14 @@ final class PerformanceChecks {
     }
 
     static boolean matches(String id, String expected, String... files) {
+        return matches(id, Set.of(expected), files);
+    }
+
+    /** As above, for a mod of which several versions have the same class files. */
+    static boolean matches(String id, Set<String> versions, String... files) {
         var mod = FabricLoader.getInstance().getModContainer(id).orElse(null);
-        if (mod == null || !expected.equals(mod.getMetadata().getVersion().getFriendlyString())) {
-            LOG.warn("Skipping performance patch for {}. Expected {}.", id, expected);
+        if (mod == null || !versions.contains(mod.getMetadata().getVersion().getFriendlyString())) {
+            LOG.warn("Skipping performance patch for {}. Expected {}.", id, String.join(" or ", new TreeSet<>(versions)));
             return false;
         }
         try {

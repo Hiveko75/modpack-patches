@@ -29,7 +29,7 @@ leaves those passes to first use. Neither case changes how the picture is drawn.
 | 3 | `touch` | on | Touch'n Motion 1.0.5 for 26.3 | none: the two classes are the same files; 26.3 also makes a new render state for every entity on every frame |
 | 4 | `skylight` | on | Minecraft 26.3 | none in the code. `ChunkSkyLightSources` is the same file; `LevelChunk` and `ChunkAccess` differ in other methods, and the packet method calls `initializeLightSources` once, as on 26.4.1 |
 | 5 | `cameraSections` | on | Minecraft 26.3 | none: the four classes are the same files |
-| 6 | `bbeSlots` | on | Better Block Entities 1.5.1 | none: the shelf and campfire managers are the same files; the game's list, shelf and campfire classes differ in methods the scan does not use |
+| 6 | `bbeSlots` | on | Better Block Entities 1.5.1 or 1.5.2 | none: the shelf and campfire managers are the same files; the game's list, shelf and campfire classes differ in methods the scan does not use |
 | 7 | `campfireSmokeLightFilter` | on | LambDynamicLights 4.13.1, AsyncParticles 26.3.5.1-alpha.1 | none in the code. The hooked class and the two mixins are the same files as in 4.14.1; the main class differs only by its debug screen entries; AsyncParticles' tick class is the same file |
 | 8 | `sodiumDrainNotify` | on | Sodium 0.9.3-beta.1 | none: `SharedBufferArena.continueEmptying` has the same code (0.9.4 only moved the closing of buffers into methods of their own) |
 | 9 | `sodiumDrainBudget` | on | Sodium 0.9.3-beta.1 | none: same method, `DefragBudget` is the same file, `BufferArena.stride` exists |
