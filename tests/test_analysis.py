@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location("analysis", ".github/sonar/analysis.py")
@@ -26,12 +27,18 @@ class ScannerTest(unittest.TestCase):
             out.mkdir(parents=True)
             (out / "libraries").write_text(version)
             (out / "main").mkdir()
+            report = ET.Element("report", name=version)
+            package = ET.SubElement(report, "package", name="fixture")
+            (out / "main/fixture").mkdir()
             for folder in folders:
-                root = Path(folder) / "java"
+                root = Path(folder) / "java/fixture"
                 root.mkdir(parents=True, exist_ok=True)
                 name = Path(folder).name.replace(".", "_")
                 (root / f"{name}.java").touch()
-                (out / "main" / f"{name}.class").touch()
+                (out / "main/fixture" / f"{name}.class").write_text(version)
+                source = ET.SubElement(package, "sourcefile", name=f"{name}.java")
+                ET.SubElement(source, "line", nr="1", mi="1", ci="0", mb="2", cb="0")
+            ET.ElementTree(report).write(out / "jacoco.xml")
         self.enterContext(patch.object(analysis.time, "sleep"))
         self.enterContext(patch.object(analysis.subprocess, "check_output",
                                        return_value="A.java\0tests/a.py\0experiments/B.java\0docs.md\0"))
@@ -76,6 +83,74 @@ class ScannerTest(unittest.TestCase):
             self.assertEqual(report, (analysis.OUTPUT / version / "jacoco.xml").resolve())
         self.assertNotIn("mc1_21_1.sonar.coverage.jacoco.xmlReportPaths", props)
         self.assertIn("mock/*.jar", props["sonar.java.test.libraries"].replace("\\", "/"))
+        for module in ("main", "mc26", "mc26_2plus", "mc26_3plus"):
+            report = Path(props[module + ".sonar.coverage.jacoco.xmlReportPaths"])
+            self.assertEqual(report, (analysis.OUTPUT / "shared" / f"{module}.xml").resolve())
+            self.assertEqual([s.get("name") for s in ET.parse(report).iter("sourcefile")], [module + ".java"])
+
+    def test_shared_source_keeps_older_hits_without_adding_overlapping_branches(self):
+        for version in ("26.1.2", "26.2"):
+            path = analysis.OUTPUT / version / "jacoco.xml"
+            tree = ET.parse(path)
+            source = tree.find(".//sourcefile[@name='mc26.java']")
+            source.find("line").attrib.update(mi="0", ci="1", mb="1", cb="1")
+            ET.SubElement(source, "line", nr="2", mi="0", ci="2", mb="0", cb="0")
+            tree.write(path)
+        path = analysis.coverage_report("platform/mc26", "mc26", analysis.TEST_TARGETS)
+        lines = [line.attrib for line in ET.parse(path).iter("line")]
+        self.assertEqual(lines, [
+            dict(nr="1", mi="0", ci="1", mb="1", cb="1"),
+            dict(nr="2", mi="0", ci="2", mb="0", cb="0"),
+        ])
+
+    def test_matching_bytecode_unions_probes_only_for_its_consumers(self):
+        folder = "platform/mc26.2plus"
+        for version in analysis.TEST_TARGETS:
+            root = analysis.OUTPUT / version / "main/fixture"
+            (root / "mc26_2plus$Nested.class").write_text("identical")
+        versions = ["26.2", "26.3", "26.4"]
+
+        def fake_jacoco(command, *, check):
+            self.assertTrue(check)
+            self.assertEqual([p for p in command if str(p).endswith(".exec")],
+                             [analysis.OUTPUT / v / "tests.exec" for v in versions])
+            self.assertEqual([p.name for p in command if str(p).endswith(".class")],
+                             ["mc26_2plus$Nested.class"])
+            command[-1].write_text('<report name="combined"><package name="fixture">'
+                                   '<sourcefile name="mc26_2plus.java">'
+                                   '<line nr="1" mi="0" ci="1" mb="0" cb="2"/>'
+                                   '</sourcefile></package></report>')
+
+        with patch.object(analysis.subprocess, "run", side_effect=fake_jacoco) as run:
+            analysis.configure()
+        run.assert_called_once()
+        line = ET.parse(analysis.OUTPUT / "shared/mc26_2plus.xml").find(".//line")
+        self.assertEqual(line.get("cb"), "2")
+        self.assertEqual(line.get("mb"), "0")
+
+    def test_same_name_in_another_root_does_not_contribute(self):
+        # A separate variant exists on 26.4 but this root belongs only to 26.2 and 26.3.
+        path = analysis.OUTPUT / "26.4/jacoco.xml"
+        tree = ET.parse(path)
+        variant = ET.SubElement(tree.find("package"), "sourcefile", name="mc26_2-26_3.java")
+        ET.SubElement(variant, "line", nr="1", mi="0", ci="1", mb="0", cb="2")
+        tree.write(path)
+        analysis.configure()
+        line = ET.parse(analysis.OUTPUT / "shared/mc26_2-26_3.xml").find(".//line")
+        self.assertEqual((line.get("ci"), line.get("cb")), ("0", "0"))
+
+    def test_empty_coverage_fails_closed(self):
+        path = analysis.OUTPUT / "26.2/jacoco.xml"
+        path.write_text('<report name="empty"/>')
+        with self.assertRaisesRegex(SystemExit, "invalid JaCoCo"):
+            analysis.configure()
+
+    def test_unrelated_report_cannot_replace_an_older_consumer(self):
+        path = analysis.OUTPUT / "26.2/jacoco.xml"
+        path.write_text('<report name="wrong"><package name="other">'
+                        '<sourcefile name="main.java"/></package></report>')
+        with self.assertRaisesRegex(SystemExit, "No matching source files"):
+            analysis.configure()
 
     def test_pages(self):
         def page(rows):

@@ -1,11 +1,13 @@
 """Configure one analysis over the original files and check its published inventory."""
 
+from collections import defaultdict
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
@@ -57,6 +59,93 @@ def verify_outputs(version, folders, output):
         raise SystemExit(f"{version}: missing analysis classes {missing}")
 
 
+def shared_binaries(folder, versions):
+    """Group identical class files only within the same source root, including nested classes."""
+    root = Path(folder) / "java"
+    groups = defaultdict(list)
+    for source in sorted(root.rglob("*.java")):
+        relative = source.relative_to(root).with_suffix(".class")
+        variants = defaultdict(list)
+        for version in versions:
+            main = OUTPUT / version / "main"
+            outer = main / relative
+            for binary in [outer, *sorted(outer.parent.glob(outer.stem + "$*.class"))]:
+                variants[(binary.relative_to(main), binary.read_bytes())].append(version)
+        for (path, _), consumers in variants.items():
+            if len(consumers) > 1:
+                groups[tuple(consumers)].append(OUTPUT / consumers[0] / "main" / path)
+    return groups
+
+
+def probe_reports(folder, versions, destination):
+    # Let JaCoCo union complementary probes. Never feed an unrelated target's execution data
+    # to a same-name class, even if its bytecode happens to be identical.
+    for index, (consumers, binaries) in enumerate(shared_binaries(folder, versions).items()):
+        report = destination.with_suffix(f".{index}.xml")
+        command = ["java", "-jar", OUTPUT / "cli.jar", "report"]
+        command.extend(OUTPUT / version / "tests.exec" for version in consumers)
+        for binary in binaries:
+            command.extend(["--classfiles", binary])
+        subprocess.run([*command, "--xml", report], check=True)
+        yield report
+
+
+def merge_line(target, line):
+    # Different inlined constants can give one source several JaCoCo class IDs.
+    # XML has no branch identities, so retain the strongest observed count, never sum hits.
+    for missed, covered in (("mi", "ci"), ("mb", "cb")):
+        hits = max(int(target.get(covered, 0)), int(line[covered]))
+        total = max(int(target.get(missed, 0)) + int(target.get(covered, 0)),
+                    int(line[missed]) + int(line[covered]))
+        target[missed] = str(total - hits)
+        target[covered] = str(hits)
+
+
+def collect_lines(report, sources, lines):
+    root = ET.parse(report).getroot()
+    if root.tag != "report" or root.find("package") is None:
+        raise SystemExit(f"Empty or invalid JaCoCo report: {report}")
+    matched = False
+    for package in root.findall("package"):
+        for source in package.findall("sourcefile"):
+            key = (package.attrib["name"], source.attrib["name"])
+            if key not in sources:
+                continue
+            matched = True
+            for line in source.findall("line"):
+                merge_line(lines[key][int(line.attrib["nr"])], line.attrib)
+    if not matched:
+        raise SystemExit(f"No matching source files in JaCoCo report: {report}")
+
+
+def coverage_report(folder, name, versions):
+    if len(versions) == 1:
+        return OUTPUT / versions[0] / "jacoco.xml"
+    destination = OUTPUT / "shared" / f"{name}.xml"
+    destination.parent.mkdir(exist_ok=True)
+    root = Path(folder) / "java"
+    sources = {("/".join(p.parent.relative_to(root).parts), p.name) for p in root.rglob("*.java")}
+    lines = defaultdict(lambda: defaultdict(dict))
+    for version in versions:
+        collect_lines(OUTPUT / version / "jacoco.xml", sources, lines)
+    for report in probe_reports(folder, versions, destination):
+        collect_lines(report, sources, lines)
+    if not lines:
+        raise SystemExit(f"No JaCoCo source lines for {folder}")
+
+    # Sonar imports source-file lines. Keep the original class and method reports intact.
+    result = ET.Element("report", name=name)
+    packages = {}
+    for (package, filename), counters in sorted(lines.items()):
+        if package not in packages:
+            packages[package] = ET.SubElement(result, "package", name=package)
+        source = ET.SubElement(packages[package], "sourcefile", name=filename)
+        for number, counts in sorted(counters.items()):
+            ET.SubElement(source, "line", nr=str(number), **counts)
+    ET.ElementTree(result).write(destination, encoding="utf-8", xml_declaration=True)
+    return destination
+
+
 def configure():
     # Each shared root is indexed once, using its newest consuming target.
     roots = {}
@@ -95,8 +184,10 @@ def configure():
         settings[prefix + "java.jdkHome"] = os.environ[f"JAVA_HOME_{java}_X64"]
         settings[prefix + "java.binaries"] = str(out / "main")
         settings[prefix + "java.libraries"] = (out / "libraries").read_text()
-        if version in TEST_TARGETS:
-            settings[prefix + "coverage.jacoco.xmlReportPaths"] = str(out / "jacoco.xml")
+        consumers = [v for v in TEST_TARGETS if folder in JAVA_ROOTS[v]]
+        if consumers:
+            report = coverage_report(folder, name, consumers)
+            settings[prefix + "coverage.jacoco.xmlReportPaths"] = str(report.resolve())
     settings["sonar.modules"] = ",".join(names)
     Path("sonar-project.properties").write_text("".join(f"{k}={v}\n" for k, v in settings.items()))
     (OUTPUT / "previous").write_text(latest()["key"])
