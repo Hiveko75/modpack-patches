@@ -17,7 +17,7 @@ public record PerformanceOptions(boolean flightClasses, boolean cameraSections) 
         return flightClasses;
     }
 
-    private static PerformanceOptions read() {
+    static PerformanceOptions read() {
         boolean flight = flag("flightClasses", true) && matches("minecraft", "26.1.2",
                 "net/minecraft/client/Minecraft.class",
                 "AC3890B42C594A1FF7BF3C3EC945C85CCCBD8CB076711D55A20181ED3DD99A7A");

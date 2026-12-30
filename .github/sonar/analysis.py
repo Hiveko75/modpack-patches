@@ -12,6 +12,7 @@ from urllib.request import urlopen
 PROJECT = "Hiveko75_modpack-patches"
 OUTPUT = Path("build/sonar")
 TARGETS = ("1.21.1", "1.21.11", "26.1.2", "26.2", "26.3", "26.4")
+TEST_TARGETS = tuple(v for v in TARGETS if v.startswith("26."))
 JAVA_ROOTS = json.loads((Path(__file__).resolve().parents[2] / "platform/java-roots.json").read_text())
 LANGUAGES = {"java": "Java", "py": "Python"}
 
@@ -73,10 +74,12 @@ def configure():
         "sonar.tests": "experiments,tests",
         "sonar.test.inclusions": "experiments/**/*.java,tests/**/*.java,tests/**/*.py",
         "sonar.python.coverage.reportPaths": "build/sonar/python.xml",
-        "sonar.java.test.binaries": ",".join(str((OUTPUT / v / "tests").resolve()) for v in ("26.3", "26.4")),
+        "sonar.java.test.binaries": ",".join(str((OUTPUT / v / "tests").resolve()) for v in TEST_TARGETS),
         "sonar.java.source": "25",
         "sonar.java.binaries": str(tests / "main"),
-        "sonar.java.test.libraries": f"{tests / 'main'},{OUTPUT / 'junit.jar'},{OUTPUT / '26.4/main'}," + (tests / "libraries").read_text(),
+        "sonar.java.test.libraries": ",".join([
+            str(OUTPUT / "junit.jar"), str(OUTPUT / "mock/*.jar"),
+            *(str(OUTPUT / v / "main") for v in TEST_TARGETS), (tests / "libraries").read_text()]),
         "sonar.python.version": "3.12",
     }
     names = []
@@ -92,7 +95,7 @@ def configure():
         settings[prefix + "java.jdkHome"] = os.environ[f"JAVA_HOME_{java}_X64"]
         settings[prefix + "java.binaries"] = str(out / "main")
         settings[prefix + "java.libraries"] = (out / "libraries").read_text()
-        if version in ("26.3", "26.4"):
+        if version in TEST_TARGETS:
             settings[prefix + "coverage.jacoco.xmlReportPaths"] = str(out / "jacoco.xml")
     settings["sonar.modules"] = ",".join(names)
     Path("sonar-project.properties").write_text("".join(f"{k}={v}\n" for k, v in settings.items()))

@@ -23,7 +23,7 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
         return flightClasses || terrain || fxaaPreload || cbbgAll;
     }
 
-    private static PerformanceOptions read() {
+    static PerformanceOptions read() {
         boolean flight = flag("flightClasses", true);
         boolean terrain = flag("terrainPipelines", true);
         boolean fxaa = flag("fxaaPreload", true);

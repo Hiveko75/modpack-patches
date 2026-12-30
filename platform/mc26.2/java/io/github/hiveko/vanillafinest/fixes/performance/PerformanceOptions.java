@@ -22,7 +22,7 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
         return flightClasses || terrain || fxaaPreload;
     }
 
-    private static PerformanceOptions read() {
+    static PerformanceOptions read() {
         // The class the preloads hook: all three run at the end of Minecraft.onResourceLoadFinished.
         boolean game = matches("minecraft", "26.2",
                 "net/minecraft/client/Minecraft.class",
