@@ -19,7 +19,6 @@
     "eso.TooltipRenderHelperMixin",
     "weather.OptionsWeatherRadiusMixin",
     "iris.ShaderParticlesMixin",
-    "immersivestorms.SandstormParticlesMixin",
     "flashback.FlashbackIconBarMixin",
     "skinshuffle.PictureInPictureRendererMixin",
     "skinshuffle.EmfHeadAnglesMixin",
@@ -30,7 +29,6 @@
     "skinshuffle.SkinCustomizationTabMixin",
     "skinshuffle.PreviewClockEntityMixin",
     "skinshuffle.PreviewClockSpinnerMixin",
-    "cullleaves.CullLeavesClientMixin",
     "esm.MufflerScreenMixin"
   ],
   "injectors": {

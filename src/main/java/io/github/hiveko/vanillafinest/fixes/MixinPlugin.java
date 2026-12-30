@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  * glint bug), mixin.voxy.* Voxy, mixin.elytratrails.* Elytra Contrails, mixin.touchnmotion.* Touch'n
  * Motion, mixin.notenoughanimations.* Not Enough Animations, mixin.atmospherics.* Atmospherics, mixin.eso.* Enchanted's Sodium Options, mixin.headbrowser.*
  * Head Browser, mixin.flashback.* Flashback (not with Flashback Settings), mixin.skinshuffle.* Skin Shuffle,
- * mixin.cullleaves.* Cull Leaves, mixin.esm.* Extreme Sound Muffler and mixin.betterclouds.*
+ * mixin.esm.* Extreme Sound Muffler and mixin.betterclouds.*
  * Better Clouds (26.2: Better Clouds 1.14). Otherwise they are skipped, so nothing fails at startup.
  * mixin.sodium.QuadGetterNamesMixin (26.3) also needs a Sodium that still has the old getter names
  * ({@code SodiumQuadNames}).
@@ -153,7 +153,6 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".mixin.atmospherics.")) return "atmospherics";
         if (mixinClassName.contains(".mixin.eso.")) return "enchanteds_sodium_options";
         if (mixinClassName.contains(".mixin.headbrowser.")) return "headbrowser";
-        if (mixinClassName.contains(".mixin.immersivestorms.")) return "immersive-storms";
         if (mixinClassName.contains(".mixin.betterclouds.")) return "betterclouds";
         if (mixinClassName.contains(".mixin.flashback.")) return "flashback";
         return null;
@@ -165,7 +164,6 @@ public class MixinPlugin implements IMixinConfigPlugin {
                 || mixinClassName.endsWith(".mixin.skinshuffle.OpenCarouselButtonMixin")) return "skinshuffle.preview";
         if (mixinClassName.contains(".mixin.skinshuffle.PreviewClock")) return "skinshuffle.clock";
         if (mixinClassName.contains(".mixin.skinshuffle.")) return "skinshuffle";
-        if (mixinClassName.contains(".mixin.cullleaves.")) return "cullleaves";
         return null;
     }
 

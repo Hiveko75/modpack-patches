@@ -14,7 +14,6 @@
     "headbrowser.HeadBrowserMixin",
     "headbrowser.BrowseScreenMixin",
     "headbrowser.HeadBrowserConfigMixin",
-    "immersivestorms.SandstormParticlesMixin",
     "weather.OptionsWeatherRadiusMixin",
     "iris.ShaderParticlesMixin",
     "weather.SodiumWeatherRangeMixin",
@@ -31,7 +30,6 @@
     "skinshuffle.SkinCustomizationTabMixin",
     "skinshuffle.PreviewClockEntityMixin",
     "skinshuffle.PreviewClockSpinnerMixin",
-    "cullleaves.CullLeavesClientMixin",
     "iris.PipPrepareMixin",
     "iris.IrisPipDepthMixin",
     "esm.MufflerScreenMixin"

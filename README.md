@@ -34,21 +34,21 @@ part of the mod's version (`1.6.10` for `1.6.10-26.3`):
 
 - Modules that change a mod's code or work around a bug of one version need that exact version:
   Elytra Contrails, Touch'n Motion (1.0.5), Voxy, Atmospherics (2.6.8), Enchanted's Sodium Options
-  (1.4.1, 1.4.2), Cull Leaves (4.1.2), Extreme Sound Muffler (one version per
+  (1.4.1, 1.4.2), Extreme Sound Muffler (one version per
   Minecraft version) and Iris' glint fix (1.11.7). When that mod is updated, the module switches itself off until it is checked against the
   new version and added to the list.
 - Modules that only read a mod's settings by name accept the same minor version: the Iris
   transparency restore (for example Iris 1.11.x) and Better Clouds (for example 1.15.x).
 - ImageIO is always on. Button focus is a fallback for older versions of Presentation Tweaks.
 
-| Minecraft | Iris | glint fix | Better Clouds | Voxy | Elytra Contrails | Touch'n Motion | Atmospherics | Ench. Sodium Options | Head Browser | Cull Leaves |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 26.4 | 1.11.x, 1.12.x | 1.11.7 | 1.15.x, 1.16.x | 0.2.20 | 1.6.10 | 1.0.5 | – | 1.4.3 | – | 4.1.2 |
-| 26.3 | 1.11.x | 1.11.7 | 1.15.x | 0.2.20 | 1.6.10 | 1.0.5 | 2.6.8 | 1.4.1, 1.4.2 | – (own port) | 4.1.2 |
-| 26.2 | 1.11.x | – | 1.14.x | 0.2.19 | 1.6.9 | 1.0.5 | – | – | 2.6.4 | 4.1.2 |
-| 26.1.2 | 1.11.x | – | 1.13.x | – | 1.5.1 | 1.0.5 | – | – | 2.6.4 | 4.1.2 |
-| 1.21.11 | 1.10.x | – | 1.13.x | – | 1.4.9 | 1.0.5 | – | – | 2.6.1 | – |
-| 1.21.1 | 1.8.x | – | 1.13.x | – | 1.4.7.5 | 1.0.5 | – | – | – (own port) | – |
+| Minecraft | Iris | glint fix | Better Clouds | Voxy | Elytra Contrails | Touch'n Motion | Atmospherics | Ench. Sodium Options | Head Browser |
+|---|---|---|---|---|---|---|---|---|---|
+| 26.4 | 1.11.x, 1.12.x | 1.11.7 | 1.15.x, 1.16.x | 0.2.20 | 1.6.10 | 1.0.5 | – | 1.4.3 | – |
+| 26.3 | 1.11.x | 1.11.7 | 1.15.x | 0.2.20 | 1.6.10 | 1.0.5 | 2.6.8 | 1.4.1, 1.4.2 | – (own port) |
+| 26.2 | 1.11.x | – | 1.14.x | 0.2.19 | 1.6.9 | 1.0.5 | – | – | 2.6.4 |
+| 26.1.2 | 1.11.x | – | 1.13.x | – | 1.5.1 | 1.0.5 | – | – | 2.6.4 |
+| 1.21.11 | 1.10.x | – | 1.13.x | – | 1.4.9 | 1.0.5 | – | – | 2.6.1 |
+| 1.21.1 | 1.8.x | – | 1.13.x | – | 1.4.7.5 | 1.0.5 | – | – | – (own port) |
 
 ## Iris module (needs Iris)
 
@@ -375,27 +375,6 @@ button (its "Pause button" option reads as off there; the setting is not changed
 browser works as before. The 26.3 and 1.21.1 packs use the packs' own Head Browser ports, which do the
 same themselves.
 
-## Immersive Storms module (needs Immersive Storms 1.8.0; 26.3, 26.2, 26.1.2)
-
-Sandstorm grains are much smaller: Immersive Storms spawns them at dust size 10, which Minecraft caps at 4
-(the largest dust); the module makes them 2.2 (redstone dust is 1), so a fresh grain is about one block
-pixel (1/16 block) across; grains grow to 2 and 3×4 pixels as they age, as in Immersive Storms. Ambient wind
-particles are unchanged.
-
-## Cull Leaves module (needs Cull Leaves 4.1.2; 26.3, 26.2, 26.1.2)
-
-When a resource pack asks for it (`forceHideInnerLeaves`, set by Better Leaves and Mizuno's leaves), Cull
-Leaves skips every leaf block that is covered on all six sides by leaves or full blocks. It checks this for
-each leaf block whenever a chunk section is rebuilt, and each check copied the list of directions and made a
-new position object for every neighbour: seven short-lived objects per leaf block, so up to 28,672 for a
-section full of leaves, which the garbage collector has to clear away later.
-
-The module replaces that one method with the same check, using one direction list and one reusable
-position per rebuild thread, so it creates no objects at all. Java can sometimes optimise such objects
-away by itself; this does not depend on it. The same leaves are hidden as before. The only difference is
-that the face test now gets the neighbour's own position (Cull Leaves passed the leaf's), which matters
-only for blocks whose shape depends on where they stand.
-
 ## Extreme Sound Muffler module (ESM 4.04 on 26.1.2, 4.05 on 26.2, 4.06 on 26.3, 4.07 and 4.08 on 26.4)
 
 Extreme Sound Muffler builds its All list once, from the game's sound registry. Sounds that only a resource pack
@@ -478,10 +457,10 @@ range, which is raised too (only those versions, `sodium.weather`). 1.21.1 has n
 
 | File | Minecraft | Modules |
 |---|---|---|
-| `modpack-patches-*+mc26.4.jar` | 26.4 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather, Atmospherics mist lock (the 26.3 modules without Atmospherics' transparency pipelines and Skyboxify) |
-| `modpack-patches-*+mc26.3.jar` | 26.3 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, Atmospherics, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather, Sodium quad getter names |
-| `modpack-patches-*+mc26.2.jar` | 26.2 | Iris, Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather |
-| `modpack-patches-*+mc26.1.2.jar` | 26.1.2 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Immersive Storms, Head Browser, Skin Shuffle, Cull Leaves, Extreme Sound Muffler, Weather |
+| `modpack-patches-*+mc26.4.jar` | 26.4 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Skin Shuffle, Extreme Sound Muffler, Weather, Atmospherics mist lock (the 26.3 modules without Atmospherics' transparency pipelines and Skyboxify) |
+| `modpack-patches-*+mc26.3.jar` | 26.3 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, Atmospherics, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Skin Shuffle, Extreme Sound Muffler, Weather, Sodium quad getter names |
+| `modpack-patches-*+mc26.2.jar` | 26.2 | Iris, Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Head Browser, Skin Shuffle, Extreme Sound Muffler, Weather |
+| `modpack-patches-*+mc26.1.2.jar` | 26.1.2 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Head Browser, Skin Shuffle, Extreme Sound Muffler, Weather |
 | `modpack-patches-*+mc1.21.11.jar` | 1.21.11 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights, Enchanted's Sodium Options, Head Browser, Skin Shuffle, Weather |
 | `modpack-patches-*+mc1.21.1.jar` | 1.21, 1.21.1 | Iris, Better Clouds, Elytra Contrails (player trails), Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights |
 
@@ -519,8 +498,6 @@ together with the old separate mods.
   (`modpack-patches.optional.mixins.json`), so a problem there only logs an error.
 - Extreme Sound Muffler: `MufflerScreen.addSoundListButtons` gets a call at its start (targeted by class name, in
   the non-required configuration); `PackSounds` in `platform/mc26/` reads ESM's list by reflection.
-- Cull Leaves: `CullLeavesClient.shouldHideBlock` is replaced (`@Overwrite`, targeted by class name, in
-  the non-required configuration); the check itself is `InnerLeaves` in `platform/mc26/`.
 
 ## Building
 

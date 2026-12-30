@@ -141,14 +141,6 @@ public class VanillaFinestFixes implements ClientModInitializer {
     }
 
     private static void reportClientModules() {
-        if (check("Immersive Storms", "immersive-storms")) {
-            LOGGER.info("Immersive Storms module active (smaller sandstorm grains)");
-        }
-
-        if (check("Cull Leaves", "cullleaves")) {
-            LOGGER.info("Cull Leaves module active (inner-leaf check without temporary objects)");
-        }
-
         if (check("Extreme Sound Muffler", "extremesoundmuffler")) {
             LOGGER.info("Extreme Sound Muffler module active (resource pack sounds in the All list)");
         }
