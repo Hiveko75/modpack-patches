@@ -50,7 +50,7 @@ class VoxyLayoutTest {
         var ops = valid.methods.getFirst().instructions;
         var store = ops.get(2 * 82 + 1);
         var exit = ops.get(2 * 85);
-        assertTrue(LoopGuards.voxy(valid));
+        assertTrue(VoxyLoopGuard.voxy(valid));
         var shortcut = assertInstanceOf(JumpInsnNode.class, store.getNext());
         assertEquals(GOTO, shortcut.getOpcode());
         assertSame(exit, shortcut.label);
@@ -58,7 +58,7 @@ class VoxyLayoutTest {
         var changed = probe(5);
         var untouched = changed.methods.getFirst().instructions;
         var before = untouched.toArray();
-        assertFalse(LoopGuards.voxy(changed));
+        assertFalse(VoxyLoopGuard.voxy(changed));
         assertArrayEquals(before, untouched.toArray());
     }
 }

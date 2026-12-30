@@ -13,11 +13,10 @@ base {
     archivesName = project.archives_base_name
 }
 
+def javaRoots = new groovy.json.JsonSlurper().parse(file('platform/java-roots.json'))
+
 sourceSets.main {
-    java.srcDirs += ['platform/mc26/java', "platform/mc${mc}/java", 'modules/elytratrails-model/java']
-    // Elytra Contrails 1.6.x only (its wing query answers with PlayerEmitters): 26.2 and later.
-    if (mc != '26.1.2') java.srcDirs += ['modules/elytratrails-1.6/java', 'platform/mc26.2plus/java']
-    if (mc in ['26.3', '26.4']) java.srcDirs += ['modules/elytratrails-wing/java']
+    java.srcDirs = javaRoots[mc].collect { file("$it/java") }
     resources.srcDirs += ["platform/mc${mc}/resources"]
     // Include the Flashback Settings notice wherever the replay button mixin ships.
     if (mc != '26.1.2') resources.srcDirs += ['platform/mc26.2plus/resources']

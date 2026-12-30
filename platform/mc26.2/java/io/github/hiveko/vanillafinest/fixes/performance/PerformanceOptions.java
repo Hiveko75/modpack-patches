@@ -1,16 +1,9 @@
 package io.github.hiveko.vanillafinest.fixes.performance;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
-
-import io.github.hiveko.vanillafinest.fixes.FixesSettings;
+import static io.github.hiveko.vanillafinest.fixes.performance.PerformanceChecks.flag;
+import static io.github.hiveko.vanillafinest.fixes.performance.PerformanceChecks.matches;
 import io.github.hiveko.vanillafinest.fixes.PatchOwners;
 import net.fabricmc.loader.api.FabricLoader;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Checked at mixin selection. No optional library classes in the selection path.
@@ -22,11 +15,6 @@ import org.slf4j.LoggerFactory;
  */
 public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean floatPass, boolean fxaaPreload,
         boolean cameraSections) {
-    private static final Logger LOG = LoggerFactory.getLogger("Modpack Patches");
-
-    static boolean flag(String name, boolean fallback) {
-        return Boolean.parseBoolean(FixesSettings.get("performance." + name, Boolean.toString(fallback)).trim());
-    }
 
     public static final PerformanceOptions ACTIVE = read();
 
@@ -170,28 +158,5 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "7A145BCB7EE7C3C2903BCEC9B059555A4A9448478526A237FAB089D7A1E95B7F",
                 "io/github/hiveko/presentationtweaks/fxaa/ShaderPacks.class",
                 "ABD55AF78322D38C304C389981CB69F419AE7B0B6E8D49776B831ABAA4AA2CC7");
-    }
-
-    static boolean matches(String id, String expected, String... files) {
-        var mod = FabricLoader.getInstance().getModContainer(id).orElse(null);
-        if (mod == null || !expected.equals(mod.getMetadata().getVersion().getFriendlyString())) {
-            LOG.warn("Skipping performance patch for {}. Expected {}.", id, expected);
-            return false;
-        }
-        try {
-            var digest = MessageDigest.getInstance("SHA-256");
-            for (int i = 0; i < files.length; i += 2) {
-                var path = mod.findPath(files[i]);
-                if (path.isEmpty() || !HexFormat.of().formatHex(digest.digest(
-                        Files.readAllBytes(path.get()))).equalsIgnoreCase(files[i + 1])) {
-                    LOG.warn("Skipping performance patch for {}. Unrecognized class {}.", id, files[i]);
-                    return false;
-                }
-            }
-            return true;
-        } catch (IOException | NoSuchAlgorithmException | SecurityException e) {
-            LOG.warn("Skipping " + id + " performance patch. Cannot verify class files.", e);
-            return false;
-        }
     }
 }

@@ -11,6 +11,8 @@ from urllib.request import urlopen
 
 PROJECT = "Hiveko75_modpack-patches"
 OUTPUT = Path("build/sonar")
+TARGETS = ("1.21.1", "1.21.11", "26.1.2", "26.2", "26.3", "26.4")
+JAVA_ROOTS = json.loads((Path(__file__).resolve().parents[2] / "platform/java-roots.json").read_text())
 LANGUAGES = {"java": "Java", "py": "Python"}
 
 
@@ -35,18 +37,32 @@ def latest():
     return next(iter(api("project_analyses/search", project=PROJECT, ps=1)["analyses"]), {"key": ""})
 
 
+def verify_outputs(version, folders, output):
+    """Check that the isolated analysis classpath actually contains this target's sources."""
+    expected = set()
+    for folder in folders:
+        root = Path(folder) / "java"
+        sources = list(root.rglob("*.java"))
+        if not sources:
+            raise SystemExit(f"{version}: empty source root {root}")
+        for source in sources:
+            name = source.relative_to(root).with_suffix(".class")
+            if name in expected:
+                raise SystemExit(f"{version}: duplicate source for {name}")
+            expected.add(name)
+    actual = {file.relative_to(output) for file in output.rglob("*.class") if "$" not in file.name}
+    if not expected.issubset(actual):
+        missing = sorted(file.as_posix() for file in expected - actual)
+        raise SystemExit(f"{version}: missing analysis classes {missing}")
+
+
 def configure():
     # Each shared root is indexed once, using its newest consuming target.
-    roots = {
-        "src/main": "26.4",
-        "platform/mc26": "26.4",
-        "platform/mc26.2plus": "26.4",
-        "modules/elytratrails-model": "26.4",
-        "modules/elytratrails-1.6": "26.4",
-        "modules/elytratrails-wing": "26.4",
-    }
-    for version in ("1.21.1", "1.21.11", "26.1.2", "26.2", "26.3", "26.4"):
-        roots[f"platform/mc{version}"] = version
+    roots = {}
+    for version in TARGETS:
+        verify_outputs(version, JAVA_ROOTS[version], OUTPUT / version / "main")
+        for folder in JAVA_ROOTS[version]:
+            roots[folder] = version
 
     tests = (OUTPUT / "26.3").resolve()
     settings = {

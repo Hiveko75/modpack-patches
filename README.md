@@ -557,6 +557,12 @@ together with the old separate mods.
 
 ## Building
 
+[Java source roots](platform/java-roots.json) lists the folders used by each Gradle target. Each folder
+contributes its `java/` directory. A range includes both endpoints. A `plus` folder applies from the named
+version onward, only for targets listed in the file. The 26.4 target currently uses Minecraft 26.4.1.
+SonarQube indexes each shared folder once against its newest consuming target. Resources and mixin lists
+remain version-specific. Run `python -m unittest discover -s tests` to check the source sets without a build.
+
 GitHub Actions: *Build* builds every jar; *Release* builds them and publishes a release with the
 version's `CHANGELOG.md` section as notes. Locally (Java 25 and 21):
 

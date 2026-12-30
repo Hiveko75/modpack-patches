@@ -1,16 +1,8 @@
 package io.github.hiveko.vanillafinest.fixes.performance;
 
-import static io.github.hiveko.vanillafinest.fixes.performance.PerformanceOptions.matches;
-import static io.github.hiveko.vanillafinest.fixes.performance.PerformanceOptions.flag;
-import io.github.hiveko.vanillafinest.fixes.FixesSettings;
-import io.github.hiveko.vanillafinest.fixes.MixinPlugin;
-import java.util.LinkedHashSet;
-import java.util.Set;
+import static io.github.hiveko.vanillafinest.fixes.performance.PerformanceChecks.matches;
+import static io.github.hiveko.vanillafinest.fixes.performance.PerformanceChecks.flag;
 import net.fabricmc.loader.api.FabricLoader;
-import org.objectweb.asm.tree.ClassNode;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
  * 26.1.2 client config only: those performance patches of the newer game versions whose hooked code is the same
@@ -18,10 +10,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  * unchanged. Not in this version: the two Sodium drain fixes and the Iris batch guard (Sodium 0.9.1 has no buffer
  * arena), the camera section grid and the Better Block Entities slot scans (their classes do not exist here), and the pipeline preloads.
  */
-public final class PerformancePlugin extends MixinPlugin {
-    private static final Logger LOG = LoggerFactory.getLogger("Modpack Patches");
-    private static final String PREFIX = "io.github.hiveko.vanillafinest.fixes.mixin.performance.";
-    private final Set<String> selected = new LinkedHashSet<>();
+public final class PerformancePlugin extends PerformanceSelection {
     private static final String SODIUM = "0.9.1+mc26.1.2";
     private static final String CHUNK = "net/caffeinemc/mods/sodium/client/render/chunk/";
 
@@ -39,17 +28,11 @@ public final class PerformancePlugin extends MixinPlugin {
                     "45E85276F1CF7B08ACC0793A6A7BE964F6AD512767EC487E8BF791B7AC95196D");
     }
 
-    @Override public void onLoad(String mixinPackage) {
-        super.onLoad(mixinPackage);
-        var loader = FabricLoader.getInstance();
-        if (loader.isModLoaded("vf_frame_trials")) {
-            LOG.info("Performance patches disabled while Frame Trials is installed.");
-            return;
-        }
-        var game = loader.getModContainer("minecraft").orElse(null);
-        if (game == null || !"26.1.2".equals(game.getMetadata().getVersion().getFriendlyString())) return;
-        if (!Boolean.parseBoolean(FixesSettings.get("performance.enabled", "true").trim())) return;
+    public PerformancePlugin() {
+        super("26.1.2");
+    }
 
+    @Override protected void select(FabricLoader loader) {
         PerformanceOptions plan = PerformanceOptions.ACTIVE;
         boolean sodium = supportsSodium();
         boolean smoke = supportsSmoke();
@@ -68,7 +51,7 @@ public final class PerformancePlugin extends MixinPlugin {
         add(readiness, "ChunkTrackerMixin");
         add(smoke, "CampfireSmokeLightMixin");
         add(plan.preload(), "ResourcePreloadMixin");
-        LOG.info("26.1.2 performance mixins selected {}", selected);
+        logSelection();
         LOG.info("26.1.2 preload and camera options {}", plan);
     }
 
@@ -132,28 +115,5 @@ public final class PerformancePlugin extends MixinPlugin {
                     "4D213A5D14FC44A07F5AACCA9CF8E71E50ADB2BA96C788DCB0D3C0F6E728B3C4",
                     CHUNK + "map/ChunkStatus.class",
                     "263596654D95FD8692FD94DFDD547A32EF953C657B63E8D5B2AD3C62342B5ABD");
-    }
-
-    private void add(boolean enabled, String... names) {
-        if (enabled) java.util.Collections.addAll(selected, names);
-    }
-
-    @Override public boolean shouldApplyMixin(String target, String mixin) {
-        if (!mixin.startsWith(PREFIX)) return super.shouldApplyMixin(target, mixin);
-        return selected.contains(mixin.substring(PREFIX.length()));
-    }
-
-    @Override public void postApply(String target, ClassNode node, String mixin, IMixinInfo info) {
-        if (!mixin.startsWith(PREFIX)) {
-            super.postApply(target, node, mixin, info);
-            return;
-        }
-        String name = mixin.substring(PREFIX.length());
-        boolean applied = switch (name) {
-            case "ChunkTrackerMixin" -> LoopGuards.readiness(node);
-            default -> true;
-        };
-        if (applied) LOG.info("Applied performance patch {} to {}", name, target);
-        else LOG.warn("Unexpected layout in {}. Skipped performance patch {}", target, name);
     }
 }

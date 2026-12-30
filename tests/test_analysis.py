@@ -21,10 +21,17 @@ class ScannerTest(unittest.TestCase):
                                      JAVA_HOME_21_X64="jdk21", JAVA_HOME_25_X64="jdk25"))
         self.addCleanup(os.chdir, Path.cwd())
         os.chdir(scratch.name)
-        for version in ("1.21.1", "1.21.11", "26.1.2", "26.2", "26.3", "26.4"):
+        for version, folders in analysis.JAVA_ROOTS.items():
             out = analysis.OUTPUT / version
             out.mkdir(parents=True)
             (out / "libraries").write_text(version)
+            (out / "main").mkdir()
+            for folder in folders:
+                root = Path(folder) / "java"
+                root.mkdir(parents=True, exist_ok=True)
+                name = Path(folder).name.replace(".", "_")
+                (root / f"{name}.java").touch()
+                (out / "main" / f"{name}.class").touch()
         self.enterContext(patch.object(analysis.time, "sleep"))
         self.enterContext(patch.object(analysis.subprocess, "check_output",
                                        return_value="A.java\0tests/a.py\0experiments/B.java\0docs.md\0"))
@@ -35,6 +42,15 @@ class ScannerTest(unittest.TestCase):
         self.rows = [("java", "A.java", "FIL"), ("py", "tests/a.py", "UTS"),
                      ("java", "experiments/B.java", "UTS")]
 
+    def test_classpath_isolation(self):
+        folders = analysis.JAVA_ROOTS["26.3"]
+        with self.assertRaisesRegex(SystemExit, "missing analysis classes"):
+            analysis.verify_outputs("26.3", folders, analysis.OUTPUT / "26.4" / "main")
+        with self.assertRaisesRegex(SystemExit, "duplicate source"):
+            analysis.verify_outputs("26.3", folders + folders, analysis.OUTPUT / "26.3" / "main")
+        with self.assertRaisesRegex(SystemExit, "empty source root"):
+            analysis.verify_outputs("26.3", ["absent"], analysis.OUTPUT / "26.3" / "main")
+
     def test_endpoint(self):
         with patch.object(analysis, "urlopen", return_value=io.BytesIO(b'{"analyses": []}')) as request:
             self.assertEqual(self.real_api("project_analyses/search", project="a b"), {"analyses": []})
@@ -43,8 +59,13 @@ class ScannerTest(unittest.TestCase):
     def test_mapping(self):
         self.assertEqual((analysis.OUTPUT / "previous").read_text(), "")
         props = dict(line.split("=", 1) for line in Path("sonar-project.properties").read_text().splitlines())
-        self.assertEqual(len(set(props["sonar.modules"].split(","))), 12)
-        for root, version in (("mc1_21_1", "1.21.1"), ("main", "26.4"), ("mc26_3", "26.3")):
+        modules = props["sonar.modules"].split(",")
+        self.assertEqual(len(modules), len(set(modules)))
+        self.assertEqual({props[name + ".sonar.projectBaseDir"] for name in modules},
+                         {root for roots in analysis.JAVA_ROOTS.values() for root in roots})
+        for root, version in (("mc1_21_1", "1.21.1"), ("main", "26.4"), ("mc26_3", "26.3"),
+                              ("mc1_21_1-26_1_2", "26.1.2"), ("mc26_3plus", "26.4"),
+                              ("mc26_2-26_3", "26.3"), ("mc26_1_2-26_2", "26.2")):
             self.assertEqual(props[root + ".sonar.java.libraries"], version)
             self.assertEqual(props[root + ".sonar.java.jdkHome"], "jdk21" if version.startswith("1.") else "jdk25")
         self.assertEqual(Path(props["mc26_3.sonar.coverage.jacoco.xmlReportPaths"]).parent.name, "26.3")

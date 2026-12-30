@@ -2,7 +2,6 @@ plugins {
     id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 }
 
-// Same shared sources as the 26.x builds, plus platform/mc1.21.11/ and modules/elytratrails-model/.
 def root = file('..')
 def rootProps = new Properties()
 new File(root, 'gradle.properties').withInputStream { rootProps.load(it) }
@@ -14,9 +13,10 @@ base {
     archivesName = rootProps.archives_base_name
 }
 
+def javaRoots = new groovy.json.JsonSlurper().parse(new File(root, 'platform/java-roots.json'))
+
 sourceSets.main {
-    java.srcDirs = [new File(root, 'src/main/java'), new File(root, 'platform/mc1.21.11/java'),
-                    new File(root, 'modules/elytratrails-model/java')]
+    java.srcDirs = javaRoots['1.21.11'].collect { new File(root, "$it/java") }
     resources.srcDirs = [new File(root, 'src/main/resources'), new File(root, 'platform/mc1.21.11/resources')]
 }
 

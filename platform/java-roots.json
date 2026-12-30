@@ -1,0 +1,57 @@
+{
+  "1.21.1": [
+    "src/main",
+    "platform/mc1.21.1-26.1.2",
+    "platform/mc1.21.1"
+  ],
+  "1.21.11": [
+    "src/main",
+    "modules/elytratrails-model",
+    "platform/mc1.21.11plus",
+    "platform/mc1.21.1-26.1.2",
+    "platform/mc1.21.11"
+  ],
+  "26.1.2": [
+    "src/main",
+    "platform/mc26",
+    "modules/elytratrails-model",
+    "platform/mc1.21.11plus",
+    "platform/mc1.21.1-26.1.2",
+    "platform/mc26.1.2-26.2",
+    "platform/mc26.1.2"
+  ],
+  "26.2": [
+    "src/main",
+    "platform/mc26",
+    "platform/mc26.2plus",
+    "modules/elytratrails-model",
+    "modules/elytratrails-1.6",
+    "platform/mc1.21.11plus",
+    "platform/mc26.1.2-26.2",
+    "platform/mc26.2-26.3",
+    "platform/mc26.2"
+  ],
+  "26.3": [
+    "src/main",
+    "platform/mc26",
+    "platform/mc26.2plus",
+    "modules/elytratrails-model",
+    "modules/elytratrails-1.6",
+    "modules/elytratrails-wing",
+    "platform/mc1.21.11plus",
+    "platform/mc26.3plus",
+    "platform/mc26.2-26.3",
+    "platform/mc26.3"
+  ],
+  "26.4": [
+    "src/main",
+    "platform/mc26",
+    "platform/mc26.2plus",
+    "modules/elytratrails-model",
+    "modules/elytratrails-1.6",
+    "modules/elytratrails-wing",
+    "platform/mc1.21.11plus",
+    "platform/mc26.3plus",
+    "platform/mc26.4"
+  ]
+}
