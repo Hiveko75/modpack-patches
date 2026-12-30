@@ -31,7 +31,7 @@ public final class WingReuse {
         if (invalidRenderTypes(state, blank, renderer) || invalidFlight(mc, player, state)
                 || ModStatuses.CPM_LOADED || FlashBackUtil.isInReplay()
                 // Contrails starts with a blank slim state. Submission uses the actual skin.
-                || skinRenderer == null || skinRenderer.getClass() != AvatarRenderer.class
+                || skinRenderer == null || !avatarRenderer(skinRenderer.getClass())
                 || dispatcher.getRenderer(state) != skinRenderer
                 || !(state instanceof WingCopy source)) {
             return miss();
@@ -52,20 +52,40 @@ public final class WingReuse {
     }
 
     private static boolean invalidCopy(AvatarRenderState copy, AvatarRenderState state, Entity player) {
-        return copy == null || copy == state
+        return !distinctCopy(copy, state)
                 || !WingAttachments.detach(copy)
                 || !TextureState.initialize(copy, player);
     }
 
+    static boolean distinctCopy(Object copy, Object state) {
+        return copy != null && copy != state;
+    }
+
     private static boolean invalidRenderTypes(AvatarRenderState state, EntityRenderState blank, EntityRenderer<?, ?> renderer) {
-        return state == null || state.getClass() != AvatarRenderState.class
-                || blank.getClass() != AvatarRenderState.class || renderer.getClass() != AvatarRenderer.class;
+        return state == null || !avatarState(state.getClass()) || !avatarState(blank.getClass())
+                || !avatarRenderer(renderer.getClass());
+    }
+
+    static boolean avatarState(Class<?> type) {
+        return type == AvatarRenderState.class;
+    }
+
+    static boolean avatarRenderer(Class<?> type) {
+        return type == AvatarRenderer.class;
     }
 
     private static boolean invalidFlight(Minecraft mc, Entity player, AvatarRenderState state) {
         return mc.player != player || player.level() != mc.level || mc.getCameraEntity() != player
-                || state.id != player.getId() || !state.isFallFlying || !mc.player.isFallFlying()
-                || state.isPassenger || state.isSpectator || state.leashStates != null;
+                || invalidGlide(state.id, player.getId(), state.isFallFlying) || !mc.player.isFallFlying()
+                || invalidPose(state.isPassenger, state.isSpectator, state.leashStates);
+    }
+
+    static boolean invalidGlide(int stateId, int playerId, boolean flying) {
+        return stateId != playerId || !flying;
+    }
+
+    static boolean invalidPose(boolean passenger, boolean spectator, Object leashStates) {
+        return passenger || spectator || leashStates != null;
     }
 
     private static boolean reported;
@@ -94,7 +114,7 @@ public final class WingReuse {
 
         static boolean available() { return AVAILABLE; }
 
-        private static boolean check() {
+        static boolean check() {
             var loader = FabricLoader.getInstance();
             if (!loader.isModLoaded("essential-container") && !loader.isModLoaded("essential")) return true;
             String version = loader.getModContainer("essential")

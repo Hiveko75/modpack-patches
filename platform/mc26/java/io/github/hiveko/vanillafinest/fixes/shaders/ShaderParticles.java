@@ -118,7 +118,10 @@ public final class ShaderParticles {
      */
     public static boolean hiddenId(String id) {
         if (disabled || id == null) return false;
-        long now = System.nanoTime();
+        return hiddenId(id, System.nanoTime());
+    }
+
+    static boolean hiddenId(String id, long now) {
         if (!checkedOnce || now - checkedAt >= CHECK_NANOS) check(now);
         Rules rules = current;
         return rules.hides(id);

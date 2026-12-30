@@ -8,6 +8,12 @@ import static org.objectweb.asm.Opcodes.*;
 
 /** Match the instruction shape only. Never load a game renderer or execute the synthetic method. */
 class SlotLayoutTest {
+    @Test
+    void rejectsChangedIteratorBranchesStackCheckAndDispatch() {
+        LayoutRejections.check(() -> layout("Shelf"), node -> FlightHooks.slots(node, "Shelf", 3),
+                0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 13, 14, 20, 21, 23, 24);
+    }
+
     private static ClassNode layout(String kind) {
         String entity = "net/minecraft/world/level/block/entity/" + kind + "BlockEntity";
         String list = "net/minecraft/core/NonNullList";

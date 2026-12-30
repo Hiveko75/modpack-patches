@@ -8,6 +8,12 @@ import static org.objectweb.asm.Opcodes.*;
 
 /** Only 26.3 has the Voxy light probe. Match offsets without executing the synthetic method. */
 class VoxyLayoutTest {
+    @Test
+    void rejectsChangedLightTestsAndLoopExits() {
+        LayoutRejections.check(() -> probe(4), VoxyLoopGuard::voxy,
+                21, 39, 62, 71, 72, 73, 77, 78, 79, 80, 81, 82, 84, 85, 86, 87, 88, 164, 165);
+    }
+
     private static ClassNode probe(int exitSlot) {
         var node = new ClassNode();
         var method = new MethodNode(0, "enqueueIngest",

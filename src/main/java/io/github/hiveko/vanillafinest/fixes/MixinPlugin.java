@@ -68,8 +68,13 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     // Only loaded if the player mixins match the installed Contrails version.
     private static final class PlayerTrials {
+        private static final Set<String> ENABLED = TrialSelector.read(System.getProperties());
+    }
+
+    static final class TrialSelector {
+        private TrialSelector() {}
+
         private static final List<String> MODES = List.of("flight", "settings", "snap", "extract", "emitters", "wing");
-        private static final Set<String> ENABLED = read();
 
         private static void readSelector(Set<String> selected, System.Logger log) {
             var file = FabricLoader.getInstance().getConfigDir().resolve("contrails-test.txt");
@@ -86,14 +91,15 @@ public class MixinPlugin implements IMixinConfigPlugin {
             }
         }
 
-        private static Set<String> read() {
+        static Set<String> read(java.util.Properties properties) {
             var log = System.getLogger("VanillaFinestFixes");
             var selected = new java.util.LinkedHashSet<String>();
             boolean override = false;
             for (String mode : MODES) {
                 String property = "vf.players." + mode;
-                override |= System.getProperty(property) != null;
-                if (Boolean.getBoolean(property)) selected.add(mode);
+                String value = properties.getProperty(property);
+                override |= value != null;
+                if (Boolean.parseBoolean(value)) selected.add(mode);
             }
             if (!override) readSelector(selected, log);
             // Never report an optimization active if its mixins are absent from this game version.
@@ -111,7 +117,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
             if (selected.contains("wing") && selected.remove("extract")) {
                 log.log(System.Logger.Level.WARNING, "Wing and body reuse are separate trials. Using wing.");
             }
-            boolean stats = Boolean.getBoolean("vf.players.stats") && supported.contains("flight");
+            boolean stats = Boolean.parseBoolean(properties.getProperty("vf.players.stats")) && supported.contains("flight");
             log.log(System.Logger.Level.INFO, "Contrails player test = "
                     + (selected.isEmpty() ? "baseline" : String.join("+", selected))
                     + ", stats = " + stats + ", JVM override = " + override);

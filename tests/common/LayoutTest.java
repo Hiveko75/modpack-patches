@@ -8,6 +8,26 @@ import static org.objectweb.asm.Opcodes.*;
 
 /** Synthetic instruction lists for matching only. No Minecraft classes are loaded. */
 class LayoutTest {
+    @Test
+    void rejectsChangedLoopAndBatchOperands() {
+        LayoutRejections.check(() -> readiness(1), LoopGuards::readiness,
+                8, 13, 18, 19, 22, 25, 30, 31, 32, 33, 36, 37, 38);
+        LayoutRejections.check(LayoutTest::iris, IrisHooks::install, 0, 1, 2, 3, 4, 5);
+    }
+
+    @Test
+    void rejectsWrongBatchFieldsAndHandlerSignature() {
+        var node = iris();
+        node.fields.getFirst().desc = "Ljava/lang/Object;";
+        LayoutRejections.unchanged(node, IrisHooks::install, "map");
+        node = iris();
+        node.fields.getLast().desc = "I";
+        LayoutRejections.unchanged(node, IrisHooks::install, "shadow flag");
+        node = iris();
+        ((MethodInsnNode) node.methods.getFirst().instructions.getLast()).desc = "()V";
+        LayoutRejections.unchanged(node, IrisHooks::install, "handler");
+    }
+
     private static ClassNode iris() {
         var node = new ClassNode();
         node.name = "Fixture";
