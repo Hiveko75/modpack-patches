@@ -7,12 +7,36 @@ import java.nio.file.Path;
 import java.util.Properties;
 import net.fabricmc.loader.api.FabricLoader;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class SettingsStoreTest {
+    @Test
+    @EnabledOnOs({OS.LINUX, OS.MAC})
+    void replacementPreservesRelativeSettingsLink(@TempDir Path config) throws Exception {
+        var loader = mock(FabricLoader.class);
+        when(loader.getConfigDir()).thenReturn(config);
+        try (var fabric = mockStatic(FabricLoader.class)) {
+            fabric.when(FabricLoader::getInstance).thenReturn(loader);
+            Path target = Files.createDirectories(config.resolve("shared")).resolve("settings.properties");
+            Files.writeString(target, "other=keep\n");
+            Path link = Files.createSymbolicLink(FixesSettings.file(), config.relativize(target));
+            assertTrue(FixesSettings.trySet("added", "value"));
+            assertTrue(Files.isSymbolicLink(link));
+            assertTrue(Files.isSameFile(link, target));
+            var disk = new Properties();
+            try (var input = Files.newInputStream(target)) {
+                disk.load(input);
+            }
+            assertEquals("keep", disk.getProperty("other"));
+            assertEquals("value", disk.getProperty("added"));
+        }
+    }
+
     @Test
     void interruptedStoreLeavesOriginalBytesAndNoTemporaryFile(@TempDir Path config) throws Exception {
         var loader = mock(FabricLoader.class);

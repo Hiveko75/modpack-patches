@@ -1,5 +1,6 @@
 package io.github.hiveko.vanillafinest.fixes.lights;
 
+import dev.lambdaurora.lambdynlights.LambDynLights;
 import io.github.hiveko.vanillafinest.fixes.FixesSettings;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -8,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 import net.fabricmc.loader.api.FabricLoader;
+import net.irisshaders.iris.api.v0.IrisApi;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -72,6 +74,50 @@ class ShaderHandLightTest {
         assertTrue(controller.sync(true, light));
         assertTrue(controller.sync(false, light));
         assertEquals(List.of(false, true), light.changes);
+    }
+
+    private void tickInterval() {
+        for (int i = 0; i < 10; i++) controller.tick();
+    }
+
+    @Test
+    void reflectedOptionFollowsPackChangesWithoutRepeatedWrites() throws Exception {
+        var lamb = new LambDynLights();
+        var option = lamb.config.getSelfLightSource();
+        var api = mock(IrisApi.class);
+        when(api.isShaderPackInUse()).thenReturn(true, true, false);
+        try (var lights = mockStatic(LambDynLights.class); var iris = mockStatic(IrisApi.class)) {
+            lights.when(LambDynLights::get).thenReturn(lamb);
+            iris.when(IrisApi::getInstance).thenReturn(api);
+            tickInterval();
+            assertFalse(option.get());
+            assertEquals("true", disk().getProperty(OURS_KEY));
+            tickInterval();
+            assertEquals(1, option.writes());
+            tickInterval();
+            assertTrue(option.get());
+            assertEquals(2, option.writes());
+            assertEquals("false", disk().getProperty(OURS_KEY));
+            iris.verify(IrisApi::getInstance, times(1));
+        }
+    }
+
+    @Test
+    void failedOwnershipWritePausesPollingEvenAfterFileRepair() throws Exception {
+        var lamb = new LambDynLights();
+        var api = mock(IrisApi.class);
+        when(api.isShaderPackInUse()).thenReturn(true);
+        try (var lights = mockStatic(LambDynLights.class); var iris = mockStatic(IrisApi.class)) {
+            lights.when(LambDynLights::get).thenReturn(lamb);
+            iris.when(IrisApi::getInstance).thenReturn(api);
+            Files.writeString(FixesSettings.file(), "other=\\u12");
+            tickInterval();
+            Files.writeString(FixesSettings.file(), "other=repaired");
+            tickInterval();
+            verify(api, times(1)).isShaderPackInUse();
+            assertEquals(0, lamb.config.getSelfLightSource().writes());
+            assertFalse(disk().containsKey(OURS_KEY));
+        }
     }
 
     @Test
