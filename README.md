@@ -275,43 +275,26 @@ if the option or Iris' shader pack state cannot be reached the module turns itse
 
 ## Shader particles module (needs Iris; 26.1.2 to 26.4)
 
-While an Iris shader pack is in use, the particles listed in the settings are not spawned. By default that is the
-haze of the Atmosphere resource pack, drawn through Polytone as GPU particles. In 26.3, where the
-Polytone GPU particles module draws them after the shader pack, it depends on the shader pack: the Nether haze
-(`vf_atmosphere:nether_haze`) is spawned only with Mellow, which has no Nether haze of its own, and the End haze
-(`vf_atmosphere:end_haze`) with every shader pack but Eclipse and Bliss, which have their own. The Overworld haze
-and the mist stay with all of them. In the other versions, or
-with a Polytone version that module was not made for, or when that module is switched off or has turned itself off,
-GPU particles are not seen with a shader pack at all, so all
-four are left out (`vf_atmosphere:nether_haze`, `vf_atmosphere:end_haze`, `vf_atmosphere:overworld_haze`,
-`vf_atmosphere:overworld_mist`). A resource pack cannot tell that a shader pack is in use, so this module does it.
+With an Iris shader pack active, this module filters particles when the game adds them to the world.
+Atmosphere Tweaks draws its own haze and rain rings and checks the same rules through its `api.Parts` callback.
 
-- The particles are dropped where the game adds a particle to the world (`ClientLevel.doAddParticle`, which every
-  way of spawning a particle on the client ends in). Polytone itself is not touched, and nothing is reloaded.
-- Haze already in the air when the shader pack is switched on lives out its time (six seconds). When the shader
-  pack is switched off, the haze comes back as it is spawned again.
-- What stays: Polytone still works out where haze would appear. The drawing and ticking of the particles is what
-  goes away.
-- `shaders.hide_particles=false` in `config/modpack-patches.properties` switches the module off;
-  `shaders.hidden_particles=` takes the particle ids, separated by commas (default as above).
-  `shaders.hidden_particles_by_pack=` holds the rules for single shader packs, for example
-  `!Mellow=vf_atmosphere:nether_haze;Eclipse=vf_atmosphere:end_haze`: the text before the `=` is looked for in the
-  shader pack's name, `&` joins several texts that must all be there, and `!` means the text must not be there.
-  The file is read again when it changes.
+When Atmosphere Tweaks draws after the shader pack, the default rules keep Nether haze only with Mellow
+and hide End haze with Eclipse and Bliss. Overworld haze and mist stay visible. Eclipse, Bliss and
+Complementary Unbound without Euphoria Patches suppress rain splashes and rain rings. If Atmosphere
+Tweaks cannot draw over the shader pack, the general list hides all four haze and mist IDs instead.
 
-**Atmosphere Tweaks** (the mod that took over from the resource pack on 27 December 2026) draws its haze and rain
-rings itself, so they are no particles the game adds. It asks this module on every tick instead (its class
-`api.Parts`, from its file of 27 December on), with the resource pack's particle names, so the same settings apply.
-Its files for 26.1.2 and newer draw the haze, the rain rings and the dust after the shader pack's last pass, as the
-Polytone GPU particles module did for Polytone on 26.3, so the lists of 26.3 are the default in all four versions:
-the Nether haze only with Mellow, the End haze with every shader pack but Eclipse and Bliss, the Overworld haze and
-mist with all of them, and no rain rings with Eclipse, Bliss and Complementary Unbound without Euphoria Patches.
-`vf_atmosphere:overworld_haze` stands for its Overworld haze and mist together, `vf_atmosphere:rain_ring` for its
-rain rings. Not tried in the game.
+Edit `config/modpack-patches.properties` to change the rules. Changes are picked up automatically.
 
-Iris' shader pack state is read by name twice a second (`IrisApi.isShaderPackInUse()`); nothing is compiled against
-Iris, and if the state cannot be reached the module turns itself off with a line in the log. Not in the 1.21.11 and
-1.21.1 jars: the Atmosphere pack is not made for those versions yet, and the game adds particles differently there.
+- `shaders.hide_particles=false` disables filtering.
+- `shaders.hidden_particles` lists comma-separated IDs for all shader packs.
+- `shaders.hidden_particles_by_pack` sets per-pack rules such as
+  `!Mellow=vf_atmosphere:nether_haze;Eclipse=vf_atmosphere:end_haze`.
+  Names match without regard to case. Join required terms with `&` and exclude a term with `!`.
+  An empty value disables per-pack rules.
+
+Atmosphere Tweaks uses `vf_atmosphere:overworld_haze` for both Overworld haze and mist and
+`vf_atmosphere:rain_ring` for rain rings. The module checks Iris twice a second and disables
+itself if the Iris API is unavailable.
 
 ## Voxy module (needs Voxy; 26.2 and 26.3)
 
@@ -437,22 +420,6 @@ It started after a restart with a shader pack selected and went away when the sh
 Iris 1.11.4 and newer only switch while the world is drawn; 26.2 keeps 1.11.2 for Voxy 0.2.19. While such a
 picture is drawn, the module answers Iris' "is a pack in use" check with "no", so the picture keeps the game's
 own depth from start to end. Key `iris.pipdepth=1.11.2`.
-
-## Polytone module (26.2, 26.1.2)
-
-When you leave a world, Polytone frees the textures of its coloured light volume from Fabric's disconnect
-event. Leaving a single player world fires that event on the network thread, so the first texture delete
-stopped with "Rendersystem called from wrong thread" (logged by ViaFabricPlus as "An exception occurred
-while handling a packet"): the texture was not freed, and the disconnect listeners after Polytone's were
-skipped. The module hands such a call to the game's main thread, where Polytone does the same cleanup a
-moment later. Calls that already come on the main thread are left alone. Key `polytone=*`.
-
-26.1.2 only: Polytone 26.1.2-6.9.4 adds its coloured light code to every vertex shader that reads the
-lightmap, also to other mods' shaders, and that code imports the game's Globals block. MaLiLib 0.28.13 declares
-`UseRgss`, one of Globals' members, in its own block in `legacy_terrain`, so that program no longer links and the
-resource reload fails ("Failed to load required shader programs"). The module skips other mods' shaders that do
-not import Globals themselves, the same check Polytone 26.2-6.11.0 has. The game's own shaders are patched as
-before.
 
 ## Skin Shuffle module (26.4: Skin Shuffle 2.16; 26.3: 2.14 and 2.15; 26.2: 2.13, 2.15 and 2.16; 26.1.2: 2.11; 1.21.11: 2.10)
 

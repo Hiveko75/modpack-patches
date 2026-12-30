@@ -67,7 +67,7 @@ public final class MistShaderPack extends OverlayedPackResources {
         return (String.join("\n", lines) + "\n").getBytes(UTF_8);
     }
 
-    // ShaderManager lists resources. Polytone's retry instead opens the first resource in the stack.
+    // Expose the same shader through resource listings and direct lookups.
     @Override
     public void listResources(PackType type, String namespace, String directory, ResourceOutput output) {
         super.listResources(type, namespace, directory, output);

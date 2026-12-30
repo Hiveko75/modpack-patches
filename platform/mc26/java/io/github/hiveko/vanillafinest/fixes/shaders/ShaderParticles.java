@@ -1,7 +1,6 @@
 package io.github.hiveko.vanillafinest.fixes.shaders;
 
 import io.github.hiveko.vanillafinest.fixes.FixesSettings;
-import io.github.hiveko.vanillafinest.fixes.ModuleCheck;
 
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,26 +16,16 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Particles that are not spawned while an Iris shader pack is in use (Minecraft 26.x).
  *
- * <p>Made for the haze of the Atmosphere resource pack (Polytone GPU particles); the mod Atmosphere Tweaks, which draws
- * the same haze and rain rings itself, asks the same lists through {@link #linkAtmosphereTweaks}. Without the Polytone
- * GPU particles module (every version but 26.3, or another Polytone version) GPU particles are not seen with a shader
- * pack at all, so all of the haze is left out ({@value #DEFAULT_IDS}). Where that module draws them after the shader
- * pack, the general list is empty and the per-pack rules decide ({@value #DEFAULT_BY_PACK_WITH_GPU_FIX}): the Nether
- * haze is spawned only with Mellow, which has no Nether haze of its own, and the End haze with every shader pack but
- * Eclipse and Bliss, which have their own; the Overworld haze and the mist stay with all of them.
- * A resource pack cannot tell that a shader pack is in use, so this module does it: the
- * listed particles are dropped where the game adds a particle to the world (ClientLevel.doAddParticle, which
- * every way of spawning a particle on the client ends in). Polytone itself is not touched.
- *
- * <p>Particles already in the air when the shader pack is switched on live out their time (the haze: six
- * seconds). When the shader pack is switched off, the particles come back as they are spawned again.
+ * <p>Atmosphere Tweaks consults the same rules through {@link #linkAtmosphereTweaks}.
+ * When it draws haze after the shader pack, the per-pack rules control which layers to hide.
+ * Otherwise the general list suppresses all haze. Ordinary particles are filtered at ClientLevel.doAddParticle.
  *
  * <p>Settings in config/modpack-patches.properties, read again when the file changes:
  * {@value #ENABLED_KEY}=false switches the module off; {@value #IDS_KEY} is the list of particle ids, separated
  * by commas (default: see above).
  *
  * <p>Particles can also be left out for one shader pack only ({@value #BY_PACK_KEY}): by default the game's rain
- * splashes ({@code minecraft:rain}) and the Atmosphere pack's rain rings with Eclipse, which draws its own ripples
+ * splashes ({@code minecraft:rain}) and Atmosphere Tweaks rain rings with Eclipse, which draws its own ripples
  * on water and on wet ground. A rule applies when the shader pack's name (as Iris shows it, file name included)
  * contains the text before the "=", in any letter case; several texts joined by "&" must all be in the name, and a
  * text starting with "!" must not be (so {@code Unbound&!Euphoria} is Complementary Unbound without Euphoria
@@ -53,60 +42,28 @@ public final class ShaderParticles {
     public static final String IDS_KEY = "shaders.hidden_particles";
     public static final String DEFAULT_IDS = "vf_atmosphere:nether_haze,vf_atmosphere:end_haze,"
             + "vf_atmosphere:overworld_haze,vf_atmosphere:overworld_mist";
-    public static final String DEFAULT_IDS_WITH_GPU_FIX = "";
-
-    /** The setting of the Polytone GPU particles module (26.3): "false" switches that module off. */
-    public static final String GPU_FIX_KEY = "shaders.polytone_gpu_particles_after_final";
-    /** Set by the Polytone GPU particles module when it turns itself off after a failure. */
-    private static volatile boolean gpuFixFailed;
-
-    /** Called by the Polytone GPU particles module when it has turned itself off. */
-    public static void gpuFixTurnedOff() {
-        gpuFixFailed = true;
-    }
-
-    /**
-     * True where the Polytone GPU particles module really draws GPU particles after the shader pack: made for the
-     * installed Polytone, not switched off in the settings and not turned off by a failure. Without it the haze
-     * would be spawned and never seen, so the lists fall back to the ones that leave it out.
-     */
-    static boolean gpuFix() {
-        return ModuleCheck.matches("polytone.gpu") && !gpuFixFailed
-                && "true".equalsIgnoreCase(FixesSettings.get(GPU_FIX_KEY, "true").trim());
-    }
 
     /** Set when Atmosphere Tweaks is linked and draws its haze after the shader pack itself (its 26.x files). */
     private static volatile boolean atmosphereTweaksShown;
 
-    /**
-     * True where the haze is seen with a shader pack: Polytone's through the GPU particles module (26.3), or
-     * Atmosphere Tweaks', which draws after the shader pack's last pass by itself. Then the finer lists apply: the
-     * Nether haze only with Mellow, the End haze not with Eclipse and Bliss, the Overworld haze with every pack.
-     * Beside Polytone only its own module counts, because Atmosphere Tweaks leaves the haze to the resource pack then.
-     */
-    static boolean hazeShown() {
-        return gpuFix() || atmosphereTweaksShown && !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("polytone");
+    static String defaultIds(boolean shown) {
+        return shown ? "" : DEFAULT_IDS;
     }
 
-    /** The default list: empty where the haze is seen with a shader pack. */
-    static String defaultIds() {
-        return hazeShown() ? DEFAULT_IDS_WITH_GPU_FIX : DEFAULT_IDS;
-    }
     /** Hand-editable: particles left out only with a shader pack whose name contains the given text. */
     public static final String BY_PACK_KEY = "shaders.hidden_particles_by_pack";
     public static final String DEFAULT_BY_PACK = "Eclipse=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain;"
             + "Bliss=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain;"
             + "Unbound&!Euphoria=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain";
-    /** The per-pack rules where the Polytone GPU particles module draws the haze after the shader pack. */
-    public static final String DEFAULT_BY_PACK_WITH_GPU_FIX = "!Mellow=vf_atmosphere:nether_haze;"
+    private static final String ATMOSPHERE_BY_PACK = "!Mellow=vf_atmosphere:nether_haze;"
             + "Eclipse=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain,vf_atmosphere:end_haze;"
             + "Bliss=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain,vf_atmosphere:end_haze;"
             + "Unbound&!Euphoria=minecraft:rain,vf_atmosphere:rain_ring,vf_atmosphere:rain_ring_plain";
 
-    /** The default per-pack rules: with the haze rules where the Polytone GPU particles module is active. */
-    static String defaultByPack() {
-        return hazeShown() ? DEFAULT_BY_PACK_WITH_GPU_FIX : DEFAULT_BY_PACK;
+    static String defaultByPack(boolean shown) {
+        return shown ? ATMOSPHERE_BY_PACK : DEFAULT_BY_PACK;
     }
+
     private static final long CHECK_NANOS = 500_000_000L;
     private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
 
@@ -171,8 +128,6 @@ public final class ShaderParticles {
      * Hands the lists to Atmosphere Tweaks, which asks on every tick whether its Nether haze, End haze, Overworld haze
      * or rain rings are to be left out (its class api.Parts, reached by name; nothing is compiled against it). The
      * ids are the resource pack's ({@code vf_atmosphere:nether_haze} and so on), so the settings need no change.
-     * Its 26.x files draw them after the shader pack's last pass, as the Polytone GPU particles module did for
-     * Polytone on 26.3, so the lists made for that apply ({@link #hazeShown}). Called once at start-up.
      */
     public static void linkAtmosphereTweaks() {
         try {
@@ -214,8 +169,9 @@ public final class ShaderParticles {
         if (checkedOnce && now - checkedAt < CHECK_NANOS) return;
         try {
             boolean enabled = "true".equalsIgnoreCase(FixesSettings.get(ENABLED_KEY, "true").trim());
+            boolean shown = atmosphereTweaksShown;
             Set<String> wanted = new HashSet<>();
-            for (String id : FixesSettings.get(IDS_KEY, defaultIds()).split(",")) {
+            for (String id : FixesSettings.get(IDS_KEY, defaultIds(shown)).split(",")) {
                 id = id.trim();
                 if (!id.isEmpty()) wanted.add(id.indexOf(':') < 0 ? "minecraft:" + id : id);
             }
@@ -225,7 +181,7 @@ public final class ShaderParticles {
                 packInUse = api.getMethod("isShaderPackInUse");
             }
             boolean inUse = Boolean.TRUE.equals(packInUse.invoke(irisApi));
-            if (inUse) wanted.addAll(forPack(currentPackName()));
+            if (inUse) wanted.addAll(forPack(currentPackName(), shown));
             current = new Rules(wanted, enabled && inUse);
             if (!loggedActive) {
                 loggedActive = true;
@@ -241,11 +197,20 @@ public final class ShaderParticles {
     }
 
     /** The particle ids of the per-pack rules that match this shader pack name. */
-    private static Set<String> forPack(String name) {
+    private static Set<String> forPack(String name, boolean shown) {
+        if (name == null || name.isEmpty()) return Set.of();
+        Set<String> out = packIds(name, FixesSettings.get(BY_PACK_KEY, defaultByPack(shown)));
+        if (!out.isEmpty() && !loggedPack.equals(name)) {
+            loggedPack = name;
+            LOGGER.info("Shader particles module: {} also left out with shader pack {}", out, name);
+        }
+        return out;
+    }
+
+    static Set<String> packIds(String name, String rules) {
         Set<String> out = new HashSet<>();
-        if (name == null || name.isEmpty()) return out;
         String lower = name.toLowerCase(java.util.Locale.ROOT);
-        for (String rule : FixesSettings.get(BY_PACK_KEY, defaultByPack()).split(";")) {
+        for (String rule : rules.split(";")) {
             int eq = rule.indexOf('=');
             if (eq <= 0) continue;
             if (!packMatches(rule.substring(0, eq), lower)) continue;
@@ -253,10 +218,6 @@ public final class ShaderParticles {
                 id = id.trim();
                 if (!id.isEmpty()) out.add(id.indexOf(':') < 0 ? "minecraft:" + id : id);
             }
-        }
-        if (!out.isEmpty() && !loggedPack.equals(name)) {
-            loggedPack = name;
-            LOGGER.info("Shader particles module: {} also left out with shader pack {}", out, name);
         }
         return out;
     }

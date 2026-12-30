@@ -128,10 +128,6 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if (key != null) return key;
         key = appearanceKey(mixinClassName);
         if (key != null) return key;
-        if (mixinClassName.endsWith(".mixin.polytone.GpuParticlesMixin")
-                || mixinClassName.endsWith(".mixin.polytone.LevelRendererGpuParticlesMixin")) return "polytone.gpu";
-        if (mixinClassName.endsWith(".mixin.polytone.PlayerEmittersWorldFrameMixin")) return "polytone.player_emitters";
-        if (mixinClassName.contains(".mixin.polytone.")) return "polytone";
         if (mixinClassName.contains(".mixin.esm.")) return "extremesoundmuffler";
         if (mixinClassName.endsWith(".mixin.weather.SodiumWeatherRangeMixin")) return "sodium.weather";
         if (mixinClassName.endsWith(".mixin.sodium.QuadGetterNamesMixin")) return "sodium.quadnames";

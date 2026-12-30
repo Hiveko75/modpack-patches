@@ -31,10 +31,7 @@
     "skinshuffle.PreviewClockEntityMixin",
     "skinshuffle.PreviewClockSpinnerMixin",
     "cullleaves.CullLeavesClientMixin",
-    "esm.MufflerScreenMixin",
-    "polytone.GpuParticlesMixin",
-    "polytone.LevelRendererGpuParticlesMixin",
-    "polytone.PlayerEmittersWorldFrameMixin"
+    "esm.MufflerScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

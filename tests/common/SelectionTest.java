@@ -17,7 +17,6 @@ class SelectionTest {
         assertEquals("elytratrails", MixinPlugin.moduleKey(prefix + "elytratrails.TrailManagerMixin"));
         assertEquals("atmospherics.mistlock", MixinPlugin.moduleKey(prefix + "atmospherics.MistListLockMixin"));
         assertEquals("skinshuffle.preview", MixinPlugin.moduleKey(prefix + "skinshuffle.EmfHeadAnglesMixin"));
-        assertEquals("polytone.gpu", MixinPlugin.moduleKey(prefix + "polytone.GpuParticlesMixin"));
         assertNull(MixinPlugin.moduleKey(prefix + "unrelated.Other"));
     }
 
