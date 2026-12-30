@@ -6,6 +6,11 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.*;
 
 public final class SnapCountTests {
+    @org.junit.jupiter.api.Test
+    void regression() {
+        main(new String[0]);
+    }
+
     public static void main(String[] args) {
         int cases = 0;
         for (boolean recording : new boolean[]{true, false})

@@ -1,7 +1,6 @@
 package io.github.hiveko.vanillafinest.fixes.esm;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -18,7 +17,7 @@ import java.util.Set;
  * a playing sound by its id, wherever it is defined.
  *
  * <p>Called before ESM builds its list ({@link io.github.hiveko.vanillafinest.fixes.mixin.esm.MufflerScreenMixin});
- * it looks again only when the game's set of sounds has changed (resource packs switched or reloaded). Sounds of a
+ * recheck both sets because reloads can replace sounds without changing the count. Sounds of a
  * pack that was switched off stay in the list until the game is restarted, as ESM's own list does. ESM's list is
  * reached by name ({@code Constants.ALL_SOUNDS_CACHE}, a public set of ids), nothing is compiled against ESM.
  */
@@ -26,10 +25,7 @@ public final class PackSounds {
     private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
     private static final String CONSTANTS = "com.leobeliik.extremesoundmuffler.Constants";
 
-    private static Set<String> esmList;
     private static boolean failed;
-    private static SoundManager checkedManager;
-    private static int checkedCount = -1;
 
     private PackSounds() {
     }
@@ -38,18 +34,9 @@ public final class PackSounds {
     public static void addToList() {
         if (failed) return;
         try {
-            SoundManager manager = Minecraft.getInstance().getSoundManager();
-            Collection<Identifier> available = manager.getAvailableSounds();
-            if (manager == checkedManager && available.size() == checkedCount) return;
+            Collection<Identifier> available = Minecraft.getInstance().getSoundManager().getAvailableSounds();
             Set<String> list = esmList();
-            // ESM fills its list when a world is joined, only while it is empty; adding first would stop that
-            if (list.isEmpty()) return;
-            int added = 0;
-            for (Identifier id : available) {
-                if (!BuiltInRegistries.SOUND_EVENT.containsKey(id) && list.add(id.toString())) added++;
-            }
-            checkedManager = manager;
-            checkedCount = available.size();
+            int added = merge(available, list, BuiltInRegistries.SOUND_EVENT::containsKey);
             if (added > 0) {
                 LOGGER.info("Extreme Sound Muffler module: {} sounds from resource packs added to the All list", added);
             }
@@ -59,12 +46,19 @@ public final class PackSounds {
         }
     }
 
+    static <T> int merge(Collection<T> available, Set<String> list, java.util.function.Predicate<T> registered) {
+        // Adding first would prevent ESM from filling its own list on world join.
+        if (list.isEmpty()) return 0;
+        int added = 0;
+        for (T id : available) {
+            if (!registered.test(id) && list.add(id.toString())) added++;
+        }
+        return added;
+    }
+
     @SuppressWarnings("unchecked")
     private static Set<String> esmList() throws ReflectiveOperationException {
-        if (esmList == null) {
-            Class<?> constants = Class.forName(CONSTANTS, false, PackSounds.class.getClassLoader());
-            esmList = (Set<String>) constants.getField("ALL_SOUNDS_CACHE").get(null);
-        }
-        return esmList;
+        Class<?> constants = Class.forName(CONSTANTS, false, PackSounds.class.getClassLoader());
+        return (Set<String>) constants.getField("ALL_SOUNDS_CACHE").get(null);
     }
 }

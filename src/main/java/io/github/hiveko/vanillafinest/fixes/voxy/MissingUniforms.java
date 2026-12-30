@@ -39,7 +39,11 @@ public final class MissingUniforms {
     );
 
     /** The uniform list of the shader pack's Voxy patch, captured when Voxy reads it. */
-    public static volatile String[] requested;
+    private static volatile String[] requested;
+
+    public static void setRequested(String[] names) {
+        requested = names == null ? null : names.clone();
+    }
 
     private static final Set<String> LOGGED = ConcurrentHashMap.newKeySet();
     private static final Set<Integer> CHECKED = ConcurrentHashMap.newKeySet();

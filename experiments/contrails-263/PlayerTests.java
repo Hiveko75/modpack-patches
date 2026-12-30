@@ -139,6 +139,11 @@ public class PlayerTests {
         check(points == 20);
     }
 
+    @org.junit.jupiter.api.Test
+    void regression() {
+        main(new String[0]);
+    }
+
     public static void main(String[] args) {
         flight();
         settings();

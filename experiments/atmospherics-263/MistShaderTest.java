@@ -20,10 +20,7 @@ import net.minecraft.server.packs.resources.Resource;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static net.minecraft.server.packs.PackType.CLIENT_RESOURCES;
 
-/**
- * Standalone Java source test. Place this and MistShaderPack.java under their package path,
- * put the 26.3 client and libraries on the classpath and run this source file with an empty scratch directory.
- */
+/** Requires the 26.3 client resources on the system classpath. */
 public final class MistShaderTest {
     private static final String MOD = "modpack-patches";
     private static final Identifier MIST = Identifier.fromNamespaceAndPath(MOD, "shaders/core/additive_particle.fsh");
@@ -47,6 +44,11 @@ public final class MistShaderTest {
         try (var stream = resource.open()) {
             verify(stream.readAllBytes());
         }
+    }
+
+    @org.junit.jupiter.api.Test
+    void regression(@org.junit.jupiter.api.io.TempDir Path scratch) throws Exception {
+        main(new String[]{scratch.toString()});
     }
 
     public static void main(String[] args) throws Exception {

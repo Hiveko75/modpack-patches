@@ -7,6 +7,11 @@ public final class WingFrameTests {
         checks++;
     }
 
+    @org.junit.jupiter.api.Test
+    void regression() {
+        main(new String[0]);
+    }
+
     public static void main(String[] args) {
         var frame = new WingFrame<Object>();
         Object w = new Object(), p = new Object(), r = new Object(), s = new Object();

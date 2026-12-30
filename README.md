@@ -211,11 +211,10 @@ Atmospherics 2.6.9 for 26.4 keeps its live mist particles in a plain list (`Ambi
 particle adds itself to it, and the air haze drawing walks it every frame (`extractAirHaze`, which also drops dead
 entries), as does `hasNearbyActive`. With AsyncParticles the particles are made on AsyncParticles' own thread, so the
 drawing could walk the list while it grew, and the game crashed with a ConcurrentModificationException (18 Dec, 26.4.1,
-in `extractAirHaze`). The module puts one lock around the three places that touch the list: the lookup and add in the
-constructor, and the whole of `extractAirHaze` and `hasNearbyActive`. Read from the 2.6.9 jar; not tested in game. The
-lock is let go when the method returns, so a method that ends with an error keeps it; a thread therefore waits at most
-two seconds for it, and after that the module turns itself off for the session (a warning in the log) instead of
-freezing the game. The
+in `extractAirHaze`). The constructor locks the lookup and insertion separately because 2.6.9 retains each
+profile list. The same lock protects each complete walk. Every operation releases its own hold even when it
+throws. An interrupted worker waits for safe access and keeps its interrupt flag. In-game verification is pending.
+The
 26.3 build of 2.6.9 has no air haze drawing and does not need it. The log says "Atmospherics module active (its mist
 particle list is locked ...)".
 

@@ -112,14 +112,24 @@ public final class ShaderParticles {
 
     private static volatile boolean disabled;
     /** True while a shader pack is in use and the module is on: only then is the particle looked at. */
-    private static volatile boolean hiding;
-    private static volatile Set<String> ids = Set.of();
+    // A worker finishing an old lookup can only write to its own generation.
+    static final class Rules {
+        final Set<String> ids;
+        final boolean hiding;
+        final Map<Object, Boolean> known = new ConcurrentHashMap<>();
+
+        Rules(Set<String> ids, boolean active) {
+            this.ids = Set.copyOf(ids);
+            hiding = active && !ids.isEmpty();
+        }
+    }
+
+    private static volatile Rules current = new Rules(Set.of(), false);
     private static volatile long checkedAt;
     private static volatile boolean checkedOnce;
     private static boolean loggedActive;
     private static boolean loggedHiding;
     /** Particle type -> listed or not; emptied at every check, because a resource reload makes new types. */
-    private static final Map<Object, Boolean> KNOWN = new ConcurrentHashMap<>();
 
     private static Object irisApi;
     private static Method packInUse;
@@ -140,7 +150,8 @@ public final class ShaderParticles {
         if (disabled || id == null) return false;
         long now = System.nanoTime();
         if (!checkedOnce || now - checkedAt >= CHECK_NANOS) check(now);
-        return hiding && ids.contains(id);
+        Rules rules = current;
+        return rules.hiding && rules.ids.contains(id);
     }
 
     /**
@@ -171,17 +182,18 @@ public final class ShaderParticles {
         if (disabled || particle == null) return false;
         long now = System.nanoTime();
         if (!checkedOnce || now - checkedAt >= CHECK_NANOS) check(now);
-        if (!hiding) return false;
+        Rules rules = current;
+        if (!rules.hiding) return false;
         Object type = particle.getType();
         if (type == null) return false;
-        Boolean listed = KNOWN.get(type);
+        Boolean listed = rules.known.get(type);
         if (listed == null) {
-            listed = ids.contains(String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(particle.getType())));
-            KNOWN.put(type, listed);
+            listed = rules.ids.contains(String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(particle.getType())));
+            rules.known.put(type, listed);
         }
         if (listed && !loggedHiding) {
             loggedHiding = true;
-            LOGGER.info("Shader particles module: {} not spawned while a shader pack is in use", ids);
+            LOGGER.info("Shader particles module: {} not spawned while a shader pack is in use", rules.ids);
         }
         return listed;
     }
@@ -202,16 +214,14 @@ public final class ShaderParticles {
             }
             boolean inUse = Boolean.TRUE.equals(packInUse.invoke(irisApi));
             if (inUse) wanted.addAll(forPack(currentPackName()));
-            ids = wanted;
-            KNOWN.clear();
-            hiding = enabled && !wanted.isEmpty() && inUse;
+            current = new Rules(wanted, enabled && inUse);
             if (!loggedActive) {
                 loggedActive = true;
                 LOGGER.info("Shader particles module active ({} left out while a shader pack is in use)", wanted);
             }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             disabled = true;
-            hiding = false;
+            current = new Rules(Set.of(), false);
             LOGGER.warn("Shader particles module turned itself off: Iris' shader pack state could not be reached ({})", e.toString());
         }
         checkedAt = now;

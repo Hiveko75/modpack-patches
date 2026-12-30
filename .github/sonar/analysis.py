@@ -22,7 +22,7 @@ def tracked_files():
 
 
 def is_test(path):
-    return path.startswith('experiments/') and path.endswith('.java')
+    return path.startswith(("experiments/", "tests/")) and path.endswith((".java", ".py"))
 
 
 def api(endpoint, **params):
@@ -54,11 +54,13 @@ def configure():
         "sonar.organization": "hiveko75",
         "sonar.sourceEncoding": "UTF-8",
         "sonar.sources": ".github",
-        "sonar.tests": "experiments",
-        "sonar.test.inclusions": "experiments/**/*.java",
+        "sonar.tests": "experiments,tests",
+        "sonar.test.inclusions": "experiments/**/*.java,tests/**/*.java,tests/**/*.py",
+        "sonar.python.coverage.reportPaths": "build/sonar/python.xml",
+        "sonar.java.test.binaries": ",".join(str((OUTPUT / v / "tests").resolve()) for v in ("26.3", "26.4")),
         "sonar.java.source": "25",
         "sonar.java.binaries": str(tests / "main"),
-        "sonar.java.test.libraries": f"{tests / 'main'}," + (tests / "libraries").read_text(),
+        "sonar.java.test.libraries": f"{tests / 'main'},{OUTPUT / 'junit.jar'},{OUTPUT / '26.4/main'}," + (tests / "libraries").read_text(),
         "sonar.python.version": "3.12",
     }
     names = []
@@ -74,6 +76,8 @@ def configure():
         settings[prefix + "java.jdkHome"] = os.environ[f"JAVA_HOME_{java}_X64"]
         settings[prefix + "java.binaries"] = str(out / "main")
         settings[prefix + "java.libraries"] = (out / "libraries").read_text()
+        if version in ("26.3", "26.4"):
+            settings[prefix + "coverage.jacoco.xmlReportPaths"] = str(out / "jacoco.xml")
     settings["sonar.modules"] = ",".join(names)
     Path("sonar-project.properties").write_text("".join(f"{k}={v}\n" for k, v in settings.items()))
     (OUTPUT / "previous").write_text(latest()["key"])

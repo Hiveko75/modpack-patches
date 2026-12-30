@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class IrisShaderPatchMixin {
     @Inject(method = "getUniformList", at = @At("RETURN"), remap = false)
     private void vanillaFinest$rememberUniforms(CallbackInfoReturnable<String[]> cir) {
-        MissingUniforms.requested = cir.getReturnValue();
+        MissingUniforms.setRequested(cir.getReturnValue());
     }
 }

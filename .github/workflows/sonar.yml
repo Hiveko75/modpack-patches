@@ -44,6 +44,15 @@ jobs:
             fi
             echo "::endgroup::"
           done
+      - name: Run scanner regressions offline with coverage
+        run: |
+          python3 -m venv "$RUNNER_TEMP/coverage"
+          source "$RUNNER_TEMP/coverage/bin/activate"
+          python -m pip install --only-binary :all: coverage==7.18.1
+          python -m coverage run --branch --include='.github/sonar/analysis.py' -m unittest discover -s tests
+          python -m coverage xml -o build/sonar/python.xml
+      - name: Run isolated Java regressions with coverage
+        run: bash .github/sonar/tests.sh
       - name: Map version-specific classpaths to tracked sources
         run: python3 .github/sonar/analysis.py configure
       - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0

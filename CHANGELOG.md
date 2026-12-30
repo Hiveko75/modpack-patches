@@ -2,6 +2,11 @@
 
 ## 1.1.0
 
+- **Pending changes (30 Dec, not built).** Mist list operations on 26.4.1 release their lock on failure.
+  Extreme Sound Muffler picks up pack swaps with the same number of sounds. Particle filters keep each shader
+  pack's cache separate. Voxy keeps a copy of the requested uniforms. Long dotted version numbers are read
+  without recursion.
+
 - **Three performance changes** (28 Dec, evening; the 1.1.0 files were replaced; reviewed by reading, not tried in the
   game).
   - 26.3 can stop Voxy's initial light search as soon as it finds a qualifying section.

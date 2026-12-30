@@ -4,8 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Optional;
 import java.util.Properties;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
@@ -22,7 +20,6 @@ import net.fabricmc.loader.api.ModContainer;
  */
 public final class ModuleCheck {
     static final String FILE = "modpack-patches.modules.properties";
-    private static final Pattern NUMBER = Pattern.compile("\\d+(\\.\\d+)*");
     private static Properties spec;
 
     private ModuleCheck() {}
@@ -104,7 +101,17 @@ public final class ModuleCheck {
     }
 
     static String numberPart(String version) {
-        Matcher m = NUMBER.matcher(version);
-        return m.lookingAt() ? m.group() : version;
+        int end = 0;
+        while (end < version.length() && digit(version.charAt(end))) {
+            end++;
+            if (end + 1 < version.length() && version.charAt(end) == '.' && digit(version.charAt(end + 1))) {
+                end++;
+            }
+        }
+        return end == 0 ? version : version.substring(0, end);
+    }
+
+    private static boolean digit(char c) {
+        return c >= '0' && c <= '9';
     }
 }
