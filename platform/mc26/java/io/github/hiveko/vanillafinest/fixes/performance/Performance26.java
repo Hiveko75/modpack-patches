@@ -48,18 +48,18 @@ abstract class Performance26 extends PerformanceSelection {
 
     private static boolean supportsSodium() {
         return flag("sodium", true)
-                && matches("sodium", PerformancePins.SODIUM,
+                && matches("sodium", PerformancePins.SODIUM.version(),
                     "net/caffeinemc/mods/sodium/client/util/NativeBuffer.class",
-                    PerformancePins.NATIVE_BUFFER,
+                    PerformancePins.SODIUM.buffers().nativeBuffer(),
                     "net/caffeinemc/mods/sodium/client/util/NativeBuffer$BufferReference.class",
-                    PerformancePins.BUFFER_REFERENCE);
+                    PerformancePins.SODIUM.buffers().bufferReference());
     }
 
     private static boolean supportsSmoke(FabricLoader loader) {
         return flag("campfireSmokeLightFilter", true)
-                && matches("lambdynlights", PerformancePins.LAMB,
+                && matches("lambdynlights", PerformancePins.SMOKE.lambVersion(),
                     "dev/lambdaurora/lambdynlights/LambDynLights.class",
-                    PerformancePins.LAMB_LIGHTS,
+                    PerformancePins.SMOKE.lambLights(),
                     "dev/lambdaurora/lambdynlights/engine/source/ParticleLightSourceBehavior.class",
                     "5F809BFBAC59E36DBDF22DC3A9F91F425553756B47AC895C9BB1CA167D25D387",
                     "dev/lambdaurora/lambdynlights/mixin/ParticleGroupMixin.class",
@@ -68,11 +68,11 @@ abstract class Performance26 extends PerformanceSelection {
                     "EF7C7D8EC806F9E16D422DC9B1828F343C2AD07F79C488F5EF9FACC477B24DD2")
                 && matches("minecraft", PerformancePins.GAME,
                     "net/minecraft/client/particle/Particle.class",
-                    PerformancePins.PARTICLE,
+                    PerformancePins.SMOKE.particles().particle(),
                     "net/minecraft/client/particle/CampfireSmokeParticle.class",
                     "67CE9A5E255631D9736E83EB5D79EA95389DDE1983CFAAA440F37E647893AC3E",
                     "net/minecraft/client/particle/ParticleGroup.class",
-                    PerformancePins.PARTICLE_GROUP)
+                    PerformancePins.SMOKE.particles().particleGroup())
                 && verifiedSmokeTick(loader);
     }
 
@@ -116,14 +116,14 @@ abstract class Performance26 extends PerformanceSelection {
                     "net/minecraft/world/level/lighting/ChunkSkyLightSources.class",
                     "864A79485E08CF347286F81CF12A05FDF9F64A579AFE140E7CD854CFECC37229",
                     "net/minecraft/world/level/chunk/LevelChunk.class",
-                    PerformancePins.LEVEL_CHUNK,
+                    PerformancePins.CHUNKS.levelChunk(),
                     "net/minecraft/world/level/chunk/ChunkAccess.class",
-                    PerformancePins.CHUNK_ACCESS);
+                    PerformancePins.CHUNKS.chunkAccess());
     }
 
     private static boolean supportsReadiness() {
         return flag("readiness", true)
-                && matches("sodium", PerformancePins.SODIUM,
+                && matches("sodium", PerformancePins.SODIUM.version(),
                     CHUNK + "map/ChunkTracker.class",
                     "4D213A5D14FC44A07F5AACCA9CF8E71E50ADB2BA96C788DCB0D3C0F6E728B3C4",
                     CHUNK + "map/ChunkStatus.class",

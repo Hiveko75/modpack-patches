@@ -36,6 +36,7 @@ class JavaRootsTest(unittest.TestCase):
                 self.assertIn(prefix + "LoopGuards", classes)
                 self.assertEqual(prefix + "Performance26" in classes, target in TARGETS[2:])
                 self.assertEqual(prefix + "PerformancePins" in classes, target in TARGETS[2:])
+                self.assertEqual(prefix + "PerformanceFingerprints" in classes, target in TARGETS[2:])
                 self.assertEqual(prefix + "SlotSelection" in classes, target in TARGETS[3:])
                 self.assertEqual(prefix + "ArenaSelection" in classes, target in TARGETS[4:])
                 self.assertEqual(prefix + "VoxyLoopGuard" in classes, target == "26.3")

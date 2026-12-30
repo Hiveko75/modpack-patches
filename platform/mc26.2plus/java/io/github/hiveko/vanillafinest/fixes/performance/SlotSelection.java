@@ -13,15 +13,15 @@ abstract class SlotSelection extends Performance26 {
     }
 
     @Override final boolean supportsSlots() {
-        return flag("bbeSlots", true) && matches("betterblockentities", PerformancePins.BBE_VERSION,
-                BBE + "ShelfManager.class", PerformancePins.SHELF_MANAGER,
-                BBE + "CampfireManager.class", PerformancePins.CAMPFIRE_MANAGER)
+        return flag("bbeSlots", true) && matches("betterblockentities", PerformancePins.SLOTS.version(),
+                BBE + "ShelfManager.class", PerformancePins.SLOTS.managers().shelf(),
+                BBE + "CampfireManager.class", PerformancePins.SLOTS.managers().campfire())
                 && matches("minecraft", PerformancePins.GAME,
-                "net/minecraft/core/NonNullList.class", PerformancePins.NON_NULL_LIST,
+                "net/minecraft/core/NonNullList.class", PerformancePins.SLOTS.entities().nonNullList(),
                 "net/minecraft/world/level/block/entity/ShelfBlockEntity.class",
-                PerformancePins.SHELF_ENTITY,
+                PerformancePins.SLOTS.entities().shelf(),
                 "net/minecraft/world/level/block/entity/CampfireBlockEntity.class",
-                PerformancePins.CAMPFIRE_ENTITY);
+                PerformancePins.SLOTS.entities().campfire());
     }
 
     @Override protected boolean applyLayout(String name, ClassNode node) {
