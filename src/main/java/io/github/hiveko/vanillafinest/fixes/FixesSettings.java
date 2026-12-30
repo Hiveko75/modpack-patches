@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Properties;
 
 import net.fabricmc.loader.api.FabricLoader;
@@ -52,20 +53,47 @@ public final class FixesSettings {
     /** Merge with a fresh disk read and report whether the write completed. */
     public static synchronized boolean trySet(String key, String value) {
         Path file = file();
+        Properties next;
         try {
-            Properties next = read(file);
+            next = read(file);
             next.setProperty(key, value == null ? "" : value);
-            Files.createDirectories(file.getParent());
-            try (OutputStream out = Files.newOutputStream(file)) {
-                next.store(out, COMMENT);
-            }
-            props = next;
-            loadedStamp = stamp(file);
-            checkedAt = System.nanoTime();
-            return true;
+            store(file, next);
         } catch (IOException | IllegalArgumentException e) {
             LOGGER.warn("Could not update {}", file, e);
             return false;
+        }
+        props = next;
+        // The replacement already succeeded. A metadata failure only invalidates the cache.
+        try {
+            loadedStamp = stamp(file);
+        } catch (IOException e) {
+            loadedStamp = null;
+            LOGGER.warn("Could not read the timestamp of {}", file, e);
+        }
+        checkedAt = System.nanoTime();
+        return true;
+    }
+
+    static void store(Path file, Properties next) throws IOException {
+        Path target = Files.isSymbolicLink(file) ? file.toRealPath() : file;
+        if (Files.exists(target) && !Files.isWritable(target)) {
+            throw new java.nio.file.AccessDeniedException(target.toString());
+        }
+        Files.createDirectories(target.getParent());
+        Path pending = Files.createTempFile(target.getParent(), "modpack-patches-", ".tmp");
+        try {
+            try (OutputStream out = Files.newOutputStream(pending)) {
+                next.store(out, COMMENT);
+            }
+            // Fail safely if this filesystem cannot replace the file atomically.
+            Files.move(pending, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException | RuntimeException failure) {
+            try {
+                Files.deleteIfExists(pending);
+            } catch (IOException cleanup) {
+                failure.addSuppressed(cleanup);
+            }
+            throw failure;
         }
     }
 

@@ -34,35 +34,59 @@ public final class ShaderHandLight {
     /** "true" while this module has the first-person light switched off for a shader pack. */
     public static final String OURS_KEY = "lambdynlights.first_person_off_for_shaders";
     private static final int CHECK_INTERVAL_TICKS = 10;
+    private static final int CLEAR_RETRY_TICKS = 200;
     private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
 
-    private static boolean disabled;
-    private static int ticks;
+    private record Handles(Method lambGet, Field lambConfig, Method selfLightSource, Method entryGet,
+                           Method entrySet, Object irisApi, Method packInUse) {
+        Light light() throws ReflectiveOperationException {
+            Object entry = selfLightSource.invoke(lambConfig.get(lambGet.invoke(null)));
+            return new Entry(entry, entryGet, entrySet);
+        }
+    }
 
-    // resolved on first use
-    private static Method lambGet, selfLightSource, entryGet, entrySet;
-    private static Field lambConfig;
-    private static Object irisApi;
-    private static Method packInUse;
+    interface Light {
+        boolean isOn() throws ReflectiveOperationException;
+        void set(boolean value) throws ReflectiveOperationException;
+    }
 
-    private ShaderHandLight() {}
+    private record Entry(Object option, Method getter, Method setter) implements Light {
+        @Override public boolean isOn() throws ReflectiveOperationException {
+            return Boolean.TRUE.equals(getter.invoke(option));
+        }
+
+        @Override public void set(boolean value) throws ReflectiveOperationException {
+            setter.invoke(option, value);
+        }
+    }
+
+    private Handles handles;
+    private boolean disabled;
+    private boolean clearPending;
+    private int ticks;
+
+    ShaderHandLight() {}
 
     public static void init() {
+        var controller = new ShaderHandLight();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            // Resolve and use the optional APIs on the same thread that owns the light setting.
-            if (client.isSameThread()) tick();
+            if (client.isSameThread()) controller.tick();
         });
     }
 
-    private static void tick() {
-        if (disabled || ++ticks % CHECK_INTERVAL_TICKS != 0) return;
+    void tick() {
+        if (disabled && !clearPending) return;
+        if (++ticks % CHECK_INTERVAL_TICKS != 0) return;
         try {
+            // A stale marker is not permission to change a later manual choice.
+            if (clearPending) {
+                if (ticks % CLEAR_RETRY_TICKS == 0) clearOwnership();
+                return;
+            }
             if (!"true".equalsIgnoreCase(FixesSettings.get(ENABLED_KEY, "true").trim())) return;
-            resolve();
-            Object entry = selfLightSource.invoke(lambConfig.get(lambGet.invoke(null)));
-            boolean on = Boolean.TRUE.equals(entryGet.invoke(entry));
-            boolean shaders = Boolean.TRUE.equals(packInUse.invoke(irisApi));
-            if (!sync(shaders, on, value -> entrySet.invoke(entry, value))) {
+            if (handles == null) handles = resolve();
+            boolean shaders = Boolean.TRUE.equals(handles.packInUse.invoke(handles.irisApi));
+            if (!sync(shaders, handles.light())) {
                 disabled = true;
                 LOGGER.warn("Pausing first-person light switching until restart because the restoration flag could not be saved");
             }
@@ -73,40 +97,52 @@ public final class ShaderHandLight {
         }
     }
 
-    @FunctionalInterface
-    interface LightSetter {
-        void set(boolean value) throws ReflectiveOperationException;
-    }
-
-    static boolean sync(boolean shaders, boolean on, LightSetter light) throws ReflectiveOperationException {
+    boolean sync(boolean shaders, Light light) throws ReflectiveOperationException {
+        boolean on = light.isOn();
         boolean ours = "true".equalsIgnoreCase(FixesSettings.get(OURS_KEY, "false").trim());
         if (shaders && on) {
             // LambDynamicLights persists its own setting. Record ownership before changing it.
             if (!ours && !FixesSettings.trySet(OURS_KEY, "true")) return false;
-            light.set(false);
+            change(light, false);
             LOGGER.info("LambDynamicLights: first-person light switched off while a shader pack is in use");
         } else if (!shaders && ours) {
             if (!on) {
-                light.set(true);
+                change(light, true);
                 LOGGER.info("LambDynamicLights: first-person light switched back on (no shader pack in use)");
             }
-            return FixesSettings.trySet(OURS_KEY, "false");
+            return clearOwnership();
         }
         return true;
     }
 
-    private static void resolve() throws ReflectiveOperationException {
-        if (packInUse != null) return;
+    private void change(Light light, boolean value) throws ReflectiveOperationException {
+        try {
+            light.set(value);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            // The setter can fail on either side of the change. Keep the marker if still off or unknown.
+            try {
+                if (light.isOn()) clearOwnership();
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError unreadable) {
+                if (unreadable != failure) failure.addSuppressed(unreadable);
+            }
+            throw failure;
+        }
+    }
+
+    private boolean clearOwnership() {
+        clearPending = !FixesSettings.trySet(OURS_KEY, "false");
+        return !clearPending;
+    }
+
+    private static Handles resolve() throws ReflectiveOperationException {
         ClassLoader loader = ShaderHandLight.class.getClassLoader();
         Class<?> lamb = Class.forName("dev.lambdaurora.lambdynlights.LambDynLights", true, loader);
-        lambGet = lamb.getMethod("get");
-        lambConfig = lamb.getField("config");
-        selfLightSource = lambConfig.getType().getMethod("getSelfLightSource");
-        Class<?> entryType = selfLightSource.getReturnType();
-        entryGet = entryType.getMethod("get");
-        entrySet = entryType.getMethod("set", Object.class);
+        Field config = lamb.getField("config");
+        Method source = config.getType().getMethod("getSelfLightSource");
+        Class<?> entry = source.getReturnType();
         Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi", true, loader);
-        irisApi = api.getMethod("getInstance").invoke(null);
-        packInUse = api.getMethod("isShaderPackInUse");
+        return new Handles(lamb.getMethod("get"), config, source, entry.getMethod("get"),
+                entry.getMethod("set", Object.class), api.getMethod("getInstance").invoke(null),
+                api.getMethod("isShaderPackInUse"));
     }
 }

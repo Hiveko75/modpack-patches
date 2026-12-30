@@ -26,37 +26,35 @@ public final class CloudsToggle {
     public static final String MOD_ID = "better-clouds-toggle";
     private static final Logger LOGGER = LoggerFactory.getLogger("Modpack Patches");
 
-    private static KeyMapping toggleKey;
-
-    // resolved on first use
-    private static Method isInitialized, instance, handler, save;
-    private static Field enabled;
+    private record Handles(Method isInitialized, Method instance, Method handler, Method save, Field enabled) {}
+    private Handles handles;
 
     private CloudsToggle() {}
 
     public static void init() {
-        toggleKey = Platform.registerKey("key." + MOD_ID + ".toggle", MOD_ID, "keys");
+        KeyMapping toggleKey = Platform.registerKey("key." + MOD_ID + ".toggle", MOD_ID, "keys");
+        var clouds = new CloudsToggle();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Own the key queue, reflection cache and Mellow selection together on the client thread.
             if (!client.isSameThread()) return;
             while (toggleKey.consumeClick()) {
-                toggle(client);
+                clouds.toggle(client);
             }
             MellowPreset.tick();
             VoxyCloudDepth.tick();
         });
     }
 
-    private static void toggle(Minecraft client) {
+    private void toggle(Minecraft client) {
         Component message;
         try {
-            resolve();
-            if (!(boolean) isInitialized.invoke(null)) return;
-            Object config = instance.invoke(null);
-            boolean now = !enabled.getBoolean(config);
-            enabled.setBoolean(config, now);
-            save.invoke(handler.invoke(null));
+            if (handles == null) handles = resolve();
+            if (!(boolean) handles.isInitialized.invoke(null)) return;
+            Object config = handles.instance.invoke(null);
+            boolean now = !handles.enabled.getBoolean(config);
+            handles.enabled.setBoolean(config, now);
+            handles.save.invoke(handles.handler.invoke(null));
             Component state = Component.translatable(MOD_ID + ".message." + (now ? "on" : "off"))
                     .withStyle(now ? ChatFormatting.GREEN : ChatFormatting.RED);
             message = Component.translatable(MOD_ID + ".message", state).withStyle(ChatFormatting.GRAY);
@@ -69,16 +67,12 @@ public final class CloudsToggle {
         }
     }
 
-    private static void resolve() throws ReflectiveOperationException {
-        if (enabled != null) return;
+    private static Handles resolve() throws ReflectiveOperationException {
         ClassLoader loader = CloudsToggle.class.getClassLoader();
         Class<?> manager = Class.forName("com.qendolin.betterclouds.config.ConfigManager", true, loader);
         Class<?> config = Class.forName("com.qendolin.betterclouds.config.Config", true, loader);
         Class<?> handlerType = Class.forName("dev.isxander.yacl3.config.v2.api.ConfigClassHandler", true, loader);
-        isInitialized = manager.getMethod("isInitialized");
-        instance = manager.getMethod("instance");
-        handler = manager.getMethod("handler");
-        save = handlerType.getMethod("save");
-        enabled = config.getField("enabled");
+        return new Handles(manager.getMethod("isInitialized"), manager.getMethod("instance"),
+                manager.getMethod("handler"), handlerType.getMethod("save"), config.getField("enabled"));
     }
 }

@@ -2,6 +2,10 @@
 
 ## 1.1.0
 
+- **Pending changes (not built).** Settings are written to a temporary file before replacing the
+  original. If the light switch fails, Modpack Patches checks whether first-person light is still
+  off before keeping the restore flag. If clearing that flag fails, it retries while the game runs.
+
 - **Pending changes (not built).** If Modpack Patches cannot save the setting it needs to restore
   first-person light, it leaves the light on and pauses automatic switching until restart.
   The Better Clouds toggle now shows its failure message if a required class cannot link.
