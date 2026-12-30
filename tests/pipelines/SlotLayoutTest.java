@@ -5,9 +5,32 @@ import org.objectweb.asm.tree.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.objectweb.asm.Opcodes.*;
+import static io.github.hiveko.vanillafinest.fixes.performance.LayoutRejections.instruction;
 
 /** Match the instruction shape only. Never load a game renderer or execute the synthetic method. */
 class SlotLayoutTest {
+    @Test
+    void rejectsWrongMethodShapeAndStackConstants() {
+        for (String kind : new String[]{"Shelf", "Campfire"}) {
+            assertSlotsRejected(kind, "instance method", m -> m.access = 0);
+            assertSlotsRejected(kind, "wrong signature", m -> m.desc = "()V");
+            assertSlotsRejected(kind, "extra instruction", m -> m.instructions.add(new InsnNode(NOP)));
+            assertSlotsRejected(kind, "items owner",
+                    m -> ((MethodInsnNode) instruction(m.instructions, 1)).owner = "OtherEntity");
+            assertSlotsRejected(kind, "iterator signature",
+                    m -> ((MethodInsnNode) instruction(m.instructions, 2)).desc = "()Ljava/lang/Object;");
+            assertSlotsRejected(kind, "stack owner",
+                    m -> ((FieldInsnNode) instruction(m.instructions, 12)).owner = "OtherStack");
+            assertSlotsRejected(kind, "stack constant",
+                    m -> ((FieldInsnNode) instruction(m.instructions, 12)).name = "DEFAULT");
+        }
+    }
+
+    private static void assertSlotsRejected(String kind, String reason, java.util.function.Consumer<MethodNode> change) {
+        int size = kind.equals("Shelf") ? 3 : 4;
+        LayoutRejections.assertRejected(layout(kind), node -> FlightHooks.slots(node, kind, size), kind + " " + reason, change);
+    }
+
     @Test
     void rejectsChangedIteratorBranchesStackCheckAndDispatch() {
         LayoutRejections.check(() -> layout("Shelf"), node -> FlightHooks.slots(node, "Shelf", 3),

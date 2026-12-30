@@ -5,9 +5,33 @@ import org.objectweb.asm.tree.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.objectweb.asm.Opcodes.*;
+import static io.github.hiveko.vanillafinest.fixes.performance.LayoutRejections.instruction;
 
 /** Only 26.3 has the Voxy light probe. Match offsets without executing the synthetic method. */
 class VoxyLayoutTest {
+    @Test
+    void requiresExactLightEngineAndSectionTypeForBothLayers() {
+        LayoutRejections.assertRejected(probe(4), VoxyLoopGuard::voxy, "wrong overload", m -> m.desc = "()Z");
+        for (int site : new int[]{71, 77}) {
+            assertLightRejected(site, "call opcode", call -> call.setOpcode(INVOKESTATIC));
+            assertLightRejected(site, "call owner", call -> call.owner = "OtherEngine");
+            assertLightRejected(site, "call name", call -> call.name = "getSectionType");
+            assertFieldRejected(site + 1, "field opcode", field -> field.setOpcode(GETFIELD));
+            assertFieldRejected(site + 1, "field owner", field -> field.owner = "OtherType");
+            assertFieldRejected(site + 1, "field name", field -> field.name = "LIGHT_ONLY");
+        }
+    }
+
+    private static void assertLightRejected(int site, String reason, java.util.function.Consumer<MethodInsnNode> change) {
+        LayoutRejections.assertRejected(probe(4), VoxyLoopGuard::voxy, reason + " at " + site,
+                m -> change.accept((MethodInsnNode) instruction(m.instructions, site)));
+    }
+
+    private static void assertFieldRejected(int site, String reason, java.util.function.Consumer<FieldInsnNode> change) {
+        LayoutRejections.assertRejected(probe(4), VoxyLoopGuard::voxy, reason + " at " + site,
+                m -> change.accept((FieldInsnNode) instruction(m.instructions, site)));
+    }
+
     @Test
     void rejectsChangedLightTestsAndLoopExits() {
         LayoutRejections.check(() -> probe(4), VoxyLoopGuard::voxy,

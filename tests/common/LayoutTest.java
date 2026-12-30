@@ -19,13 +19,42 @@ class LayoutTest {
     void rejectsWrongBatchFieldsAndHandlerSignature() {
         var node = iris();
         node.fields.getFirst().desc = "Ljava/lang/Object;";
-        LayoutRejections.unchanged(node, IrisHooks::install, "map");
+        LayoutRejections.assertUnchanged(node, IrisHooks::install, "map");
         node = iris();
         node.fields.getLast().desc = "I";
-        LayoutRejections.unchanged(node, IrisHooks::install, "shadow flag");
+        LayoutRejections.assertUnchanged(node, IrisHooks::install, "shadow flag");
         node = iris();
         ((MethodInsnNode) node.methods.getFirst().instructions.getLast()).desc = "()V";
-        LayoutRejections.unchanged(node, IrisHooks::install, "handler");
+        LayoutRejections.assertUnchanged(node, IrisHooks::install, "handler");
+    }
+
+    @Test
+    void rejectsWrongGeometryMethodOrRedirectWithoutInstallingBarriers() {
+        assertIrisRejected("geometry name", m -> m.name = "onIndexSegmentChange");
+        assertIrisRejected("geometry signature", m -> m.desc = "()V");
+        assertIrisRejected("vertex signature", m -> ((MethodInsnNode) m.instructions.getFirst()).desc = "()V");
+        assertIrisRejected("redirect owner", m -> ((MethodInsnNode) m.instructions.getLast()).owner = "Other");
+        assertIrisRejected("redirect opcode", m -> ((MethodInsnNode) m.instructions.getLast()).setOpcode(INVOKESTATIC));
+    }
+
+    private static void assertIrisRejected(String reason, java.util.function.Consumer<MethodNode> change) {
+        var node = iris();
+        var update = new MethodNode(0, "update", "()V", null, null);
+        var original = new InsnNode(RETURN);
+        update.instructions.add(original);
+        node.methods.add(update);
+        LayoutRejections.assertRejected(node, IrisHooks::install, reason, change);
+        assertSame(original, update.instructions.getFirst(), reason);
+        assertEquals(1, update.instructions.size(), reason);
+    }
+
+    @Test
+    void rejectsStaticTruncatedOrRetargetedReadinessLoops() {
+        LayoutRejections.assertRejected(readiness(1), LoopGuards::readiness, "static", m -> m.access = ACC_STATIC);
+        LayoutRejections.assertRejected(readiness(1), LoopGuards::readiness, "truncated",
+                m -> m.instructions.remove(m.instructions.getLast()));
+        LayoutRejections.assertRejected(readiness(1), LoopGuards::readiness, "increment local",
+                m -> ((IincInsnNode) LayoutRejections.instruction(m.instructions, 32)).var++);
     }
 
     private static ClassNode iris() {

@@ -1,11 +1,12 @@
 package io.github.hiveko.vanillafinest.fixes.performance;
 
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import org.objectweb.asm.tree.*;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.objectweb.asm.Opcodes.NOP;
+import static org.objectweb.asm.Opcodes.*;
 
 final class LayoutRejections {
     private LayoutRejections() {}
@@ -15,21 +16,29 @@ final class LayoutRejections {
             var node = fixture.get();
             var ops = node.methods.getFirst().instructions;
             var target = instruction(ops, site);
-            if (target instanceof JumpInsnNode jump) {
+            if (target instanceof VarInsnNode local) {
+                local.var++;
+                assertUnchanged(node, install, "different local at " + site);
+                local.var--;
+                local.setOpcode(local.getOpcode() == ALOAD ? ILOAD : ALOAD);
+                assertUnchanged(node, install, "different local opcode at " + site);
+            } else if (target instanceof JumpInsnNode jump) {
                 var wrong = new LabelNode();
                 ops.insert(wrong);
                 var original = jump.label;
                 jump.label = wrong;
-                unchanged(node, install, "redirect at " + site);
+                assertUnchanged(node, install, "redirect at " + site);
                 jump.label = original;
                 ops.remove(wrong);
+                jump.setOpcode(jump.getOpcode() == IFEQ ? IFNE : IFEQ);
+                assertUnchanged(node, install, "different jump opcode at " + site);
             }
             ops.set(target, new InsnNode(NOP));
-            unchanged(node, install, "missing instruction at " + site);
+            assertUnchanged(node, install, "missing instruction at " + site);
         }
     }
 
-    private static AbstractInsnNode instruction(InsnList ops, int site) {
+    static AbstractInsnNode instruction(InsnList ops, int site) {
         int index = 0;
         for (var op : ops) {
             if (op.getOpcode() >= 0 && index++ == site) return op;
@@ -37,7 +46,12 @@ final class LayoutRejections {
         throw new AssertionError("Missing fixture instruction " + site);
     }
 
-    static void unchanged(ClassNode node, Predicate<ClassNode> install, String reason) {
+    static void assertRejected(ClassNode node, Predicate<ClassNode> install, String reason, Consumer<MethodNode> change) {
+        change.accept(node.methods.getFirst());
+        assertUnchanged(node, install, reason);
+    }
+
+    static void assertUnchanged(ClassNode node, Predicate<ClassNode> install, String reason) {
         var method = node.methods.getFirst();
         var before = method.instructions.toArray();
         int stack = method.maxStack;

@@ -12,6 +12,7 @@ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dbrighthd.elytratrails.ElytraTrailsClient;
+import dbrighthd.elytratrails.config.ModConfig;
 import dbrighthd.elytratrails.rendering.TrailPipelines;
 import dbrighthd.elytratrails.util.ShaderChecksUtil;
 import io.github.hiveko.vanillafinest.fixes.FixesSettings;
@@ -47,7 +48,7 @@ public final class TrailWarmUp {
             // "all" is a value of the same key on 26.4; there is nothing more to prepare for it here.
             if (!trailOnly && !"true".equalsIgnoreCase(mode) && !"all".equalsIgnoreCase(mode)) return;
 
-            if (!usesTranslucentTrails()) return;
+            if (!usesTranslucentTrails(ElytraTrailsClient.getConfig())) return;
             if (ShaderChecksUtil.isUsingShaders() || shaderPackLoaded()) {
                 LOG.info("Contrails pipeline warm-up skipped for shaders");
                 return;
@@ -66,8 +67,7 @@ public final class TrailWarmUp {
         }
     }
 
-    private static boolean usesTranslucentTrails() {
-        var config = ElytraTrailsClient.getConfig();
+    static boolean usesTranslucentTrails(ModConfig config) {
         if (config == null || !config.enableAllTrails) return false;
         var local = config.clientPlayerConfig;
         if (local == null || !local.enableTrail || !local.translucentTrails
@@ -78,13 +78,13 @@ public final class TrailWarmUp {
     // Iris' API reports no pack in use before a world exists. Its "shaders enabled" setting does not help either: it is
     // on by default, also with no pack chosen. The pack itself is loaded when the renderer starts, before any resources,
     // and is null while shaders are off, no pack is chosen or the pack failed to load (read in Iris 1.11.7).
-    private static boolean shaderPackLoaded() throws ReflectiveOperationException {
+    static boolean shaderPackLoaded() throws ReflectiveOperationException {
         if (!FabricLoader.getInstance().isModLoaded("iris")) return false;
         Object pack = Class.forName("net.irisshaders.iris.Iris").getMethod("getCurrentPack").invoke(null);
         return !(pack instanceof Optional<?> loaded) || loaded.isPresent();
     }
 
-    private static boolean supportedCbbg() {
+    static boolean supportedCbbg() {
         return FabricLoader.getInstance().getModContainer("cbbg")
                 .map(mod -> CBBG_VERSION.equals(mod.getMetadata().getVersion().getFriendlyString()))
                 .orElse(false);
