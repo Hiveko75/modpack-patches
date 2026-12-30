@@ -100,7 +100,24 @@ public final class ShaderParticles {
     private static volatile long checkedAt;
     private static volatile boolean checkedOnce;
     private static boolean loggedActive;
-    private static final AtomicBoolean LOGGED_HIDING = new AtomicBoolean();
+    private static final HidingLog HIDING_LOG = new HidingLog(LOGGER);
+
+    // One message for the session, even when workers finish lookups from different rule generations.
+    static final class HidingLog {
+        private final AtomicBoolean logged = new AtomicBoolean();
+        private final Logger logger;
+
+        HidingLog(Logger logger) {
+            this.logger = logger;
+        }
+
+        void record(boolean listed, Rules rules) {
+            // Once logged, the hot path only reads the flag.
+            if (listed && !logged.get() && logged.compareAndSet(false, true)) {
+                logger.info("Shader particles module: {} not spawned while a shader pack is in use", rules.ids);
+            }
+        }
+    }
 
     private static Object irisApi;
     private static Method packInUse;
@@ -162,10 +179,7 @@ public final class ShaderParticles {
         if (listed == null) {
             listed = rules.remember(type, String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(particle.getType())));
         }
-        // Avoid a contended atomic write on every hidden particle after the first message.
-        if (listed && !LOGGED_HIDING.get() && LOGGED_HIDING.compareAndSet(false, true)) {
-            LOGGER.info("Shader particles module: {} not spawned while a shader pack is in use", rules.ids);
-        }
+        HIDING_LOG.record(listed, rules);
         return listed;
     }
 

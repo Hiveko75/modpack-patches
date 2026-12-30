@@ -76,7 +76,9 @@ class ScannerTest(unittest.TestCase):
             self.assertEqual(props[root + ".sonar.java.libraries"], version)
             self.assertEqual(props[root + ".sonar.java.jdkHome"], "jdk21" if version.startswith("1.") else "jdk25")
         versions = {"26.1.2", "26.2", "26.3", "26.4"}
-        self.assertEqual({Path(p).parent.name for p in props["sonar.java.test.binaries"].split(",")}, versions)
+        binaries = {Path(p) for p in props["sonar.java.test.binaries"].split(",")}
+        self.assertEqual(binaries, {(analysis.OUTPUT / v / suite).resolve()
+                                    for v in versions for suite in ("tests", "threads")})
         for version in versions:
             module = "mc" + version.replace(".", "_")
             report = Path(props[module + ".sonar.coverage.jacoco.xmlReportPaths"])

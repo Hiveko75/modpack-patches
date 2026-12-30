@@ -163,7 +163,8 @@ def configure():
         "sonar.tests": "experiments,tests",
         "sonar.test.inclusions": "experiments/**/*.java,tests/**/*.java,tests/**/*.py",
         "sonar.python.coverage.reportPaths": "build/sonar/python.xml",
-        "sonar.java.test.binaries": ",".join(str((OUTPUT / v / "tests").resolve()) for v in TEST_TARGETS),
+        "sonar.java.test.binaries": ",".join(str((OUTPUT / v / suite).resolve())
+                                             for v in TEST_TARGETS for suite in ("tests", "threads")),
         "sonar.java.source": "25",
         "sonar.java.binaries": str(tests / "main"),
         "sonar.java.test.libraries": ",".join([

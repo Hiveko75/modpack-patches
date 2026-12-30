@@ -43,9 +43,13 @@ for mc in 26.1.2 26.2 26.3 26.4; do
     sources+=(tests/pipelines/*.java)
   fi
   javac -proc:none -cp "$cp" -d "$out/tests" "${sources[@]}"
-  java -ea -Dvf.settings.pollEveryRead=true "-javaagent:$dir/mock/mockito-core.jar" \
-    "-javaagent:$dir/agent.jar=destfile=$out/tests.exec,includes=io.github.hiveko.vanillafinest.fixes.*" \
-    -cp "$out/tests:$cp" org.junit.platform.console.ConsoleLauncher execute \
-    --scan-class-path="$out/tests" --fail-if-no-tests --disable-ansi-colors
+  # Keep the game stand-ins off the normal classpath. Both JVMs exercise the same production bytecode.
+  javac -proc:none -cp "$cp" -d "$out/threads" tests/threads/*.java
+  for suite in tests threads; do
+    java -ea -Dvf.settings.pollEveryRead=true "-javaagent:$dir/mock/mockito-core.jar" \
+      "-javaagent:$dir/agent.jar=destfile=$out/tests.exec,append=true,includes=io.github.hiveko.vanillafinest.fixes.*" \
+      -cp "$out/$suite:$cp" org.junit.platform.console.ConsoleLauncher execute \
+      --scan-class-path="$out/$suite" --fail-if-no-tests --disable-ansi-colors
+  done
   java -jar "$dir/cli.jar" report "$out/tests.exec" --classfiles "$out/main" --xml "$out/jacoco.xml"
 done
