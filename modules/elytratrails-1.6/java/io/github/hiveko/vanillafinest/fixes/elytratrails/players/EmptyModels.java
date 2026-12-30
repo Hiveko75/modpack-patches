@@ -60,6 +60,7 @@ public final class EmptyModels<N> {
     }
 
     private boolean matches(ArrayList<Node<N>> nodes) {
+        // The cached tree is checked every sample. Avoid an iterator per node.
         for (int i = 0; i < nodes.size(); i++) {
             var node = nodes.get(i);
             var map = children.apply(node.part);

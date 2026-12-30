@@ -63,7 +63,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
     }
 
     private static boolean supportsAllPlayerTrials(String version) {
-        return "1.6.11".equals(version) || "1.6.12".equals(version);
+        return "1.6.11".equals(version) || "1.6.12".equals(version) || "1.6.13".equals(version);
     }
 
     // Only loaded if the player mixins match the installed Contrails version.
@@ -179,7 +179,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public List<String> getMixins() {
-        return null;
+        return List.of();
     }
 
     @Override

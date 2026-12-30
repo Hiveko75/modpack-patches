@@ -10,10 +10,11 @@ runs once during mixin setup. Unsupported trials fall back to baseline.
 | 1.21.11 | 1.4.9 | settings |
 | 26.1.2 | 1.5.1 | settings, snap |
 | 26.2 | 1.6.9 | settings, snap, flight, extract, emitters |
-| 26.3, 26.4, 26.4.1 | 1.6.11 | all six |
+| 26.3 | 1.6.11, 1.6.12 | all six |
+| 26.4, 26.4.1 | 1.6.11 through 1.6.13 | all six |
 
-With Essential and the EMF compatibility addon installed, Contrails 1.6.11
-keeps all six trials available. Select one at a time. Earlier Contrails versions
+With Essential and the EMF compatibility addon installed, the versions marked
+“all six” keep all trials available. Select one at a time. Earlier Contrails versions
 skip the player experiments and their counters with that combination.
 The normal first-person, unfolding and world-entry hooks retain their version
 and settings checks. The wing trial checks Essential 1.5.3 and its injected

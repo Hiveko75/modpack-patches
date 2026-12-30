@@ -173,11 +173,12 @@ public final class ShaderParticles {
         if (!checkedOnce || now - checkedAt >= CHECK_NANOS) check(now);
         Rules rules = current;
         if (!rules.hiding) return false;
-        Object type = particle.getType();
+        // A modded particle can violate the game contract. Use the same type for lookup and caching.
+        var type = particle.getType();
         if (type == null) return false;
         Boolean listed = rules.cached(type);
         if (listed == null) {
-            listed = rules.remember(type, String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(particle.getType())));
+            listed = rules.remember(type, String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(type)));
         }
         HIDING_LOG.record(listed, rules);
         return listed;

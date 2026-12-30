@@ -1,6 +1,6 @@
 # Performance patches for Minecraft 26.4.1
 
-These are client-side ports of gameplay changes exercised in the private Frame Trials series through run 172. The combined source still needs a build and in-game validation. The master switch is on unless the settings file says otherwise (since 27 December 2026; it was off before, while the changes were reviewed). The separate Contrails 1.6.12 compatibility update uses the existing Contrails module settings.
+These are client-side ports of gameplay changes exercised in the private Frame Trials series through run 172. The combined source still needs a build and in-game validation. The master switch is on unless the settings file says otherwise (since 27 December 2026; it was off before, while the changes were reviewed). The separate Contrails 1.6.13 compatibility update uses the existing Contrails module settings.
 
 ## Activation
 

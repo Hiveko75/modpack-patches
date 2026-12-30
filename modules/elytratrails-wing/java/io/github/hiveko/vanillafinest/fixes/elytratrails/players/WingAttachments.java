@@ -6,36 +6,38 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 
 /** Isolate Fabric and mod attachment tables. Keep their key semantics and existing entries. */
 final class WingAttachments {
     private WingAttachments() {}
-    private static final Field[] TABLES = tables();
+    // An empty array is safe. Failed discovery must instead disable reuse.
+    private static final Optional<Field[]> TABLES = tables();
 
     static void prepare() { /* Class initialization resolves TABLES once. */ }
 
-    private static Field[] tables() {
+    private static Optional<Field[]> tables() {
         var fields = new ArrayList<Field>();
         try {
             for (Class<?> type = AvatarRenderState.class; type != Object.class; type = type.getSuperclass()) {
                 for (Field field : type.getDeclaredFields()) {
                     int flags = field.getModifiers();
                     if (Modifier.isStatic(flags) || !Map.class.isAssignableFrom(field.getType())) continue;
-                    if (Modifier.isFinal(flags) || !field.trySetAccessible()) return null;
+                    if (Modifier.isFinal(flags) || !field.trySetAccessible()) return Optional.empty();
                     fields.add(field);
                 }
             }
-            return fields.toArray(Field[]::new);
+            return Optional.of(fields.toArray(Field[]::new));
         } catch (RuntimeException | LinkageError unavailable) {
-            return null;
+            return Optional.empty();
         }
     }
 
     static boolean detach(AvatarRenderState copy) {
-        if (TABLES == null) return false;
+        if (TABLES.isEmpty()) return false;
         try {
-            for (Field table : TABLES) {
+            for (Field table : TABLES.orElseThrow()) {
                 Object map = table.get(copy);
                 if (map == null) continue;
                 if (map.getClass() == Reference2ObjectOpenHashMap.class) {

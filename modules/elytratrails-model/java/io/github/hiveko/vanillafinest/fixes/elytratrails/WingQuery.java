@@ -53,6 +53,7 @@ public final class WingQuery {
     /** The layers to loop over for this state: all of them, or all but the armor layer in the wing query. */
     public static <T> List<T> layers(List<T> layers, LivingEntityRenderState state) {
         if (drawing != state || !(state instanceof AvatarRenderState) || !ENABLED.on()) return layers;
+        // Keep both passes indexed to avoid creating iterators for every wing query.
         boolean wings = false;
         int armor = 0;
         for (int i = 0; i < layers.size(); i++) {

@@ -47,7 +47,10 @@ class MixinPluginTest {
         for (String mode : new String[]{"wing", "extract", "settings", "snap", "stats"}) {
             props.setProperty("vf.players." + mode, "TRUE");
         }
-        assertEquals(Set.of("wing", "settings", "snap", "stats"), select("1.6.11", props));
+        for (String version : new String[]{"1.6.11", "1.6.12-26.4", "1.6.13-26.4.1"}) {
+            assertEquals(Set.of("wing", "settings", "snap", "stats"), select(version, props));
+        }
+        assertEquals(Set.of("settings"), select("1.6.14-26.4.1", props));
         assertEquals(Set.of("extract", "settings", "snap", "stats"), select("1.6.9", props));
         assertEquals(Set.of("settings", "snap"), select("1.5.1", props));
         assertEquals(Set.of("settings"), select("unknown", props));
@@ -75,6 +78,7 @@ class MixinPluginTest {
     @Test
     void routesSpecialCasesAndDefersToOwners() {
         var plugin = new MixinPlugin();
+        assertTrue(plugin.getMixins().isEmpty());
         var loader = mock(FabricLoader.class);
         try (var fabric = mockStatic(FabricLoader.class); var modules = mockStatic(ModuleCheck.class);
              var owners = mockStatic(PatchOwners.class)) {

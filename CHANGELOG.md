@@ -2,6 +2,11 @@
 
 ## 1.1.0
 
+- **Pending change (not built).** Elytra Contrails 1.6.13 now uses the existing trail patches on Minecraft
+  26.4 and 26.4.1. The optional player trials remain off by default.
+  The wing trial skips reuse when it cannot inspect attachment tables. Shader particle filtering on 26.x
+  now uses the same particle type for the registry lookup and the cache.
+
 - **Pending change (30 Dec, not built).** The faster shelf and campfire slot scans also run with Better Block
   Entities 1.5.2 on 26.3 and 26.4.1. They stay on with 1.5.1. The two classes they change are the same in both.
 

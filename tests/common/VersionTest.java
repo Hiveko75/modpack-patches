@@ -15,6 +15,23 @@ class VersionTest {
     }
 
     @Test
+    void contrailsModulesAcceptOnlyVerifiedReleases() throws java.io.IOException {
+        for (String game : new String[]{"26.3", "26.4"}) {
+            var versions = new java.util.Properties();
+            var file = java.nio.file.Path.of("platform", "mc" + game, "resources", "modpack-patches.modules.properties");
+            try (var input = java.nio.file.Files.newInputStream(file)) {
+                versions.load(input);
+            }
+            for (String suffix : new String[]{"", ".players", ".model", ".pipelines", ".snapcount"}) {
+                String allowed = versions.getProperty("elytratrails" + suffix);
+                assertTrue(ModuleCheck.matchesVersion(allowed, "1.6.12-" + game));
+                assertEquals(game.equals("26.4"), ModuleCheck.matchesVersion(allowed, "1.6.13-26.4.1"));
+                assertFalse(ModuleCheck.matchesVersion(allowed, "1.6.14-26.4.1"));
+            }
+        }
+    }
+
+    @Test
     void numericPrefix() {
         for (String value : new String[]{"", ".4", "v4.0", "1", "01.004", "1.11.9"}) {
             assertEquals(value, ModuleCheck.numberPart(value));

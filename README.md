@@ -154,7 +154,7 @@ Trail" off, for example "Enable Other's Trails"): switched-off trails are only h
     exist under those names (26.x; both from 26.3 on). The wing query used to load them through the armor
     layer.
   - `elytratrails.world_entry_warm_up=false` switches it off, to compare.
-- **Trail pipelines during resource loading** (26.4 and 26.4.1 with Elytra Contrails 1.6.11).
+- **Trail pipelines during resource loading** (26.4 and 26.4.1 with Elytra Contrails 1.6.11 through 1.6.13).
   By default Minecraft prepares the styles in your enabled player profiles. The same list feeds
   the float warm-up in builds of CBBG that include it. This adds work at load time to avoid
   first-use compilation during flight. Minecraft treats these pipelines as required during reload.
@@ -177,7 +177,8 @@ Trail" off, for example "Enable Other's Trails"): switched-off trails are only h
 - Entities with a trail that is on, like arrows with the built-in Arrow Trails pack, are sampled
   exactly as before.
 
-Made for the Elytra Contrails versions in the packs: 1.6.10 and 1.6.11 (26.3, 26.4), 1.6.9 (26.2), 1.5.1 (26.1.2),
+Made for the Elytra Contrails versions in the packs: 1.6.10 through 1.6.13 (26.4 and 26.4.1),
+1.6.10 through 1.6.12 (26.3), 1.6.9 and 1.6.91 (26.2), 1.5.1 (26.1.2),
 1.4.9 (1.21.11) and 1.4.7.5 (1.21.1, which only has player trails).
 
 ## Not Enough Animations module (needs Not Enough Animations)
