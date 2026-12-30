@@ -29,7 +29,7 @@ class LightSnapshotTest {
             assertFalse(visited.containsKey(key));
             visited.put(key, value);
         });
-        assertEquals(expected, visited);
+        assertEquals(new HashMap<>(expected), visited);
         assertTrue(actual.identical(expected));
     }
 

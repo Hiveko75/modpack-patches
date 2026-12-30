@@ -10,17 +10,21 @@ import java.util.Optional;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 
 /** Isolate Fabric and mod attachment tables. Keep their key semantics and existing entries. */
-final class WingAttachments {
-    private WingAttachments() {}
+final class WingAttachments<T> {
+    private static final WingAttachments<AvatarRenderState> AVATAR = new WingAttachments<>(AvatarRenderState.class);
     // An empty array is safe. Failed discovery must instead disable reuse.
-    private static final Optional<Field[]> TABLES = tables();
+    private final Optional<Field[]> tables;
 
-    static void prepare() { /* Class initialization resolves TABLES once. */ }
+    WingAttachments(Class<T> stateType) {
+        tables = discover(stateType);
+    }
 
-    private static Optional<Field[]> tables() {
+    static void prepare() { /* Class initialization resolves the avatar layout once. */ }
+
+    private static Optional<Field[]> discover(Class<?> stateType) {
         var fields = new ArrayList<Field>();
         try {
-            for (Class<?> type = AvatarRenderState.class; type != Object.class; type = type.getSuperclass()) {
+            for (Class<?> type = stateType; type != Object.class; type = type.getSuperclass()) {
                 for (Field field : type.getDeclaredFields()) {
                     int flags = field.getModifiers();
                     if (Modifier.isStatic(flags) || !Map.class.isAssignableFrom(field.getType())) continue;
@@ -35,9 +39,13 @@ final class WingAttachments {
     }
 
     static boolean detach(AvatarRenderState copy) {
-        if (TABLES.isEmpty()) return false;
+        return AVATAR.detachFrom(copy);
+    }
+
+    boolean detachFrom(T copy) {
+        if (tables.isEmpty()) return false;
         try {
-            for (Field table : TABLES.orElseThrow()) {
+            for (Field table : tables.orElseThrow()) {
                 Object map = table.get(copy);
                 if (map == null) continue;
                 if (map.getClass() == Reference2ObjectOpenHashMap.class) {
