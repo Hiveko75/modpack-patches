@@ -61,25 +61,38 @@ public final class ShaderHandLight {
             resolve();
             Object entry = selfLightSource.invoke(lambConfig.get(lambGet.invoke(null)));
             boolean on = Boolean.TRUE.equals(entryGet.invoke(entry));
-            boolean ours = "true".equalsIgnoreCase(FixesSettings.get(OURS_KEY, "false").trim());
-            if (Boolean.TRUE.equals(packInUse.invoke(irisApi))) {
-                if (on) {
-                    entrySet.invoke(entry, Boolean.FALSE);
-                    if (!ours) FixesSettings.set(OURS_KEY, "true");
-                    LOGGER.info("LambDynamicLights: first-person light switched off while a shader pack is in use");
-                }
-            } else if (ours) {
-                if (!on) {
-                    entrySet.invoke(entry, Boolean.TRUE);
-                    LOGGER.info("LambDynamicLights: first-person light switched back on (no shader pack in use)");
-                }
-                FixesSettings.set(OURS_KEY, "false");
+            boolean shaders = Boolean.TRUE.equals(packInUse.invoke(irisApi));
+            if (!sync(shaders, on, value -> entrySet.invoke(entry, value))) {
+                disabled = true;
+                LOGGER.warn("Pausing first-person light switching until restart because the restoration flag could not be saved");
             }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             disabled = true;
             LOGGER.warn("LambDynamicLights module turned itself off: its first-person light option or Iris' shader "
                     + "pack state could not be reached ({})", e.toString());
         }
+    }
+
+    @FunctionalInterface
+    interface LightSetter {
+        void set(boolean value) throws ReflectiveOperationException;
+    }
+
+    static boolean sync(boolean shaders, boolean on, LightSetter light) throws ReflectiveOperationException {
+        boolean ours = "true".equalsIgnoreCase(FixesSettings.get(OURS_KEY, "false").trim());
+        if (shaders && on) {
+            // LambDynamicLights persists its own setting. Record ownership before changing it.
+            if (!ours && !FixesSettings.trySet(OURS_KEY, "true")) return false;
+            light.set(false);
+            LOGGER.info("LambDynamicLights: first-person light switched off while a shader pack is in use");
+        } else if (!shaders && ours) {
+            if (!on) {
+                light.set(true);
+                LOGGER.info("LambDynamicLights: first-person light switched back on (no shader pack in use)");
+            }
+            return FixesSettings.trySet(OURS_KEY, "false");
+        }
+        return true;
     }
 
     private static void resolve() throws ReflectiveOperationException {

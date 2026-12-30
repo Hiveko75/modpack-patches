@@ -45,8 +45,12 @@ public final class FixesSettings {
         return load().containsKey(key);
     }
 
-    /** Always merge with a fresh disk read, including edits made within the polling interval. */
-    public static synchronized void set(String key, String value) {
+    public static void set(String key, String value) {
+        trySet(key, value);
+    }
+
+    /** Merge with a fresh disk read and report whether the write completed. */
+    public static synchronized boolean trySet(String key, String value) {
         Path file = file();
         try {
             Properties next = read(file);
@@ -58,8 +62,10 @@ public final class FixesSettings {
             props = next;
             loadedStamp = stamp(file);
             checkedAt = System.nanoTime();
+            return true;
         } catch (IOException | IllegalArgumentException e) {
             LOGGER.warn("Could not update {}", file, e);
+            return false;
         }
     }
 

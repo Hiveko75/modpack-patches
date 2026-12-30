@@ -2,6 +2,10 @@
 
 ## 1.1.0
 
+- **Pending changes (not built).** If Modpack Patches cannot save the setting it needs to restore
+  first-person light, it leaves the light on and pauses automatic switching until restart.
+  The Better Clouds toggle now shows its failure message if a required class cannot link.
+
 - **Pending change (not built).** Elytra Contrails 1.6.13 now uses the existing trail patches on Minecraft
   26.4 and 26.4.1. The optional player trials remain off by default.
   The wing trial skips reuse when it cannot inspect attachment tables. Shader particle filtering on 26.x

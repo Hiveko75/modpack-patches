@@ -60,7 +60,7 @@ public final class CloudsToggle {
             Component state = Component.translatable(MOD_ID + ".message." + (now ? "on" : "off"))
                     .withStyle(now ? ChatFormatting.GREEN : ChatFormatting.RED);
             message = Component.translatable(MOD_ID + ".message", state).withStyle(ChatFormatting.GRAY);
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             LOGGER.error("Could not toggle Better Clouds", e);
             message = Component.translatable(MOD_ID + ".message.failed").withStyle(ChatFormatting.RED);
         }

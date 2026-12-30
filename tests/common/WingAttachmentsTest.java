@@ -55,6 +55,30 @@ class WingAttachmentsTest {
     }
 
     @Test
+    void rejectingAnInheritedTableAfterDetachingTheChildLeavesTheOriginalIntact() {
+        var original = new State();
+        var child = new HashMap<Key, Object>();
+        var inherited = new LinkedHashMap<Key, Object>();
+        var key = new Key(1);
+        child.put(key, "child");
+        inherited.put(key, "parent");
+        original.identities = child;
+        original.values = inherited;
+        var copy = new State();
+        copy.identities = original.identities;
+        copy.values = original.values;
+
+        assertFalse(new WingAttachments<>(State.class).detachFrom(copy));
+        assertNotSame(child, copy.identities);
+        assertSame(inherited, copy.values);
+        copy.identities.clear();
+        assertSame(child, original.identities);
+        assertSame(inherited, original.values);
+        assertEquals(Map.of(key, "child"), original.identities);
+        assertEquals(Map.of(key, "parent"), original.values);
+    }
+
+    @Test
     void inheritedAndPrivateTablesKeepDistinctKeySemanticsAndIndependentStorage() {
         var key = new Key(1);
         var equalKey = new Key(1);
