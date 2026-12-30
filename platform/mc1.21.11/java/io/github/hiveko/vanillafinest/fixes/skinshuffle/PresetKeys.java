@@ -120,7 +120,7 @@ public final class PresetKeys {
         if (mapping == null) return null;
         if (mapping.isUnbound()) return mapping.getTranslatedKeyMessage();
         List<String> modifiers = modifiers(id);
-        if (modifiers == null || modifiers.isEmpty()) return mapping.getTranslatedKeyMessage();
+        if (modifiers.isEmpty()) return mapping.getTranslatedKeyMessage();
         List<String> parts = new ArrayList<>(modifiers);
         parts.add(InputConstants.getKey(mapping.saveString()).getDisplayName().getString());
         return Component.literal(String.join(" + ", parts));
@@ -128,14 +128,16 @@ public final class PresetKeys {
 
     private static Method getAllModifiers;
 
-    /** Multi Key Bindings' modifiers for a key binding ("Ctrl", "Alt", "Shift"), by reflection; null if unreadable. */
+    /** Multi Key Bindings' modifiers for a key binding ("Ctrl", "Alt", "Shift"), by reflection. Empty if unreadable. */
     private static List<String> modifiers(String id) {
         try {
             if (getAllModifiers == null) {
                 getAllModifiers = Class.forName("us.kenny.ModifierManager").getMethod("getAllModifiers");
             }
+            if (!(getAllModifiers.invoke(null) instanceof Map<?, ?> map) || !(map.get(id) instanceof Collection<?> keys)) {
+                return List.of();
+            }
             List<String> out = new ArrayList<>();
-            if (!(getAllModifiers.invoke(null) instanceof Map<?, ?> map) || !(map.get(id) instanceof Collection<?> keys)) return out;
             for (Object k : keys) {
                 if (!(k instanceof InputConstants.Key key)) continue;
                 String name = key.getName();
@@ -145,7 +147,7 @@ public final class PresetKeys {
             }
             return out;
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
-            return null;
+            return List.of();
         }
     }
 

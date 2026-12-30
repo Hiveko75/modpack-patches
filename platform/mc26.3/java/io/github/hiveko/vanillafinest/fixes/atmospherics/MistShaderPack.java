@@ -25,13 +25,13 @@ public final class MistShaderPack extends OverlayedPackResources {
 
     // A registered pipeline becomes required on the next reload. A failed re-read must not orphan it.
     private static byte[] lastGood;
-    private final Identifier file;
-    private final IoSupplier<InputStream> shader;
+    private final Identifier resourceId;
+    private final IoSupplier<InputStream> shaderSource;
 
     private MistShaderPack(PackResources base, byte[] bytes) {
         super(base, List.of());
-        file = Identifier.fromNamespaceAndPath(base.packId(), FILE);
-        shader = () -> new ByteArrayInputStream(bytes);
+        resourceId = Identifier.fromNamespaceAndPath(base.packId(), FILE);
+        shaderSource = () -> new ByteArrayInputStream(bytes);
     }
 
     /** Read the built-in pack directly, never a resource pack's replacement for minecraft:core/particle. */
@@ -71,14 +71,14 @@ public final class MistShaderPack extends OverlayedPackResources {
     @Override
     public void listResources(PackType type, String namespace, String directory, ResourceOutput output) {
         super.listResources(type, namespace, directory, output);
-        if (type == CLIENT_RESOURCES && file.getNamespace().equals(namespace)
+        if (type == CLIENT_RESOURCES && resourceId.getNamespace().equals(namespace)
                 && (directory.isEmpty() || FILE.startsWith(directory + "/"))) {
-            output.accept(file, shader);
+            output.accept(resourceId, shaderSource);
         }
     }
 
     @Override
     public IoSupplier<InputStream> getResource(PackType type, Identifier id) {
-        return type == CLIENT_RESOURCES && file.equals(id) ? shader : super.getResource(type, id);
+        return type == CLIENT_RESOURCES && resourceId.equals(id) ? shaderSource : super.getResource(type, id);
     }
 }
