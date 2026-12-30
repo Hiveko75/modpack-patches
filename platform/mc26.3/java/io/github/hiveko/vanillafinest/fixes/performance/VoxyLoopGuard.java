@@ -22,7 +22,7 @@ final class VoxyLoopGuard {
 
         // Both light layers set the same flag. Once true, the all-air result
         // is immaterial. Exit only the probe, before the original second pass.
-        c.method.instructions.insert(c.op(82), new JumpInsnNode(GOTO, c.target(39)));
+        c.method().instructions.insert(c.op(82), new JumpInsnNode(GOTO, c.target(39)));
         return true;
     }
 
