@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Particles that are not spawned while an Iris shader pack is in use (Minecraft 26.x).
@@ -99,7 +100,7 @@ public final class ShaderParticles {
     private static volatile long checkedAt;
     private static volatile boolean checkedOnce;
     private static boolean loggedActive;
-    private static boolean loggedHiding;
+    private static final AtomicBoolean LOGGED_HIDING = new AtomicBoolean();
 
     private static Object irisApi;
     private static Method packInUse;
@@ -161,8 +162,8 @@ public final class ShaderParticles {
         if (listed == null) {
             listed = rules.remember(type, String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(particle.getType())));
         }
-        if (listed && !loggedHiding) {
-            loggedHiding = true;
+        // Avoid a contended atomic write on every hidden particle after the first message.
+        if (listed && !LOGGED_HIDING.get() && LOGGED_HIDING.compareAndSet(false, true)) {
             LOGGER.info("Shader particles module: {} not spawned while a shader pack is in use", rules.ids);
         }
         return listed;

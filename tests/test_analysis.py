@@ -104,7 +104,6 @@ class ScannerTest(unittest.TestCase):
         ])
 
     def test_matching_bytecode_unions_probes_only_for_its_consumers(self):
-        folder = "platform/mc26.2plus"
         for version in analysis.TEST_TARGETS:
             root = analysis.OUTPUT / version / "main/fixture"
             (root / "mc26_2plus$Nested.class").write_text("identical")
