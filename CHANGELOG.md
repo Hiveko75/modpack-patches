@@ -2,32 +2,32 @@
 
 ## 1.1.0
 
-- **Pending change (1 Jan 2027, not built).** Modpack Patches can prepare 16-bit shaders while resources load with the
-  official CBBG 1.5.1 on 26.4.1 too: for terrain, Horizon fade, the glow of lights, sun and moon, and, when the game
+- **Official CBBG 1.5.1 on 26.4.1** (1 Jan 2027, not tried in the game). Modpack Patches can prepare 16-bit shaders
+  while resources load with this version too: for terrain, Horizon fade, the glow of lights, sun and moon, and, when the game
   starts, air haze. Each is prepared only if its setting is on and the installed mods are versions Modpack Patches
   knows. CBBG's own "Preload pipelines" setting, off by default, covers shaders the game itself has loaded.
 
-- **Pending changes (not built).** Settings are written to a temporary file before replacing the
+- **Saving settings** (30 Dec, not tried in the game). Settings are written to a temporary file before replacing the
   original. If the light switch fails, Modpack Patches checks whether first-person light is still
   off before keeping the restore flag. If clearing that flag fails, it retries while the game runs.
 
-- **Pending changes (not built).** If Modpack Patches cannot save the setting it needs to restore
+- **First-person light and Better Clouds** (30 Dec, not tried in the game). If Modpack Patches cannot save the setting it needs to restore
   first-person light, it leaves the light on and pauses automatic switching until restart.
   The Better Clouds toggle now shows its failure message if a required class cannot link.
 
-- **Pending change (not built).** Elytra Contrails 1.6.13 now uses the existing trail patches on Minecraft
+- **Elytra Contrails 1.6.13** (30 Dec, not tried in the game). Elytra Contrails 1.6.13 now uses the existing trail patches on Minecraft
   26.4 and 26.4.1. The optional player trials remain off by default.
   The wing trial skips reuse when it cannot inspect attachment tables. Shader particle filtering on 26.x
   now uses the same particle type for the registry lookup and the cache.
 
-- **Pending change (30 Dec, not built).** The faster shelf and campfire slot scans also run with Better Block
+- **Better Block Entities 1.5.2** (30 Dec). The faster shelf and campfire slot scans also run with Better Block
   Entities 1.5.2 on 26.3 and 26.4.1. They stay on with 1.5.1. The two classes they change are the same in both.
 
-- **Pending changes (30 Dec, not built).** The optional Contrails settings and emitter trials release cached
+- **Contrails trials and Voxy** (30 Dec, not tried in the game). The optional Contrails settings and emitter trials release cached
   data on reload, including on idle workers. Diagnostic counts stay together during reporting. Voxy now
   checks the graphics API and reads its name from the same device selection.
 
-- **Pending changes (30 Dec, not built).** Mist list operations on 26.4.1 release their lock on failure.
+- **Fixes after a code review** (30 Dec, not tried in the game). Mist list operations on 26.4.1 release their lock on failure.
   Extreme Sound Muffler picks up pack swaps with the same number of sounds. Particle filters keep each shader
   pack's cache separate. Voxy keeps a copy of the requested uniforms. Long dotted version numbers are read
   without recursion.
@@ -40,7 +40,7 @@
   - 26.4.1 reuses unchanged pages when publishing client light data. Set `performance.lightCopyPages=false`
     to use vanilla copies or `verify` to compare both paths while keeping the vanilla result.
 - **Performance module, after Codex's review of the ports** (27 Dec, evening; read and checked against the packs'
-  files, not tried in the game, not built).
+  files, not tried in the game).
   - `performance.nativeBuffer` (all six files, on by default): a switch of its own under `performance.sodium` for the
     native buffer change, so that change can be compared alone. Off, 17 of the 18 mixins of 26.3 and 26.4 stay.
   - 26.2: two preload pilots, **off unless switched on**. `performance.terrainPipelines=true` compiles Sodium's three
@@ -105,7 +105,7 @@
 - **AsyncParticles module removed (26.4).** It was made for AsyncParticles 26.4.2.0, whose GPU drawing stopped the
   game with Iris 1.12.5 shader packs ("Invalid vertex format"). AsyncParticles 26.4.5.1-alpha.1, which the 26.4 pack
   has now, accepts Iris 1.12.5's particle format itself and passes on the particle ids, so the module is gone. The
-  Atmospherics mist lock stays. (25 Dec, not built yet; the new AsyncParticles was read, not tried in the game.)
+  Atmospherics mist lock stays. (25 Dec; the new AsyncParticles was read, not tried in the game.)
 - **New name: Modpack Patches** (was Vanilla Finest Fixes). The mod id is now `modpack-patches`, and the settings are in
   `config/modpack-patches.properties`. The old settings are taken over on the first start. Only a key set
   for "Next music track" has to be set again. When the old jar is still in the mods folder, only the new one is loaded.
@@ -117,7 +117,7 @@
 - **Skyboxify module removed (26.3).** It was made for Skyboxify 3.4. Skyboxify 3.6, which the packs have now, asks for
   its pipeline at drawing time itself, so shader packs draw its sky layers without help. (23 Dec.)
 - **Mod icon of its own:** a plaster on red, in the pixel style of Convenience Tweaks, Presentation Tweaks and Keycaps,
-  in place of the modpack's grass block. (22 Dec, not in the released files yet.)
+  in place of the modpack's grass block. (22 Dec.)
 - **Skin Shuffle previews no longer speed up with the frame rate (26.4, 26.3, 26.2, 26.1.2 and 1.21.11; Skin Shuffle
   2.16, 2.15, 2.11 and 2.10).** The preview player's breathing and arm sway, and the colour change of the "Loading" text, ran about 1.5 times too fast at 60
   frames per second and 6 times at 240. Skin Shuffle advances its preview clock every frame by the game's partial
