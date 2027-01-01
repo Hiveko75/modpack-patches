@@ -39,8 +39,7 @@ class OwnershipTest extends SelectionFixture {
         expect(plugin, true, "ChunkTrackerMixin");
     }
 
-    @Test
-    void officialCbbgPreparesFloatsOnlyInTheVersionThatWasRead() throws Exception {
+    private static void withShippedModuleList(Runnable checks) throws Exception {
         // The isolated test classpath has no resources. Use the list this version ships.
         var shipped = new Properties();
         try (var in = Files.newBufferedReader(
@@ -52,16 +51,40 @@ class OwnershipTest extends SelectionFixture {
         var before = spec.get(null);
         spec.set(null, shipped);
         try {
-            rejected.add("cbbg");
-            installMod("cbbg", "1.5.1+mc26.4-fabric");
-            assertTrue(PerformanceOptions.read().floatPass());
-            installMod("cbbg", "1.5.2+mc26.4-fabric");
-            assertFalse(PerformanceOptions.read().floatPass());
-            installMod("cbbg", "1.5.0+mc26.4-fabric");
-            assertFalse(PerformanceOptions.read().floatPass());
+            checks.run();
         } finally {
             spec.set(null, before);
         }
+    }
+
+    @Test
+    void officialCbbgPreparesFloatsOnlyInTheVersionThatWasRead() throws Exception {
+        rejected.add("cbbg");
+        withShippedModuleList(() -> {
+            // Only the number counts, as for every entry of the list. Test versions of 1.5.1 are accepted too.
+            for (String version : new String[]{"1.5.1+mc26.4-fabric", "1.5.1", "1.5.1-beta.1+mc26.4-fabric"}) {
+                installMod("cbbg", version);
+                assertTrue(PerformanceOptions.read().floatPass(), version);
+            }
+            for (String version : new String[]{"1.5.0+mc26.4-fabric", "1.5.2+mc26.4-fabric", "1.5.10", "1.5.1.1", "1.5"}) {
+                installMod("cbbg", version);
+                assertFalse(PerformanceOptions.read().floatPass(), version);
+            }
+        });
+    }
+
+    @Test
+    void officialCbbgNeedsVerifiedTerrainOrHazeWork() throws Exception {
+        rejected.add("cbbg");
+        rejected.add("sodium");
+        installMod("cbbg", "1.5.1+mc26.4-fabric");
+        withShippedModuleList(() -> {
+            assertFalse(PerformanceOptions.read().floatPass());
+            installMod("atmospherics", "fixture");
+            assertTrue(PerformanceOptions.read().floatPass());
+            option("airHazePipeline", false);
+            assertFalse(PerformanceOptions.read().floatPass());
+        });
     }
 
     @Test

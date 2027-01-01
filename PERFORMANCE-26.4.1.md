@@ -75,10 +75,12 @@ own old fallback. The other flight groups and shader-pack particle rules are unc
 These five switches work independently. Presentation Tweaks with its own FXAA or Sky Fade preload
 handles that switch directly. The old guarded copies only cover previous jars. With all local work
 off, Patches omits its resource-load callback. The updated CBBG port supplies the dynamic float
-lookup. The official CBBG 1.5.1 has none, so Patches prepares the 16-bit pipelines through the game's own
-layouts, also for Presentation Tweaks. Older CBBG versions still need the exact checks below. The existing `flight.preload`, `flight.etf_directories` and Elytra Contrails warm-ups retain their own settings.
+lookup. The official CBBG 1.5.1 has none, so Patches looks up the 16-bit pipelines through the game's own
+layouts, also for Presentation Tweaks. That covers its Horizon fade, its bloom on terrain and its sun and moon glow,
+but only while Patches has verified terrain, Sky Fade or haze work of its own. Without a recognised Sodium or
+Atmospherics, the sun and moon glow is compiled at its first draw. Bloom's own post passes do not use this path. Older CBBG versions still need the exact checks below. The existing `flight.preload`, `flight.etf_directories` and Elytra Contrails warm-ups retain their own settings.
 
-Pipeline preparation requires Vulkan or OpenGL, Improved Transparency off and no active Iris shader pack. Unknown render state skips pipeline work. Terrain and Sky Fade require Sodium 0.9.4+mc26.4. Both can run independently. Sky Fade uses the underlying Sodium descriptors even if base terrain preparation is off. The fallback paths target Presentation Tweaks 1.0.0+mc26.4. Air haze targets Atmospherics 2.6.9. With enabled CBBG 1.5.1, or verified, enabled CBBG 1.5.0+mc26.4-fabric and a float target, only the requested terrain, Sky Fade and haze variants get a float lookup. The base lookups also work without CBBG.
+Pipeline preparation by Patches requires Vulkan or OpenGL, Improved Transparency off and no active Iris shader pack. Presentation Tweaks has its own conditions and also prepares bloom with Improved Transparency on. Unknown render state skips pipeline work. Terrain and Sky Fade require Sodium 0.9.4+mc26.4. Both can run independently. Sky Fade uses the underlying Sodium descriptors even if base terrain preparation is off. The fallback paths target Presentation Tweaks 1.0.0+mc26.4. Air haze targets Atmospherics 2.6.9. It is prepared only when resources load outside a world, with its setting on and its shader present. With enabled CBBG 1.5.1, or verified, enabled CBBG 1.5.0+mc26.4-fabric and a float target, only the requested terrain, Sky Fade and haze variants get a float lookup, each after its base lookup succeeded. The base lookups also work without CBBG.
 
 These preloads can add startup or resource reload time. Check the log for `Flight preload resolved`, `Warm FXAA`, `Warm air haze`, `Warm terrain` and `Warm Sky Fade` where applicable. Verification of a cached result requires observing subsequent use.
 

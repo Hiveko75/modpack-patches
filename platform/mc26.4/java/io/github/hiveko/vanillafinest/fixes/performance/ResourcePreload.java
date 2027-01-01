@@ -106,9 +106,8 @@ public final class ResourcePreload {
             // CBBG 1.5.1 or the fingerprint-checked legacy fork.
             if (Boolean.TRUE.equals(Class.forName("com.qb20nh.cbbg.CbbgClient")
                     .getMethod("isEnabled").invoke(null))) {
-                // While 1.5.1 is on, RGBA16F is the only format it offers. If its settings file was edited to rgba8,
-                // these copies are just not used. The live target cannot be asked: after a reload in a world it can
-                // still be the 8-bit FXAA picture.
+                // 1.5.1 reads every saved pixel format as RGBA16F, so that is its format while it is on. The live
+                // target cannot be asked: after a reload in a world it can still be the 8-bit FXAA picture.
                 if (ModuleCheck.matches("cbbg.float")) {
                     return (pipeline, base) -> {
                         Subpass pass = FloatLayouts.of(base);
