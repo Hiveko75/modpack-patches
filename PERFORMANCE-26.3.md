@@ -37,10 +37,10 @@ leaves those passes to first use. Neither case changes how the picture is drawn.
 | 11 | `skyFadePipelines` | part of 14 | | On 26.3 Presentation Tweaks rewrites Sodium's terrain shader itself, so Sky Fade has no pipelines of its own. The terrain preload prepares the pipelines with Sky Fade in them. The key does nothing here |
 | 12 | `airHazePipeline` | not ported | | The 26.4.1 hook has nothing to hold on to: Atmospherics 2.6.9 for 26.3 has no `AirHazeRenderer`. Its haze does have a pipeline of its own, though, see "Air haze on 26.3" below. The key does nothing here |
 | 13 | `fxaaPreload` | on | Minecraft 26.3, Presentation Tweaks 1.0.0 (27 Dec) | the same loader call. The resource check names 26.3's effect file and its vertex shader (`minecraft:core/screenquad`) |
-| 14 | `terrainPipelines` | on, written for 26.3 | Sodium 0.9.3-beta.1, and when installed Iris 1.11.7, Presentation Tweaks 1.0.0, CBBG 1.5.0 | see below |
+| 14 | `terrainPipelines` | on, written for 26.3 | Sodium 0.9.3-beta.1, and when installed Iris 1.11.7, Presentation Tweaks 1.0.0, CBBG 1.5.0 or 1.5.1 | see below |
 | 15 | `flightClasses` | on | Minecraft 26.3 | none: all nine class names exist (Elytra Contrails 1.6.12) |
 | 16 | `voxy` | on | Voxy 0.2.20-beta | Shorten only the light probe before ingestion. |
-| 17 | `cbbgAll` | off | CBBG 1.5.0, OpenGL | Prepare eligible float variants from the active pipeline cache at the menu. |
+| 17 | `cbbgAll` | off | CBBG 1.5.0 or 1.5.1, OpenGL | Prepare eligible float variants from the active pipeline cache at the menu. |
 
 ## Voxy and CBBG on 26.3
 
@@ -74,6 +74,10 @@ objects in the map.
 26.3 compiles one program per pipeline (no render pass layouts). CBBG adds its float variant at the moment a pass
 binds a pipeline. The preload asks CBBG's own lookup for the main target, as that moment does, when the main target
 is a float target at load; otherwise only the base pipeline is prepared and the log says `float=false`.
+
+CBBG 1.5.1 has the same lookup under another class name (`render.f`, in 1.5.0 `render.e`). `CbbgLookup` holds the name
+for each version that was read. CBBG 1.5.1 no longer has a 32-bit mode. Its own pipeline preloading exists only for
+26.4. Checked against the published file's bytecode on 1 January 2027, not tried in the game.
 
 Skipped, as on 26.4.1: with a shader pack on, with Improved Transparency on, and on a backend other than Vulkan or
 OpenGL.

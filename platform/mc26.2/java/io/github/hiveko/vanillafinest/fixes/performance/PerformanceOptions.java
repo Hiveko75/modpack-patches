@@ -3,6 +3,7 @@ package io.github.hiveko.vanillafinest.fixes.performance;
 import static io.github.hiveko.vanillafinest.fixes.performance.PerformanceChecks.flag;
 import static io.github.hiveko.vanillafinest.fixes.performance.PerformanceChecks.matches;
 import io.github.hiveko.vanillafinest.fixes.PatchOwners;
+import java.util.Set;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
@@ -15,6 +16,9 @@ import net.fabricmc.loader.api.FabricLoader;
  */
 public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean floatPass, boolean fxaaPreload,
         boolean cameraSections) {
+
+    private static final String CBBG_1_5_0 = "1.5.0+mc26.2-fabric";
+    private static final String CBBG_1_5_1 = "1.5.1+mc26.2-fabric";
 
     public static final PerformanceOptions ACTIVE = read();
 
@@ -123,17 +127,29 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "CC8CBC7B13E72734EA1118A46BB133C8B940632F30BE0E37D7D210995ADB5702",
                 "com/mojang/blaze3d/pipeline/RenderTarget.class",
                 "291FC70ABFAD593EE306553DCEDBD562400963CD8EDD1DEA9DEEB8AD30679C57")
-                && matches("cbbg", "1.5.0+mc26.2-fabric",
-                "com/qb20nh/cbbg/CbbgClient.class",
-                "E837D250343E222434776477A007DB72E9CD84F07669D1505462415EB1DA735F",
+                // The swap itself is the same in both versions. Only the two classes below differ.
+                && matches("cbbg", Set.of(CBBG_1_5_0, CBBG_1_5_1),
                 "com/qb20nh/cbbg/mixin/RenderPassMixin.class",
                 "B45205F3DB15A0C08144DC02FCE0684E9F3E7A0FD53CFBB0390654D74CC360E9",
                 "com/qb20nh/cbbg/render/d.class",
                 "6D2AC2FB12C240D76B22B612C43D86C209701D2609811AFB64D5B09E35C2315D",
                 "com/qb20nh/cbbg/render/d$a.class",
-                "3B77CAB0C7AAEBAB54D48D4616274EA2A3D69157DCCAF3080590A17C50934930",
+                "3B77CAB0C7AAEBAB54D48D4616274EA2A3D69157DCCAF3080590A17C50934930")
+                && (isCbbg151() ? matches("cbbg", CBBG_1_5_1,
+                "com/qb20nh/cbbg/CbbgClient.class",
+                "F265EE65EE9A9B263B53D2BE14B1F0F4889692F304E2F86596BEE5BC9BEE942A",
                 "com/qb20nh/cbbg/render/g.class",
-                "8673206593BFB087A1CECBF9A21EF5505459DA382568001FF4826C5C7F509705");
+                "9FC4551DCAF354D6C7F476AF55FAB08DCA4C22C02FA3CF04CCDC6D4810AF29EA")
+                : matches("cbbg", CBBG_1_5_0,
+                "com/qb20nh/cbbg/CbbgClient.class",
+                "E837D250343E222434776477A007DB72E9CD84F07669D1505462415EB1DA735F",
+                "com/qb20nh/cbbg/render/g.class",
+                "8673206593BFB087A1CECBF9A21EF5505459DA382568001FF4826C5C7F509705"));
+    }
+
+    private static boolean isCbbg151() {
+        return FabricLoader.getInstance().getModContainer("cbbg")
+                .map(mod -> CBBG_1_5_1.equals(mod.getMetadata().getVersion().getFriendlyString())).orElse(false);
     }
 
     private static boolean supportsFxaa(boolean fxaa, boolean device) {

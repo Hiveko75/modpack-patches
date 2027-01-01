@@ -7,6 +7,7 @@ import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import io.github.hiveko.vanillafinest.fixes.CbbgLookup;
 import io.github.hiveko.vanillafinest.fixes.PreloadPolicy;
 import io.github.hiveko.vanillafinest.fixes.ModuleCheck;
 import java.lang.reflect.InvocationTargetException;
@@ -109,8 +110,7 @@ public final class ResourcePreload {
 
             // Read only the active cache, never the fallback. Both field owners are
             // fingerprinted. No new mixins or per-frame callbacks are needed.
-            var lookup = Class.forName("com.qb20nh.cbbg.render.e")
-                    .getMethod("a", CompiledRenderPipeline.class, List.class);
+            var lookup = CbbgLookup.find();
             var current = RenderSystem.class.getDeclaredField("currentPipelineCache");
             var entries = PipelineCache.class.getDeclaredField("cache");
             if (!current.trySetAccessible() || !entries.trySetAccessible()
@@ -200,8 +200,7 @@ public final class ResourcePreload {
             try {
                 // What CBBG's FrontendRenderPassMixin calls in setPipeline: it builds, compiles and keeps the
                 // variant for these attachments, and answers the given pipeline when there is nothing to swap.
-                Object swapped = Class.forName("com.qb20nh.cbbg.render.e")
-                        .getMethod("a", CompiledRenderPipeline.class, List.class).invoke(null, base, floats);
+                Object swapped = CbbgLookup.find().invoke(null, base, floats);
                 variant = swapped instanceof CompiledRenderPipeline && swapped != base;
             } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
                 LOG.warn("Additional float pass unavailable for " + name, e);

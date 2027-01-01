@@ -15,6 +15,7 @@ import dbrighthd.elytratrails.ElytraTrailsClient;
 import dbrighthd.elytratrails.config.ModConfig;
 import dbrighthd.elytratrails.rendering.TrailPipelines;
 import dbrighthd.elytratrails.util.ShaderChecksUtil;
+import io.github.hiveko.vanillafinest.fixes.CbbgLookup;
 import io.github.hiveko.vanillafinest.fixes.FixesSettings;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -33,7 +34,6 @@ import org.slf4j.LoggerFactory;
 public final class TrailWarmUp {
     public static final String KEY = "elytratrails.pipeline_warm_up";
     private static final Logger LOG = LoggerFactory.getLogger("Modpack Patches");
-    private static final String CBBG_VERSION = "1.5.0+mc26.3-fabric";
     private static final long BUDGET_NS = 180_000_000L;
     /** The main target was RGBA16F at an earlier resource load of this session. */
     private static boolean floatTargetSeen;
@@ -61,7 +61,7 @@ public final class TrailWarmUp {
                 return;
             }
             LOG.info("Contrails regular pipeline resolved at resource load in {} us", elapsedUs(start));
-            if (!trailOnly && supportedCbbg()) prepareFloatVariants(mc, trail, start);
+            if (!trailOnly && CbbgLookup.supported()) prepareFloatVariants(mc, trail, start);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException failure) {
             LOG.warn("Skipping remaining Contrails pipeline preparation. Normal rendering stays active.", failure);
         }
@@ -82,12 +82,6 @@ public final class TrailWarmUp {
         if (!FabricLoader.getInstance().isModLoaded("iris")) return false;
         Object pack = Class.forName("net.irisshaders.iris.Iris").getMethod("getCurrentPack").invoke(null);
         return !(pack instanceof Optional<?> loaded) || loaded.isPresent();
-    }
-
-    static boolean supportedCbbg() {
-        return FabricLoader.getInstance().getModContainer("cbbg")
-                .map(mod -> CBBG_VERSION.equals(mod.getMetadata().getVersion().getFriendlyString()))
-                .orElse(false);
     }
 
     private static void prepareFloatVariants(Minecraft mc, CompiledRenderPipeline trail, long start)
@@ -123,9 +117,8 @@ public final class TrailWarmUp {
 
     private static void resolveFloatVariants(CompiledRenderPipeline trail, GpuTextureView view, long start)
             throws ReflectiveOperationException {
-        // Stock CBBG 1.5.0 for 26.3. Its float lookup caches by original and attachment format.
-        Method lookup = Class.forName("com.qb20nh.cbbg.render.e")
-                .getMethod("a", CompiledRenderPipeline.class, List.class);
+        // CBBG's float lookup caches by original and attachment format.
+        Method lookup = CbbgLookup.find();
         var attachments = List.of(new RenderPassDescriptor.Attachment<Optional<Vector4fc>>(view, Optional.empty()));
         List<RenderPipeline> keys = candidates();
         int ready = 0;

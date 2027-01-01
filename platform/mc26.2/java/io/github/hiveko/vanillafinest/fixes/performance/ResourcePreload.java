@@ -74,8 +74,9 @@ public final class ResourcePreload {
         }
         if (plan.terrain()) {
             try {
-                // CBBG 1.5.0 for 26.2 swaps the pipeline when a pass binds it, on Vulkan only (its RenderPassMixin
-                // leaves OpenGL alone). With an unread CBBG on Vulkan the bound object is unknown: nothing is warmed.
+                // CBBG for 26.2 (1.5.0 and 1.5.1) swaps the pipeline when a pass binds it, on Vulkan only (its
+                // RenderPassMixin leaves OpenGL alone). With an unread CBBG on Vulkan the bound object is unknown:
+                // nothing is warmed.
                 boolean cbbg = FabricLoader.getInstance().isModLoaded("cbbg");
                 if (vulkan && cbbg && !plan.floatPass()) {
                     LOG.info("Skipping terrain warm-up: this CBBG file was not read");

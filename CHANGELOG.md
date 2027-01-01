@@ -2,6 +2,11 @@
 
 ## 1.1.0
 
+- **CBBG 1.5.1 on 26.3 and 26.2** (1 Jan 2027, not tried in the game). Modpack Patches now also works with CBBG 1.5.1 on
+  these versions. On 26.3 it prepares the 16-bit shaders for terrain and Elytra Contrails while resources load, as it
+  did with 1.5.0. On 26.2 this applies to the optional `performance.terrainPipelines` setting, which is off by default.
+  CBBG 1.5.0 still works.
+
 - **Official CBBG 1.5.1 on 26.4.1** (1 Jan 2027, not tried in the game). Modpack Patches can prepare 16-bit shaders
   while resources load with this version too: for terrain, Horizon fade, the glow of lights, sun and moon, and, when the game
   starts, air haze. Each is prepared only if its setting is on and the installed mods are versions Modpack Patches

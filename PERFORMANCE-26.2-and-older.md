@@ -33,7 +33,7 @@ Bound to:
 
 - **26.2:** Sodium 0.9.1+mc26.2, Better Block Entities 1.4.0+mc26.2, LambDynamicLights 4.12.5+26.2, Touch'n Motion 1.0.5,
   AsyncParticles 26.2.5.1-alpha.1, Minecraft 26.2. The two pilots also: Presentation Tweaks 1.0.0+mc26.2, and when
-  installed Iris 1.11.2+mc26.2 and CBBG 1.5.0+mc26.2.
+  installed Iris 1.11.2+mc26.2 and CBBG 1.5.0+mc26.2 or 1.5.1+mc26.2.
 - **26.1.2:** Sodium 0.9.1+mc26.1.2, LambDynamicLights 4.11.3+26.1.2, Touch'n Motion 1.0.5, AsyncParticles
   26.1.5.1-alpha.1, Minecraft 26.1.2.
 - **1.21.11:** Sodium 0.8.12+mc1.21.11, Touch'n Motion 1.0.5.
@@ -92,8 +92,8 @@ a pass will bind.
   game hands it out and widens Sodium's bind group when the class loads, both without looking at a setting.
 - Iris 1.11.2 makes `createShader` read the compact vertex format whatever the renderer's own is, so the map never
   holds a pipeline for another format. Under a shader pack nothing is warmed.
-- CBBG 1.5.0 for 26.2 swaps the pipeline when a pass binds it (`RenderPassMixin`, at the head of `setPipeline`), on
-  Vulkan only. So on Vulkan the preload asks CBBG's own method for the object it would swap in, with the one colour
+- CBBG for 26.2 (1.5.0, and 1.5.1 with the same swap classes) swaps the pipeline when a pass binds it
+  (`RenderPassMixin`, at the head of `setPipeline`), on Vulkan only. So on Vulkan the preload asks CBBG's own method for the object it would swap in, with the one colour
   attachment Sodium's pass has (the main target), and compiles that one; the 8-bit one is left alone. On OpenGL, and
   without CBBG, it compiles Sodium's own. With a CBBG file that was not read, nothing is warmed on Vulkan.
 - Skipped with Improved Transparency (the translucent pass then draws into another target) and on any other backend.

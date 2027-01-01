@@ -162,7 +162,8 @@ Trail" off, for example "Enable Other's Trails"): switched-off trails are only h
     step or use `all` for all four styles if packs or other players override the defaults.
     The default is `true`. Reload resources after a change. If a shader fails at startup, switch
     this off before restarting. No change to the Improved Transparency setting is needed.
-- **CBBG's float pipelines during resource loading** (26.3 with Elytra Contrails 1.6.11 and CBBG 1.5.0). On 26.3
+- **CBBG's float pipelines during resource loading** (26.3 with Elytra Contrails 1.6.11 or 1.6.12 and
+  CBBG 1.5.0 or 1.5.1). On 26.3
   the game already prepares the trail itself, but CBBG makes a second, 16-bit copy of each pipeline at its first use,
   which can fall into the first flight. When a resource load ends, before the title screen, the module asks CBBG for
   the copies of the trail and of 16 pipelines of the game that a flight uses (armor, items, entities, glint, text).

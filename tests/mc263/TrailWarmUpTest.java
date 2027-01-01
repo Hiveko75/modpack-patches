@@ -1,6 +1,7 @@
 package io.github.hiveko.vanillafinest.fixes.elytratrails;
 
 import dbrighthd.elytratrails.config.ModConfig;
+import io.github.hiveko.vanillafinest.fixes.CbbgLookup;
 import java.util.Optional;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
@@ -71,7 +72,7 @@ class TrailWarmUpTest {
     }
 
     @Test
-    void floatWarmUpRequiresTheExactCbbgVersion() {
+    void floatWarmUpRequiresAKnownCbbgVersion() {
         var loader = mock(FabricLoader.class);
         var mod = mock(ModContainer.class);
         var metadata = mock(ModMetadata.class);
@@ -80,11 +81,18 @@ class TrailWarmUpTest {
         when(metadata.getVersion()).thenReturn(version);
         try (var fabric = mockStatic(FabricLoader.class)) {
             fabric.when(FabricLoader::getInstance).thenReturn(loader);
-            assertFalse(TrailWarmUp.supportedCbbg());
+            assertFalse(CbbgLookup.supported());
+            assertThrows(ClassNotFoundException.class, CbbgLookup::find);
             when(loader.getModContainer("cbbg")).thenReturn(Optional.of(mod));
-            when(version.getFriendlyString()).thenReturn("1.5.0+mc26.4-fabric", "1.5.0+mc26.3-fabric");
-            assertFalse(TrailWarmUp.supportedCbbg());
-            assertTrue(TrailWarmUp.supportedCbbg());
+            for (String unknown : new String[] {"1.5.0+mc26.4-fabric", "1.5.1+mc26.2-fabric", "1.5.2+mc26.3-fabric"}) {
+                when(version.getFriendlyString()).thenReturn(unknown);
+                assertFalse(CbbgLookup.supported(), unknown);
+                assertThrows(ClassNotFoundException.class, CbbgLookup::find);
+            }
+            for (String known : CbbgLookup.versions()) {
+                when(version.getFriendlyString()).thenReturn(known);
+                assertTrue(CbbgLookup.supported(), known);
+            }
         }
     }
 }
