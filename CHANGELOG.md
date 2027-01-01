@@ -2,6 +2,11 @@
 
 ## 1.1.0
 
+- **Pending change (1 Jan 2027, not built).** With the official CBBG 1.5.1 on 26.4.1, the 16-bit shaders for
+  terrain, air haze, Horizon fade and bloom are prepared while resources load, as they were with the unofficial
+  CBBG build used until now. The game's own 16-bit shaders need CBBG's "Preload pipelines" setting, which is off by
+  default.
+
 - **Pending changes (not built).** Settings are written to a temporary file before replacing the
   original. If the light switch fails, Modpack Patches checks whether first-person light is still
   off before keeping the restore flag. If clearing that flag fails, it retries while the game runs.

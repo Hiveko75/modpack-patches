@@ -103,9 +103,18 @@ public final class ResourcePreload {
                         .getMethod("warm", RenderPipeline.class, Subpass.class);
                 return (pipeline, base) -> Boolean.TRUE.equals(warm.invoke(null, pipeline, base));
             }
-            // Only the fingerprint-checked legacy fork reaches this branch.
+            // CBBG 1.5.1 or the fingerprint-checked legacy fork.
             if (Boolean.TRUE.equals(Class.forName("com.qb20nh.cbbg.CbbgClient")
                     .getMethod("isEnabled").invoke(null))) {
+                // While 1.5.1 is on, RGBA16F is the only format it offers. If its settings file was edited to rgba8,
+                // these copies are just not used. The live target cannot be asked: after a reload in a world it can
+                // still be the 8-bit FXAA picture.
+                if (ModuleCheck.matches("cbbg.float")) {
+                    return (pipeline, base) -> {
+                        Subpass pass = FloatLayouts.of(base);
+                        return pass != null && RenderSystem.getCompiledPipelineNullable(pipeline, pass) != null;
+                    };
+                }
                 // The menu framebuffer may still be 8-bit. Ask the same effective-mode
                 // resolver as CBBG's FloatPipelineWarmUp before falling back to the live target.
                 var cfg = Class.forName("com.qb20nh.cbbg.b.a");
@@ -130,7 +139,10 @@ public final class ResourcePreload {
         return null;
     }
 
-    /** Optional bridge for a newer Sky Fade paired with the old, verified CBBG fork. */
+    /**
+     * Optional bridge for Presentation Tweaks, which calls it by this name when CBBG has no warm-up call of its own:
+     * CBBG 1.5.1 and the old, verified fork.
+     */
     public static boolean warmLegacyFloat(RenderPipeline pipeline, Subpass base) throws ReflectiveOperationException {
         if (!RenderSystem.isOnRenderThread() || PatchOwners.floatApi() || !PerformanceOptions.ACTIVE.floatPass())
             return false;

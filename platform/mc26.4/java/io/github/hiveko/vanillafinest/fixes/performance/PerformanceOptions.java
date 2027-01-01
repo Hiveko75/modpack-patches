@@ -4,6 +4,7 @@ import static io.github.hiveko.vanillafinest.fixes.performance.PerformanceChecks
 import static io.github.hiveko.vanillafinest.fixes.performance.PerformanceChecks.matches;
 import static io.github.hiveko.vanillafinest.fixes.performance.PerformanceChecks.matchesEither;
 import io.github.hiveko.vanillafinest.fixes.FixesSettings;
+import io.github.hiveko.vanillafinest.fixes.ModuleCheck;
 import io.github.hiveko.vanillafinest.fixes.PatchOwners;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -60,7 +61,8 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
 
     private static boolean supportsCbbg(boolean terrain, boolean fade, boolean haze, boolean game) {
         return game && (terrain || fade || haze) && FabricLoader.getInstance().isModLoaded("cbbg")
-                && (PatchOwners.floatApi() || matches("cbbg", "1.5.0+mc26.4-fabric",
+                && (PatchOwners.floatApi() || ModuleCheck.matches("cbbg.float")
+                || matches("cbbg", "1.5.0+mc26.4-fabric",
                 "com/qb20nh/cbbg/mixin/PipelineCacheMixin.class",
                 "1998BDC0C6DD38A394EA3255E317393A2519619B46B379B6CD4CBF830BAE3391",
                 "com/qb20nh/cbbg/render/g.class",

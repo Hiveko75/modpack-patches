@@ -1,6 +1,10 @@
 package io.github.hiveko.vanillafinest.fixes.performance;
 
+import io.github.hiveko.vanillafinest.fixes.ModuleCheck;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Optional;
+import java.util.Properties;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -33,6 +37,31 @@ class OwnershipTest extends SelectionFixture {
         var plugin = start();
         expect(plugin, false, "LivingStateMixin", "DrawnEntitiesMixin");
         expect(plugin, true, "ChunkTrackerMixin");
+    }
+
+    @Test
+    void officialCbbgPreparesFloatsOnlyInTheVersionThatWasRead() throws Exception {
+        // The isolated test classpath has no resources. Use the list this version ships.
+        var shipped = new Properties();
+        try (var in = Files.newBufferedReader(
+                Path.of("platform", "mc26.4", "resources", "modpack-patches.modules.properties"))) {
+            shipped.load(in);
+        }
+        var spec = ModuleCheck.class.getDeclaredField("spec");
+        spec.setAccessible(true);
+        var before = spec.get(null);
+        spec.set(null, shipped);
+        try {
+            rejected.add("cbbg");
+            installMod("cbbg", "1.5.1+mc26.4-fabric");
+            assertTrue(PerformanceOptions.read().floatPass());
+            installMod("cbbg", "1.5.2+mc26.4-fabric");
+            assertFalse(PerformanceOptions.read().floatPass());
+            installMod("cbbg", "1.5.0+mc26.4-fabric");
+            assertFalse(PerformanceOptions.read().floatPass());
+        } finally {
+            spec.set(null, before);
+        }
     }
 
     @Test
