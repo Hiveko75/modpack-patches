@@ -3,8 +3,8 @@
 ## 1.1.0
 
 - **No old sky under water on 26.4** (2 Jan 2027, not tried in the game). With Iris 1.12.5, Improved Fog on and no shader
-  pack, a grey, orange or starry black strip could show under water where no terrain hides the sky. That area now has
-  the colour of the water fog. The fix turns itself off with any other Iris version.
+  pack, a grey, orange or starry black strip could show under water where no terrain hides the sky. The sky is
+  now filled with the colour of the water fog first. The fix goes by Iris' version number and is on only for 1.12.5.
 
 - **Extreme Sound Muffler 4.09 on 26.4** (2 Jan 2027, not tried in the game). Sounds that only a resource pack adds also
   appear in the All list with version 4.09. They still do with 4.07 and 4.08.

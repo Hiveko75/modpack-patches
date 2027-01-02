@@ -16,13 +16,14 @@ import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.*;
 
 class WaterSkyTest {
+    private static final Vector4f BLUE = new Vector4f(0.1F, 0.2F, 0.6F, 1.0F);
     private final CommandEncoder encoder = mock(CommandEncoder.class);
-    private final GpuTexture texture = mock(GpuTexture.class);
     private final CameraRenderState camera = new CameraRenderState();
     private final LevelTargetBundle targets = new LevelTargetBundle();
 
     @SuppressWarnings("unchecked")
-    private void clear(FogType fog) {
+    private GpuTexture clear(FogType fog, Vector4f colour) {
+        var texture = mock(GpuTexture.class);
         var device = mock(GpuDevice.class);
         var target = mock(RenderTarget.class);
         when(device.createCommandEncoder()).thenReturn(encoder);
@@ -31,23 +32,36 @@ class WaterSkyTest {
         when(targets.sky.get()).thenReturn(target);
         camera.fogType = fog;
         camera.fogData = new FogData();
-        camera.fogData.color = new Vector4f(0.1F, 0.2F, 0.6F, 1.0F);
+        camera.fogData.color = colour;
         try (var render = mockStatic(RenderSystem.class)) {
             render.when(RenderSystem::getDevice).thenReturn(device);
             WaterSky.clear(camera, targets);
         }
+        return texture;
     }
 
     @Test
     void waterFillsTheSkyWithTheFogColour() {
-        clear(FogType.WATER);
-        verify(encoder).clearColorTexture(texture, camera.fogData.color);
+        var texture = clear(FogType.WATER, BLUE);
+        verify(encoder).clearColorTexture(texture, BLUE);
         verifyNoMoreInteractions(encoder);
     }
 
     @Test
     void openAirLeavesTheSkyAlone() {
-        clear(FogType.NONE);
+        clear(FogType.NONE, BLUE);
         verifyNoInteractions(encoder, targets.sky);
+    }
+
+    @Test
+    void eachDiveUsesItsOwnSkyAndColour() {
+        var green = new Vector4f(0.2F, 0.5F, 0.3F, 1.0F);
+        var first = clear(FogType.WATER, BLUE);
+        clear(FogType.NONE, BLUE);
+        var second = clear(FogType.WATER, green);
+        var order = inOrder(encoder);
+        order.verify(encoder).clearColorTexture(first, BLUE);
+        order.verify(encoder).clearColorTexture(second, green);
+        verifyNoMoreInteractions(encoder);
     }
 }

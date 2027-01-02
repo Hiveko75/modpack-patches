@@ -32,6 +32,27 @@ class VersionTest {
     }
 
     @Test
+    void waterSkyGoesByTheIrisVersionNumberOn264Only() throws java.io.IOException {
+        for (String game : new String[]{"1.21.1", "1.21.11", "26.1.2", "26.2", "26.3", "26.4"}) {
+            var versions = new java.util.Properties();
+            var file = java.nio.file.Path.of("platform", "mc" + game, "resources", "modpack-patches.modules.properties");
+            try (var input = java.nio.file.Files.newInputStream(file)) {
+                versions.load(input);
+            }
+            String allowed = versions.getProperty("iris.watersky");
+            assertEquals(game.equals("26.4"), allowed != null, game);
+            if (allowed != null) {
+                for (String same : new String[]{"1.12.5", "1.12.5+mc26.4.1", "1.12.5-beta.1+mc26.4.1"}) {
+                    assertTrue(ModuleCheck.matchesVersion(allowed, same), same);
+                }
+                for (String other : new String[]{"1.12.4+mc26.4", "1.12.6+mc26.4.1", "1.12.50", "1.12"}) {
+                    assertFalse(ModuleCheck.matchesVersion(allowed, other), other);
+                }
+            }
+        }
+    }
+
+    @Test
     void numericPrefix() {
         for (String value : new String[]{"", ".4", "v4.0", "1", "01.004", "1.11.9"}) {
             assertEquals(value, ModuleCheck.numberPart(value));

@@ -68,8 +68,8 @@ part of the mod's version (`1.6.10` for `1.6.10-26.3`):
 - **No old sky under water (26.4 only).** With *Improved Fog* on and no shader pack, Iris 1.12.5 can leave an older
   sky in place while you are under water. It shows as a grey, orange or starry black strip where no terrain hides the
   sky. The sky is now filled with the water's fog colour first. Iris has fixed this in its source
-  ([IrisShaders/Iris#3565](https://github.com/IrisShaders/Iris/pull/3565)), so this part is off with any other Iris
-  version. Key `iris.watersky=1.12.5`.
+  ([IrisShaders/Iris#3565](https://github.com/IrisShaders/Iris/pull/3565)), so this part is on only for version
+  number 1.12.5. A build such as `1.12.5-beta.1` has the same number and counts too. Key `iris.watersky=1.12.5`.
 
 ## Better Clouds module (needs Better Clouds and Fabric API)
 
