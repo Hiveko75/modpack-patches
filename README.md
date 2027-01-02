@@ -377,7 +377,7 @@ button (its "Pause button" option reads as off there; the setting is not changed
 browser works as before. The 26.3 and 1.21.1 packs use the packs' own Head Browser ports, which do the
 same themselves.
 
-## Extreme Sound Muffler module (ESM 4.04 on 26.1.2, 4.05 on 26.2, 4.06 on 26.3, 4.07 and 4.08 on 26.4)
+## Extreme Sound Muffler module (ESM 4.04 on 26.1.2, 4.05 on 26.2, 4.06 on 26.3, 4.07 to 4.09 on 26.4)
 
 Extreme Sound Muffler builds its All list once, from the game's sound registry. Sounds that only a resource pack
 defines in its `sounds.json` (the Atmosphere pack's sandstorm winds, for example) are not in that
