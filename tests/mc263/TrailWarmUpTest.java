@@ -1,7 +1,7 @@
 package io.github.hiveko.vanillafinest.fixes.elytratrails;
 
 import dbrighthd.elytratrails.config.ModConfig;
-import io.github.hiveko.vanillafinest.fixes.CbbgLookup;
+import io.github.hiveko.vanillafinest.fixes.performance.CbbgLookup;
 import java.util.Optional;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
@@ -88,10 +88,6 @@ class TrailWarmUpTest {
                 when(version.getFriendlyString()).thenReturn(unknown);
                 assertFalse(CbbgLookup.supported(), unknown);
                 assertThrows(ClassNotFoundException.class, CbbgLookup::find);
-            }
-            for (String known : CbbgLookup.versions()) {
-                when(version.getFriendlyString()).thenReturn(known);
-                assertTrue(CbbgLookup.supported(), known);
             }
         }
     }

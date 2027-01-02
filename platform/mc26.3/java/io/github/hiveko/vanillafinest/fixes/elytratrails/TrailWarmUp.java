@@ -15,7 +15,7 @@ import dbrighthd.elytratrails.ElytraTrailsClient;
 import dbrighthd.elytratrails.config.ModConfig;
 import dbrighthd.elytratrails.rendering.TrailPipelines;
 import dbrighthd.elytratrails.util.ShaderChecksUtil;
-import io.github.hiveko.vanillafinest.fixes.CbbgLookup;
+import io.github.hiveko.vanillafinest.fixes.performance.CbbgLookup;
 import io.github.hiveko.vanillafinest.fixes.FixesSettings;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;

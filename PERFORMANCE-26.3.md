@@ -76,7 +76,8 @@ binds a pipeline. The preload asks CBBG's own lookup for the main target, as tha
 is a float target at load; otherwise only the base pipeline is prepared and the log says `float=false`.
 
 CBBG 1.5.1 has the same lookup under another class name (`render.f`, in 1.5.0 `render.e`). `CbbgLookup` holds the name
-for each version that was read. CBBG 1.5.1 no longer has a 32-bit mode. Its own pipeline preloading exists only for
+and checksums for each supported version. The trail warm-up checks the same classes before requesting float variants,
+independently of Sodium and the terrain and menu settings. CBBG 1.5.1 has no 32-bit mode. Its own preload exists only for
 26.4. Checked against the published file's bytecode on 1 January 2027, not tried in the game.
 
 Skipped, as on 26.4.1: with a shader pack on, with Improved Transparency on, and on a backend other than Vulkan or

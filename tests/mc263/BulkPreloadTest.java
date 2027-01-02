@@ -12,7 +12,7 @@ class BulkPreloadTest extends SelectionFixture {
         option("flightClasses", false);
         option("terrainPipelines", false);
         option("fxaaPreload", false);
-        installMod("cbbg", "fixture");
+        installMod("cbbg", "1.5.0+mc26.3-fabric");
         assertFalse(PerformanceOptions.read().preload());
         option("cbbgAll", true);
         var plan = PerformanceOptions.read();

@@ -173,7 +173,7 @@ Trail" off, for example "Enable Other's Trails"): switched-off trails are only h
   - No new copy is started after 180 ms; what is missing then is made at first use, as before. The log says how many
     were prepared and how long it took.
   - Skipped while a shader pack is loaded, and when your own trail is off, glowing, wireframe or not translucent.
-    With another version of CBBG, or without it, only the regular trail is asked for.
+    Without CBBG, or if its version or class checksums are unrecognized, only the regular trail is requested.
   - With Improved Transparency on, the game draws the trail with other pipelines, which are not prepared here.
 - Entities with a trail that is on, like arrows with the built-in Arrow Trails pack, are sampled
   exactly as before.

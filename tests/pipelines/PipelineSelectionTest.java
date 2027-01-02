@@ -23,7 +23,7 @@ class PipelineSelectionTest extends SelectionFixture {
     void floatAndFxaaFailuresLeaveTerrainEnabled() {
         option("terrainPipelines", true);
         option("fxaaPreload", true);
-        installMod("cbbg", "fixture");
+        installMod("cbbg", "26.3".equals(PerformancePins.GAME) ? "1.5.0+mc26.3-fabric" : "fixture");
         installMod("presentation-tweaks", "fixture");
         var plan = PerformanceOptions.read();
         assertTrue(plan.terrain());

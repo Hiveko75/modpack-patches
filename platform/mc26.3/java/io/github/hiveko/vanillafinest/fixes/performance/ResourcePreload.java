@@ -7,7 +7,6 @@ import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import io.github.hiveko.vanillafinest.fixes.CbbgLookup;
 import io.github.hiveko.vanillafinest.fixes.PreloadPolicy;
 import io.github.hiveko.vanillafinest.fixes.ModuleCheck;
 import java.lang.reflect.InvocationTargetException;
