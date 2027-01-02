@@ -6,6 +6,7 @@ import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
@@ -22,6 +23,10 @@ public final class CbbgLookup {
             V1_5_1, "com.qb20nh.cbbg.render.f");
 
     private CbbgLookup() {}
+
+    static Set<String> versions() {
+        return OWNERS.keySet();
+    }
 
     private static String installed() {
         return FabricLoader.getInstance().getModContainer("cbbg")

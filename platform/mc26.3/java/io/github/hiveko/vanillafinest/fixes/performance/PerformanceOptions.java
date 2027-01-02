@@ -94,6 +94,8 @@ public record PerformanceOptions(boolean flightClasses, boolean terrain, boolean
                 "7C0FD7A6CCB29F64A59F68B7EFB7AE721BE49E4EE3E3FD5FE3E141862B09730C",
                 "com/mojang/blaze3d/pipeline/RenderTarget.class",
                 "1D0221DE044C6F305348407BDC088716DDDFE8DC86A7F0B0B0D205E9700E84D9")
+                // Names the known versions in the log. The lookup stays silent, as the trails ask it at every reload.
+                && matches("cbbg", CbbgLookup.versions())
                 && CbbgLookup.supported();
     }
 

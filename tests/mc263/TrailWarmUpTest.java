@@ -1,7 +1,14 @@
 package io.github.hiveko.vanillafinest.fixes.elytratrails;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+import com.qb20nh.cbbg.CbbgClient;
+import dbrighthd.elytratrails.ElytraTrailsClient;
 import dbrighthd.elytratrails.config.ModConfig;
+import dbrighthd.elytratrails.rendering.TrailPipelines;
+import dbrighthd.elytratrails.util.ShaderChecksUtil;
 import io.github.hiveko.vanillafinest.fixes.performance.CbbgLookup;
+import java.nio.file.Path;
 import java.util.Optional;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
@@ -9,6 +16,7 @@ import net.fabricmc.loader.api.Version;
 import net.fabricmc.loader.api.metadata.ModMetadata;
 import net.irisshaders.iris.Iris;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -88,6 +96,44 @@ class TrailWarmUpTest {
                 when(version.getFriendlyString()).thenReturn(unknown);
                 assertFalse(CbbgLookup.supported(), unknown);
                 assertThrows(ClassNotFoundException.class, CbbgLookup::find);
+            }
+        }
+    }
+
+    @Test
+    void anUnrecognizedCbbgFileLeavesTheRegularTrail(@TempDir Path config) {
+        var loader = mock(FabricLoader.class);
+        var mod = mock(ModContainer.class);
+        var metadata = mock(ModMetadata.class);
+        var version = mock(Version.class);
+        when(mod.getMetadata()).thenReturn(metadata);
+        when(metadata.getVersion()).thenReturn(version);
+        when(version.getFriendlyString()).thenReturn("1.5.1+mc26.3-fabric");
+        // A known version without the published classes.
+        when(loader.getModContainer("cbbg")).thenReturn(Optional.of(mod));
+        when(loader.getConfigDir()).thenReturn(config);
+        var trail = mock(CompiledRenderPipeline.class);
+        try (var fabric = mockStatic(FabricLoader.class)) {
+            fabric.when(FabricLoader::getInstance).thenReturn(loader);
+            // Elytra Contrails asks the loader when its classes start, so these come after it.
+            try (var client = mockStatic(ElytraTrailsClient.class); var shaders = mockStatic(ShaderChecksUtil.class);
+                    var render = mockStatic(RenderSystem.class)) {
+                client.when(ElytraTrailsClient::getConfig).thenReturn(translucent());
+                render.when(RenderSystem::isOnRenderThread).thenReturn(true);
+                render.when(() -> RenderSystem.getCompiledPipelineNullable(
+                        TrailPipelines.PIPELINE_ENTITY_TRANSLUCENT_CULL)).thenReturn(trail);
+                CbbgClient.takeAsked();
+                TrailWarmUp.prepare(null);
+                render.verify(() -> RenderSystem.getCompiledPipelineNullable(
+                        TrailPipelines.PIPELINE_ENTITY_TRANSLUCENT_CULL));
+                assertEquals(0, CbbgClient.takeAsked());
+
+                // The same call goes on to CBBG when its file is recognized.
+                try (var lookup = mockStatic(CbbgLookup.class)) {
+                    lookup.when(CbbgLookup::supported).thenReturn(true);
+                    TrailWarmUp.prepare(null);
+                }
+                assertEquals(1, CbbgClient.takeAsked());
             }
         }
     }
