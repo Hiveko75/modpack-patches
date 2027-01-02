@@ -12,6 +12,7 @@ class SelectionTest {
     void specificHooksWinBeforePackageDefaults() {
         String prefix = "example.mixin.";
         assertEquals("iris.glint", MixinPlugin.moduleKey(prefix + "iris.GlintTexturesMixin"));
+        assertEquals("iris.watersky", MixinPlugin.moduleKey(prefix + "iris.WaterSkyMixin"));
         assertEquals("iris", MixinPlugin.moduleKey(prefix + "iris.Other"));
         assertEquals("elytratrails.players", MixinPlugin.moduleKey(prefix + "elytratrails.players.settings.SettingsReloadMixin"));
         assertEquals("elytratrails", MixinPlugin.moduleKey(prefix + "elytratrails.TrailManagerMixin"));

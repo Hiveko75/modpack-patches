@@ -86,6 +86,12 @@ public class VanillaFinestFixes implements ClientModInitializer {
             } else {
                 LOGGER.info("Iris module active");
             }
+            if (ModuleCheck.matches("iris.watersky")) {
+                LOGGER.info("Iris water sky fix active (no old sky under water with Improved Fog)");
+            } else if (ModuleCheck.inThisVersion("iris.watersky")) {
+                LOGGER.info("Iris water sky fix is off: made for {}, found {}",
+                        ModuleCheck.expectedText("iris.watersky"), ModuleCheck.installedVersion("iris"));
+            }
         }
     }
 

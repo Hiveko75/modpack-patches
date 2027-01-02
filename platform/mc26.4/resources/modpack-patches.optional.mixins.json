@@ -18,6 +18,7 @@
     "eso.TooltipRenderHelper143Mixin",
     "weather.OptionsWeatherRadiusMixin",
     "iris.ShaderParticlesMixin",
+    "iris.WaterSkyMixin",
     "flashback.FlashbackIconBarMixin",
     "skinshuffle.PictureInPictureRendererMixin",
     "skinshuffle.EmfHeadAnglesMixin",

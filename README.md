@@ -35,7 +35,7 @@ part of the mod's version (`1.6.10` for `1.6.10-26.3`):
 - Modules that change a mod's code or work around a bug of one version need that exact version:
   Elytra Contrails, Touch'n Motion (1.0.5), Voxy, Atmospherics (2.6.8), Enchanted's Sodium Options
   (1.4.1, 1.4.2), Extreme Sound Muffler (one version per
-  Minecraft version) and Iris' glint fix (1.11.7). When that mod is updated, the module switches itself off until it is checked against the
+  Minecraft version), Iris' glint fix (1.11.7) and its water sky fix (1.12.5). When that mod is updated, the module switches itself off until it is checked against the
   new version and added to the list.
 - Modules that only read a mod's settings by name accept the same minor version: the Iris
   transparency restore (for example Iris 1.11.x) and Better Clouds (for example 1.15.x).
@@ -65,6 +65,11 @@ part of the mod's version (`1.6.10` for `1.6.10-26.3`):
   ([IrisShaders/Iris#3390](https://github.com/IrisShaders/Iris/issues/3390)). The glint textures
   are now loaded at the start of every frame, before any render pass. Older Iris versions don't
   look the texture up there, so they don't need it.
+- **No old sky under water (26.4 only).** With *Improved Fog* on and no shader pack, Iris 1.12.5 can leave an older
+  sky in place while you are under water. It shows as a grey, orange or starry black strip where no terrain hides the
+  sky. The sky is now filled with the water's fog colour first. Iris has fixed this in its source
+  ([IrisShaders/Iris#3565](https://github.com/IrisShaders/Iris/pull/3565)), so this part is off with any other Iris
+  version. Key `iris.watersky=1.12.5`.
 
 ## Better Clouds module (needs Better Clouds and Fabric API)
 
@@ -459,7 +464,7 @@ range, which is raised too (only those versions, `sodium.weather`). 1.21.1 has n
 
 | File | Minecraft | Modules |
 |---|---|---|
-| `modpack-patches-*+mc26.4.jar` | 26.4 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Skin Shuffle, Extreme Sound Muffler, Weather, Atmospherics mist lock (the 26.3 modules without Atmospherics' transparency pipelines and Skyboxify) |
+| `modpack-patches-*+mc26.4.jar` | 26.4 | Iris (with glint and water sky fixes), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Skin Shuffle, Extreme Sound Muffler, Weather, Atmospherics mist lock (the 26.3 modules without Atmospherics' transparency pipelines and Skyboxify) |
 | `modpack-patches-*+mc26.3.jar` | 26.3 | Iris (with glint fix), Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, Atmospherics, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Skin Shuffle, Extreme Sound Muffler, Weather, Sodium quad getter names |
 | `modpack-patches-*+mc26.2.jar` | 26.2 | Iris, Better Clouds, Voxy, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Head Browser, Skin Shuffle, Extreme Sound Muffler, Weather |
 | `modpack-patches-*+mc26.1.2.jar` | 26.1.2 | Iris, Better Clouds, Elytra Contrails, Touch'n Motion, Not Enough Animations, ImageIO, Button focus, LambDynamicLights, Shader particles, Enchanted's Sodium Options, Head Browser, Skin Shuffle, Extreme Sound Muffler, Weather |

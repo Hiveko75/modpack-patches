@@ -11,8 +11,9 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 /**
  * Applies each module's mixins only when the mod it belongs to is installed in a version the module was
  * made for ({@link ModuleCheck}): mixin.iris.* needs Iris (GlintTexturesMixin: the Iris version with the
- * glint bug), mixin.voxy.* Voxy, mixin.elytratrails.* Elytra Contrails, mixin.touchnmotion.* Touch'n
- * Motion, mixin.notenoughanimations.* Not Enough Animations, mixin.atmospherics.* Atmospherics, mixin.eso.* Enchanted's Sodium Options, mixin.headbrowser.*
+ * glint bug, WaterSkyMixin: the one that leaves an old sky under water), mixin.voxy.* Voxy,
+ * mixin.elytratrails.* Elytra Contrails, mixin.touchnmotion.* Touch'n Motion,
+ * mixin.notenoughanimations.* Not Enough Animations, mixin.atmospherics.* Atmospherics, mixin.eso.* Enchanted's Sodium Options, mixin.headbrowser.*
  * Head Browser, mixin.flashback.* Flashback (not with Flashback Settings), mixin.skinshuffle.* Skin Shuffle,
  * mixin.esm.* Extreme Sound Muffler and mixin.betterclouds.*
  * Better Clouds (26.2: Better Clouds 1.14). Otherwise they are skipped, so nothing fails at startup.
@@ -142,6 +143,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     private static String shaderAndTrailKey(String mixinClassName) {
         if (mixinClassName.endsWith(".mixin.iris.GlintTexturesMixin")) return "iris.glint";
+        if (mixinClassName.endsWith(".mixin.iris.WaterSkyMixin")) return "iris.watersky";
         if (mixinClassName.endsWith(".mixin.iris.PipPrepareMixin") || mixinClassName.endsWith(".mixin.iris.IrisPipDepthMixin")) return "iris.pipdepth";
         if (mixinClassName.contains(".mixin.iris.")) return "iris";
         if (mixinClassName.endsWith(".mixin.elytratrails.SnapCountMixin")) return "elytratrails.snapcount";
